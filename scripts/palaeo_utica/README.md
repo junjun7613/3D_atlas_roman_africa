@@ -13,13 +13,17 @@
    - 地図B付属の縮尺（2km＝149px）は実際の範囲と合わない。そのため模式図として扱い、縮尺は使っていない
 3. 海域（水色）をマスクして輪郭を抽出し、太い黒線（先行研究の海岸線）も抽出して、どちらも経緯度に変換する（`vectorize.py`）
 
+4. 枠の外への延長（`extend_east.py`）: 図の海域は枠の東端まで達するが、枠の外は現代の地形のままで、湾と外海の間にメジェルダ川河口の新しい陸地（古代より後の砂州・三角州）が細長く残っていた。海域が東端に接する区間について、東端から現代の海岸線（OpenStreetMap、z12）までの陸地を海として加える（`extension: true`、確実性 Inferred、約5.8km²）。図にもとづかない推定
+
 実行:
 `uv run --with pillow --with numpy --with scikit-image --with shapely python vectorize.py <作業dir> web/data/palaeo_utica.geojson`
+
+延長は vectorize.py のあとに `python extend_east.py web/data/palaeo_utica.geojson`（作り直すと置き換わる）。そのあと `scripts/sea/build_sea_mask.py` で海のマスクも作り直す。
 
 作業dirには `panelB_full.png`, `affine.json`, `dem/` を置く。
 
 ## 限界
 - 元図は期間全体（前4世紀〜後6世紀）をまとめた模式図で、特定の年の海岸線ではない
 - 位置の誤差は約500m
-- 対象範囲（図の枠）の外は復元していない
+- 対象範囲（図の枠）の外は復元していない（東端から現代の海岸線までの延長だけは推定で加えている）
 - Pleuger et al. 2019（QSR 220）の古地理図は未確認（閲覧制限）
