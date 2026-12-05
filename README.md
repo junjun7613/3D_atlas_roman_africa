@@ -54,3 +54,13 @@ uv run --with shapely --with mapbox-vector-tile --with numpy python scripts/buil
 - 古典文献の要約はアトラス用の下書きで、専門家の校閲を経ていない。地点との対応（住民名から町への対応、「その島」の比定など）はこちらの判断で、注に記した。Humanitext の日本語訳は AI による下訳で、全文には付いていない
 - 地方の範囲は境界ではなく目安。古代に定まった境界はなく、後の属州ビュザケナの境界とも別物
 - `raw/awmc_roads.geojson` は現在未使用（Itiner-e に置き換え）
+
+## 公開（GitHub Pages）
+サイトは `gh-pages` ブランチ（web/ の中身だけ）から配信する。web/ を変えたら、main にコミットしてから次を実行する。
+
+```sh
+git push origin main
+git subtree split --prefix web -b gh-pages && git push origin gh-pages
+```
+
+（`git subtree split` は同じ内容なら同じコミットを返すので、続けて実行しても安全。ブランチがすでにあるときは `git branch -f gh-pages $(git subtree split --prefix web)` でもよい。）
