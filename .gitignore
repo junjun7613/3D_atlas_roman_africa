@@ -1,0 +1,11 @@
+.DS_Store
+# Papers (copyrighted; cited in README) and downloaded source data (scripts/fetch_data.sh fetches it again)
+refs/
+raw/
+# Film: dependencies, caches, rendered videos and synthesized narration (all made again by the scripts)
+film/node_modules/
+film/out/
+film/data/dem_cache/
+film/promo/voice/
+film/promo/voice_en/
+__pycache__/

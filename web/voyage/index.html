@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CARTHAGO → UTICA 船上からの航海</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1712; color: #efe6d6; overflow: hidden;
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+  .msg { position: absolute; inset: 0; display: grid; place-items: center; color: #b3a58e; font-size: 14px; }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #201b15; border-top: 1px solid #4a3f31; font-size: 13px; }
+  .bar button, .bar select { background: #2a231a; color: #efe6d6; border: 1px solid #4a3f31; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  .bar button:hover { border-color: #d9a441; }
+  .bar input[type=range] { flex: 1; accent-color: #d9a441; min-width: 120px; }
+  .time { font-variant-numeric: tabular-nums; color: #b3a58e; }
+  .hint { color: #b3a58e; font-size: 12px; white-space: nowrap; }
+  @media (max-width: 900px) { .hint { display: none; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="voyage.js"></script>
+</body>
+</html>

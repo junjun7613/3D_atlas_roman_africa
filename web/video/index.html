@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紹介動画 · Africa Proconsularis 3D Atlas</title>
+<meta name="description" content="ローマ期北アフリカ 3Dアトラスの紹介動画（日本語・英語） / Introduction video of a 3D atlas of Roman North Africa (Japanese, English)">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #1b1712; --panel: #201b15; --line: #4a3f31;
+    --text: #efe6d6; --muted: #b3a58e; --accent: #d9a441;
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.7; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font: 600 clamp(22px, 3.2vw, 32px)/1.2 "Palatino", "Georgia", serif; letter-spacing: .05em; margin: 0; }
+  h1 small { display: block; font: 14px/1.6 "Hiragino Sans", system-ui, sans-serif; color: var(--muted); letter-spacing: 0; margin-top: 6px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 22px 0 12px; }
+  .lang { display: flex; gap: 6px; }
+  .lang button { font: inherit; font-size: 14px; color: var(--muted); background: transparent; border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  a { color: var(--accent); }
+  .open { font-size: 15px; text-decoration: none; border: 1px solid var(--accent); border-radius: 999px; padding: 5px 16px; }
+  .open:hover { background: rgba(217, 164, 65, .12); }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-radius: 8px; }
+  p.note { color: var(--muted); font-size: 13.5px; margin: 14px 0 0; }
+  [data-l] { display: none; }
+  html[lang="ja"] [data-l="ja"], html[lang="en"] [data-l="en"] { display: revert; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AFRICA PROCONSULARIS
+    <small data-l="ja">ローマ期北アフリカ 3Dアトラス（試作版）・紹介動画</small>
+    <small data-l="en">A 3D Atlas of Roman North Africa (trial version) · Introduction video</small></h1>
+
+  <div class="bar">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set="ja" aria-pressed="true">日本語</button>
+      <button type="button" data-set="en" aria-pressed="false">English</button>
+    </div>
+    <a class="open" href="../"><span data-l="ja">アトラスを開く →</span><span data-l="en">Open the atlas →</span></a>
+  </div>
+
+  <video id="v" controls playsinline preload="metadata" poster="poster_ja.jpg" src="promo_ja.mp4"></video>
+
+  <p class="note" data-l="ja">日本語版 3分9秒・英語版 2分43秒。解説は合成音声（Google Cloud Text-to-Speech）。地形・海岸線は現代のもの（ウティカ湾を除く）、古典文献の要約はアトラス用の下書きです。データの出典は動画の最後とアトラスの画面下にあります。</p>
+  <p class="note" data-l="en">Japanese version 3:09, English version 2:43. Narration is a synthetic voice (Google Cloud Text-to-Speech). Terrain and coastlines are modern (except the Bay of Utica); summaries of classical texts are drafts written for the atlas. The atlas's interface is in Japanese. Data sources are credited at the end of the video and at the bottom of the atlas.</p>
+</main>
+<script>
+  const v = document.getElementById("v");
+  function setLang(l) {
+    if (document.documentElement.lang === l && v.getAttribute("src") === `promo_${l}.mp4`) return;
+    const playing = !v.paused;
+    document.documentElement.lang = l;
+    for (const b of document.querySelectorAll("[data-set]")) b.setAttribute("aria-pressed", b.dataset.set === l);
+    v.poster = `poster_${l}.jpg`; v.src = `promo_${l}.mp4`;
+    if (playing) v.play().catch(() => {});
+    history.replaceState(null, "", l === "en" ? "#en" : location.pathname);
+  }
+  for (const b of document.querySelectorAll("[data-set]")) b.addEventListener("click", () => setLang(b.dataset.set));
+  // #en opens the English version; otherwise follow the browser's language.
+  setLang(location.hash === "#en" || (!location.hash && !/^ja\b/.test(navigator.language)) ? "en" : "ja");
+</script>
+</body>
+</html>

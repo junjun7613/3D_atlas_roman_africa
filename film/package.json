@@ -1,0 +1,32 @@
+{
+  "name": "voyage-carthago-utica",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "still": "remotion still src/index.ts Voyage out/still.png --frame=1800 --gl=angle",
+    "render": "remotion render src/index.ts Voyage out/voyage.mp4 --gl=angle",
+    "build:player": "esbuild src/player/main.tsx --bundle --minify --format=esm --jsx=automatic --target=es2022 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=../web/voyage/voyage.js && mkdir -p ../web/voyage/data && cp public/scene.json public/terrain.png public/palaeo_utica.geojson ../web/voyage/data/",
+    "promo": "node promo/capture.mjs",
+    "promo:voice": "node promo/narrate.mjs --say",
+    "promo:mix": "node promo/narrate.mjs",
+    "promo:web": "sh promo/webexport.sh"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/three": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2"
+  }
+}

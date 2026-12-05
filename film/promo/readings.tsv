@@ -1,0 +1,12 @@
+# Readings for synthetic voices: written form <TAB> what the voice is given [<TAB> engines].
+# engines (optional): comma list of say, aivis, google; empty = all. Google reads some words right in
+# kanji and less naturally in kana (道路網), so those are for say only.
+# narration.tsv keeps the plain script, for a human narrator or another voice.
+# [[slnc N]] inserts N ms of silence (makes the っ of トゥッガ audible).
+道路網	どうろもう	say
+里程標	りていひょう	say
+トゥッガ	トゥッ[[slnc 100]]ガ
+古海岸	こかいがん	say
+古海岸	こ海岸	google
+碑文	ひぶん
+山や谷	山やたに	google
