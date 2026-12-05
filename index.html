@@ -2120,6 +2120,8 @@ function startTrip() {
   setDeckButton(tripRoute.sea);
   // At sea the course line would be drawn across the water under the bow: the inset map shows it instead.
   ["trip-casing", "trip-line"].forEach(l => map.setLayoutProperty(l, "visibility", tripRoute.sea ? "none" : "visible"));
+  // The start and end markers are circles in screen pixels: at eye level they float large in the view.
+  map.setLayoutProperty("trip-ends", "visibility", "none");
   if (tripRoute.sea) { look.eye = SEA_EYE; T.ground = 0; markEye(); showShip(true); }
   refreshTripMarks();
   markSpeed(); setPlayLabel(); updateTripUI();
@@ -2135,7 +2137,7 @@ function endTrip() {
   cancelAnimationFrame(tripRaf); tripRaf = null;
   look.trip = null;
   showShip(false);
-  ["trip-casing", "trip-line"].forEach(l => map.setLayoutProperty(l, "visibility", "visible"));
+  ["trip-casing", "trip-line", "trip-ends"].forEach(l => map.setLayoutProperty(l, "visibility", "visible"));
   if (look.eye === SEA_EYE) look.eye = 2;
   setDeckButton(false); markEye();
   prefetchQueue.length = 0;
