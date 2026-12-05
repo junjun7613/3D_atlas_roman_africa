@@ -16,7 +16,20 @@ export const EXAGGERATION = 1.6;  // vertical exaggeration of land
 
 // Assumptions shown on screen.
 export const SPEED_KN = 4.5;      // average merchant-ship speed with fair wind (Casson 1951)
-export const DATE = { year: 150, month: 6, day: 21 }; // hypothetical, Julian calendar
+// Hypothetical day of the voyage, by season. The sun is computed for AD 150 (Julian calendar), whose
+// solstices and equinoxes fall on these dates; the year itself is not part of the assumption (the bay is
+// the Roman-period reconstruction, 4th c. BC – 6th c. AD).
+export const SEASONS = {
+  summer: { ja: "夏至", month: 6, day: 24 },
+  equinox: { ja: "春分・秋分", month: 3, day: 22 },
+  winter: { ja: "冬至", month: 12, day: 22 },
+} as const;
+export type Season = keyof typeof SEASONS;
+export const DATE = { year: 150, month: 6, day: 24, season: "summer" as Season };
+export function setSeason(k: Season) {
+  if (!SEASONS[k]) return;
+  DATE.season = k; DATE.month = SEASONS[k].month; DATE.day = SEASONS[k].day;
+}
 export const DEPART_AFTER_SUNRISE_H = 0.5;
 
 const KN = 1852 / 3600;

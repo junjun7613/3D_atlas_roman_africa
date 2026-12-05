@@ -4,7 +4,10 @@ import { createRoot } from "react-dom/client";
 import { Loaded, loadAll } from "../load";
 import { Overlay } from "../Overlay";
 import { World } from "../Scene";
-import { DEFAULT_VIEW, DURATION_S, FPS, View, shipPose, toLonLat, voyageClock } from "../timeline";
+import { DATE, DEFAULT_VIEW, DURATION_S, FPS, SEASONS, Season, View, setSeason, shipPose, toLonLat, voyageClock } from "../timeline";
+
+// The atlas opens the player with ?season=summer|equinox|winter (the season chosen for its overland trip).
+setSeason((new URLSearchParams(location.search).get("season") as Season) || "summer");
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -52,6 +55,8 @@ function App() {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState(1);
+  const [season, setSeasonState] = useState<Season>(DATE.season);
+  const chooseSeason = (k: Season) => { setSeason(k); setSeasonState(k); };
   const [view, setView] = useState<View>(DEFAULT_VIEW);
   const [size, setSize] = useState({ w: 1280, h: 720 });
   const stage = useRef<HTMLDivElement>(null);
@@ -152,6 +157,9 @@ function App() {
         <span className="time">{mmss(t)} / {mmss(DURATION_S)}</span>
         <select value={rate} onChange={(e) => setRate(+e.target.value)} title="再生速度">
           {[0.5, 1, 2, 4].map((r) => <option key={r} value={r}>{r}×</option>)}
+        </select>
+        <select value={season} onChange={(e) => chooseSeason(e.target.value as Season)} title="季節（日の出の時刻と太陽の高さが変わる）">
+          {(Object.keys(SEASONS) as Season[]).map((k) => <option key={k} value={k}>{SEASONS[k].ja}</option>)}
         </select>
         <button onClick={() => setView(DEFAULT_VIEW)} title="前を向く（F／ダブルクリック）">前を向く</button>
         <span className="hint">ドラッグで360°見回す · ホイールでズーム · ←→↑↓でも操作可</span>

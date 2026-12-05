@@ -1,19 +1,19 @@
 import * as THREE from "three";
 import { AbsoluteFill, interpolate } from "remotion";
 import { applyCamera } from "./Scene";
-import { DATE, DEFAULT_VIEW, DURATION_S, EXAGGERATION, FPS, SPEED_KN, Scene, View, formatSolar, voyageClock } from "./timeline";
+import { DATE, SEASONS, DEFAULT_VIEW, DURATION_S, EXAGGERATION, FPS, SPEED_KN, Scene, View, formatSolar, voyageClock } from "./timeline";
 
 const FONT = `"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif`;
 const SERIF = `"Palatino", "Hiragino Mincho ProN", serif`;
 
 // On-screen placards: [start s, end s, heading, body, source]
-type Placard = [number, number, string, string, string];
+type Placard = [number, number, string, string | (() => string), string];
 const PLACARDS: Placard[] = [
   [9, 22, "カルタゴの港を出る",
     "円形の軍港と長方形の商港の形は、現在の地形（OpenStreetMap）にも残っている。",
     "Pleiades 836358555（軍港）、458685459（商港）"],
   [24, 38, "仮定：日付・時刻・船速",
-    `日付は仮定（後${DATE.year}年${DATE.month}月${DATE.day}日、ユリウス暦）。日の出の30分後に出航し、平均${SPEED_KN}ノットで進む。航路は水上の最短に近い経路で、史料にもとづく航路ではない。`,
+    () => `日付は仮定（${SEASONS[DATE.season].ja}のころ。湾はローマ期の復元で、特定の年ではない）。日の出の30分後に出航し、平均${SPEED_KN}ノットで進む。航路は水上の最短に近い経路で、史料にもとづく航路ではない。`,
     "船速: Casson 1951, TAPA 82（順風時の商船）／太陽位置: Meeus, Astronomical Algorithms"],
   [47, 60, "アポロンの岬",
     "湾の北の入口を示すのがアポロンの岬（現在のファリナ岬）。ここからウティカ湾に入る。",
@@ -95,7 +95,7 @@ export function Overlay({ data, frame, width, height, view = DEFAULT_VIEW, inter
         <div style={{ position: "absolute", left: 40, bottom: 44, width: 640, opacity: pOpacity,
           background: "rgba(24,19,13,.78)", borderLeft: "4px solid #d9a441", padding: "16px 20px", borderRadius: 4 }}>
           <div style={{ fontSize: 26, fontWeight: 600, marginBottom: 6 }}>{placard[2]}</div>
-          <div style={{ fontSize: 19, lineHeight: 1.6 }}>{placard[3]}</div>
+          <div style={{ fontSize: 19, lineHeight: 1.6 }}>{typeof placard[3] === "function" ? placard[3]() : placard[3]}</div>
           <div style={{ fontSize: 14, color: "#cdbb98", marginTop: 8 }}>典拠: {placard[4]}</div>
         </div>
       )}
