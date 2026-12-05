@@ -60,7 +60,7 @@ uv run --with shapely --with mapbox-vector-tile --with numpy python scripts/buil
 
 ```sh
 git push origin main
-git subtree split --prefix web -b gh-pages && git push origin gh-pages
+git push origin "$(git subtree split --prefix web)":refs/heads/gh-pages
 ```
 
-（`git subtree split` は同じ内容なら同じコミットを返すので、続けて実行しても安全。ブランチがすでにあるときは `git branch -f gh-pages $(git subtree split --prefix web)` でもよい。）
+（`git subtree split` は web/ の履歴だけのコミットを作り、それを gh-pages に送る。同じ内容なら同じコミットになるので、何度実行しても安全。）
