@@ -238,18 +238,18 @@ const SCENES = [
   { id: "credits", dur: SCENE_DUR.credits,
     card: T(`<h2 style="margin:0 0 26px;font-size:34px">AFRICA PROCONSULARIS · 3D Atlas</h2><div class="cr">
       <b>地点</b> Pleiades (CC BY 3.0) · <b>ローマ道路</b> Itiner-e static 2024, de Soto et al. 2025 (CC BY 4.0)<br>
-      <b>里程標</b> LIRE v3.0, Kaše et al. (CC BY 4.0; EDCS・EDH) · <b>古典文献</b> Perseus Digital Library (CC BY-SA 4.0)<br>
-      <b>古海岸</b> Delile et al. 2015, <i>Geoarchaeology</i> 30, Fig. 7B より作成 · <b>属州境界</b> AWMC (ODbL)<br>
+      <b>里程標・碑文</b> LIRE v3.0, Kaše et al. (CC BY 4.0)。本文は EDCS（Epigraphik-Datenbank Clauss/Slaby）と EDH（Epigraphic Database Heidelberg）による<br>
+      <b>古典文献</b> Perseus Digital Library (CC BY-SA 4.0) · <b>古海岸</b> Delile et al. 2015, <i>Geoarchaeology</i> 30, Fig. 7B より作成 · <b>属州境界</b> AWMC (ODbL)<br>
       <b>標高</b> AWS Terrain Tiles (SRTM, GMTED, ETOPO1) · <b>現代の水域</b> © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap<br>
       <b>描画</b> MapLibre GL JS · three.js · <b>解説音声</b> ${VOICE_CREDIT}
       <small>試作版。地形・海岸線は現代のもの（ウティカ湾を除く）。古典文献の要約はアトラス用の下書きで、専門家の校閲を経ていません。</small></div>`,
-    `<h2 style="margin:0 0 26px;font-size:34px">AFRICA PROCONSULARIS · 3D Atlas</h2><div class="cr">
+    `<h2 style="margin:0 0 26px;font-size:34px">AFRICA PROCONSULARIS · 3D Atlas</h2><div class="cr" style="max-width:1320px">
       <b>Places</b> Pleiades (CC BY 3.0) · <b>Roman roads</b> Itiner-e static 2024, de Soto et al. 2025 (CC BY 4.0)<br>
-      <b>Milestones</b> LIRE v3.0, Kaše et al. (CC BY 4.0; EDCS, EDH) · <b>Classical texts</b> Perseus Digital Library (CC BY-SA 4.0)<br>
-      <b>Ancient coast</b> after Delile et al. 2015, <i>Geoarchaeology</i> 30, Fig. 7B · <b>Province boundaries</b> AWMC (ODbL)<br>
+      <b>Milestones, inscriptions</b> LIRE v3.0, Kaše et al. (CC BY 4.0); texts from EDCS (Epigraphik-Datenbank Clauss/Slaby) and EDH (Epigraphic Database Heidelberg)<br>
+      <b>Classical texts</b> Perseus Digital Library (CC BY-SA 4.0) · <b>Ancient coast</b> after Delile et al. 2015, <i>Geoarchaeology</i> 30, Fig. 7B · <b>Province boundaries</b> AWMC (ODbL)<br>
       <b>Elevation</b> AWS Terrain Tiles (SRTM, GMTED, ETOPO1) · <b>Modern water</b> © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap<br>
       <b>Rendering</b> MapLibre GL JS · three.js · <b>Narration</b> ${VOICE_CREDIT}
-      <small>Trial version. Terrain and coastlines are modern (except the Bay of Utica). The summaries of classical texts are drafts written for the atlas, not reviewed by specialists. The atlas's interface is in Japanese.</small></div>`),
+      <small>Trial version. Terrain and coastlines are modern (except the Bay of Utica). The summaries of classical texts are drafts written for the atlas, not reviewed by specialists.<br>The atlas's interface is in Japanese.</small></div>`),
     cardFade: t => Math.min(1, t / 1.0),
     at: [[0, click("#voyage-close")], [0, js(() => map.jumpTo({ center: [10.2, 35.6], zoom: 6.6, pitch: 50, bearing: -10 }))]],
     each: ({ t }) => map.jumpTo({ bearing: -10 + t * 1.5 }) },
