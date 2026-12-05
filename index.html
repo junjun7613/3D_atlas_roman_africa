@@ -1,0 +1,1938 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Africa Proconsularis 3D Atlas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.20.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.20.0/dist/maplibre-gl.js"></script>
+<style>
+  :root {
+    --bg: #1b1712; --panel: rgba(32, 27, 21, 0.94); --line: #4a3f31;
+    --text: #efe6d6; --muted: #b3a58e; --accent: #d9a441;
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+  #map { position: absolute; inset: 0; }
+  aside {
+    position: absolute; top: 12px; left: 12px; bottom: 12px; width: 300px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    display: flex; flex-direction: column; overflow: hidden; z-index: 2;
+  }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  h1 { font: 600 17px/1.2 "Palatino", "Georgia", serif; margin: 0; letter-spacing: 0.04em; }
+  h1 small { display: block; font: 12px/1.5 inherit; color: var(--muted); letter-spacing: 0; margin-top: 3px; font-family: "Hiragino Sans", system-ui, sans-serif; }
+  .scroll { overflow-y: auto; padding: 10px 16px 14px; flex: 1; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+  h2:first-child { margin-top: 2px; }
+  input[type=search] {
+    width: 100%; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line);
+    background: #120f0b; color: var(--text); font-size: 13px;
+  }
+  #results { list-style: none; margin: 4px 0 0; padding: 0; max-height: 180px; overflow-y: auto; }
+  #results li { padding: 4px 6px; font-size: 13px; cursor: pointer; border-radius: 4px; }
+  #results li:hover { background: #2e261c; }
+  #results li span { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  label.row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 2px 0; cursor: pointer; }
+  label.row .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,.5); flex: none; }
+  .swatch-line { width: 18px; height: 0; border-top: 3px solid; flex: none; }
+  .presets { display: flex; flex-wrap: wrap; gap: 5px; }
+  .presets button {
+    background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 14px;
+    padding: 3px 10px; font-size: 12px; cursor: pointer;
+  }
+  .presets button:hover { border-color: var(--accent); }
+  .credits { font-size: 10.5px; color: var(--muted); line-height: 1.55; border-top: 1px solid var(--line); padding: 8px 16px 10px; }
+  .credits a { color: var(--muted); }
+  #detail {
+    position: absolute; top: 12px; right: 12px; width: 320px; max-height: calc(100% - 24px); overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; z-index: 2; display: none;
+  }
+  #detail h3 { margin: 0 24px 4px 0; font: 600 18px/1.25 "Palatino", "Georgia", serif; }
+  #detail .close { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; }
+  #detail dl { display: grid; grid-template-columns: 72px 1fr; gap: 4px 8px; font-size: 12.5px; margin: 10px 0; }
+  #detail dt { color: var(--muted); }
+  #detail dd { margin: 0; }
+  #detail p { font-size: 13px; line-height: 1.6; margin: 8px 0; }
+  #detail a.pl { color: var(--accent); font-size: 13px; }
+  .maplibregl-ctrl-group { background: var(--panel) !important; }
+  .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(0.9); }
+  .hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 4px; }
+  #timebox.off { opacity: 0.4; pointer-events: none; }
+  #timebox input[type=range] { width: 100%; accent-color: var(--accent); }
+  #timebox .year { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 2px; }
+  #year-v { font: 600 20px/1 "Palatino", "Georgia", serif; color: var(--accent); }
+  #era-v { font-size: 12px; color: var(--muted); }
+  #events button { font-size: 11px; padding: 2px 8px; }
+  .legend { font-size: 12px; display: grid; gap: 3px; margin: 2px 0 0 22px; color: var(--muted); }
+  .legend div { display: flex; align-items: center; gap: 8px; }
+  #voyage {
+    position: absolute; top: 12px; left: 340px; width: 800px; height: 520px; min-width: 320px; min-height: 220px;
+    z-index: 3; display: none; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,.45);
+  }
+  #voyage.open { display: flex; }
+  #voyage.max { top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; }
+  #voyage.max .rz { display: none; }
+  #voyage .vh { cursor: move; user-select: none; }
+  #voyage.max .vh { cursor: default; }
+  #voyage .vh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  #voyage.busy iframe { pointer-events: none; } /* keep receiving pointer events while dragging over the iframe */
+  #voyage .rz { position: absolute; width: 18px; height: 18px; bottom: 0; z-index: 1; }
+  #voyage .rz.se { right: 0; cursor: nwse-resize; background: linear-gradient(135deg, transparent 55%, var(--muted) 55%, var(--muted) 62%, transparent 62%, transparent 75%, var(--muted) 75%, var(--muted) 82%, transparent 82%); }
+  #voyage .rz.sw { left: 0; cursor: nesw-resize; background: linear-gradient(225deg, transparent 55%, var(--muted) 55%, var(--muted) 62%, transparent 62%, transparent 75%, var(--muted) 75%, var(--muted) 82%, transparent 82%); }
+  #voyage .vh { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  #voyage .vh b { font: 600 14px "Palatino", "Georgia", serif; letter-spacing: 0.04em; }
+  #voyage .vh span { color: var(--muted); font-size: 12px; }
+  #voyage .vh button { margin-left: auto; background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px; font-size: 12px; cursor: pointer; }
+  #voyage .vh button + button { margin-left: 0; }
+  #voyage iframe { border: 0; width: 100%; flex: 1; min-height: 0; display: block; background: #1b1712; }
+  #detail button.look { margin: 2px 0 10px; width: 100%; background: #3a2e1c; color: var(--text); border: 1px solid var(--accent);
+    border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  #detail button.look:hover { background: #4a3a22; }
+  /* Look-around mode: compass strip on top, controls at the bottom. */
+  body.looking aside { display: none; }
+  body.looking #map canvas { cursor: grab; }
+  body.looking.dragging #map canvas { cursor: grabbing; }
+  #compass, #lookbar { display: none; position: absolute; z-index: 2; }
+  body.looking #compass, body.looking #lookbar { display: block; }
+  #compass { top: 0; left: 0; right: 0; height: 58px; overflow: hidden; pointer-events: none;
+    background: linear-gradient(rgba(20,16,11,.75), rgba(20,16,11,0)); }
+  #compass .t { position: absolute; top: 0; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  #compass .t.c { font: 600 14px/1 "Palatino", "Georgia", serif; color: var(--accent); top: 8px; }
+  #compass .t.c::after { content: ""; display: block; width: 1px; height: 8px; margin: 3px auto 0; background: var(--accent); }
+  #compass .t.d { font-size: 10px; color: var(--muted); top: 10px; }
+  #compass .t.k { top: 0; width: 1px; height: 5px; background: var(--muted); }
+  #compass .t.k.n { height: 4px; opacity: .6; }
+  #compass .t.k b { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font: 9.5px/1 system-ui, sans-serif; color: var(--muted); opacity: .8; }
+  #dusk { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: multiply; background: #fff; }
+  body.traveling #dusk { display: block; }
+  #compass .t.sun { top: 22px; font-size: 15px; color: #ffd27a; text-shadow: 0 0 6px rgba(255,190,90,.9); }
+  #tags { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  body.looking #tags { display: block; }
+  #tags svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #tags line { stroke: rgba(255,248,232,.85); stroke-width: 1; }
+  #tags line.hid { stroke: rgba(255,248,232,.5); stroke-dasharray: 3 3; }
+  #tags circle { stroke: #1b1712; stroke-width: 1; }
+  #tags .tag { position: absolute; transform: translateX(-50%); white-space: nowrap; pointer-events: auto; cursor: pointer;
+    font-size: 11.5px; line-height: 15px; padding: 0 5px; border-radius: 3px; color: #fff8e8;
+    background: rgba(27,23,18,.72); border: 1px solid rgba(255,248,232,.25); }
+  #tags .tag:hover { border-color: var(--accent); }
+  #tags .tag.major { font-weight: 600; font-size: 12.5px; }
+  #tags .tag.hid { opacity: .6; font-style: italic; }
+  #tags .tag small { color: var(--muted); margin-left: 4px; font-weight: 400; font-style: normal; }
+  #lookbar { bottom: 14px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; font-size: 12.5px; display: none; max-width: calc(100% - 24px); }
+  body.looking #lookbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  #lookbar b { font: 600 15px "Palatino", "Georgia", serif; }
+  #lookbar .dir { font-variant-numeric: tabular-nums; color: var(--accent); min-width: 6.5em; }
+  #lookbar .grp { display: flex; gap: 4px; align-items: center; color: var(--muted); }
+  #lookbar button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 2px 9px; font-size: 12px; cursor: pointer; }
+  #lookbar button:hover, #lookbar button.on { border-color: var(--accent); }
+  #lookbar button.on { color: var(--accent); }
+  #lookbar .hint { flex-basis: 100%; margin: 0; }
+  /* Overland trip: route panel in the sidebar, playback row and inset map while travelling. */
+  .trip-ends { display: grid; grid-template-columns: 34px 1fr; gap: 3px 6px; font-size: 13px; margin-bottom: 6px; }
+  .trip-ends span { color: var(--muted); font-size: 12px; }
+  .trip-ends b { font-weight: 600; }
+  .trip-ends b.none { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .presets button:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+  #trip-sum { color: var(--text); }
+  #detail .tripset { display: flex; gap: 6px; margin: -4px 0 10px; }
+  #detail .tripset button { flex: 1; background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font-size: 12px; cursor: pointer; }
+  #detail .tripset button:hover { border-color: var(--accent); }
+  #lookbar .triprow { display: none; flex-basis: 100%; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+  body.traveling #lookbar .triprow { display: flex; }
+  body.traveling #look-spin { display: none; }
+  #lookbar .triprow input[type=range] { flex: 1; min-width: 180px; accent-color: var(--accent); }
+  #trip-clock { font-variant-numeric: tabular-nums; min-width: 15em; }
+  #trip-clock b { font: 600 14px "Palatino", "Georgia", serif; color: var(--accent); }
+  #trip-near { color: var(--muted); }
+  #trip-clock .rg { color: #e4d9ff; }
+  #trip-play { min-width: 4.5em; }
+  #minimap { display: none; position: absolute; left: 12px; bottom: 14px; width: 260px; height: 200px; z-index: 2;
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  body.traveling #minimap { display: block; }
+  body.traveling #lookbar { left: calc(50% + 140px); max-width: calc(100% - 300px); }
+  /* Classical texts in the detail panel. */
+  #detail h4.tx { margin: 14px 0 4px; font: 600 14px "Palatino", "Georgia", serif; color: var(--accent); border-top: 1px solid var(--line); padding-top: 10px; }
+  .tx-item { margin: 8px 0 12px; }
+  .tx-h { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 13px; }
+  .tx-h b { font-weight: 600; }
+  .tx-h span { color: var(--muted); font-size: 11.5px; }
+  .tx-h i { font-style: normal; font-size: 10.5px; color: #1b1712; background: var(--accent); border-radius: 3px; padding: 0 4px; }
+  #detail .tx-item p { margin: 4px 0; font-size: 12.5px; }
+  #detail .tx-item p.tx-note { color: var(--muted); font-size: 11.5px; }
+  .tx-item details summary { cursor: pointer; font-size: 11.5px; color: var(--muted); }
+  .tx-o { font: 12.5px/1.55 "Palatino", "Georgia", serif; margin: 4px 0; padding-left: 8px; border-left: 2px solid var(--line); }
+  /* Milestones: list in the detail panel, tags in look mode, card while travelling past one. */
+  #detail ol.ms { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+  #detail ol.ms li { border-top: 1px solid var(--line); padding-top: 6px; font-size: 12.5px; }
+  .ms-h { color: var(--accent); margin-bottom: 2px; }
+  .ms-t { font: 12.5px/1.5 "Palatino", "Georgia", serif; color: var(--text); word-break: break-word; }
+  .ms-l { font-size: 11px; margin-top: 2px; }
+  .ms-l a { color: var(--muted); margin-right: 8px; }
+  #tags .tag.ms { background: rgba(58,46,28,.85); border-color: rgba(233,223,198,.7); font-size: 11px; }
+  /* Trip cards (classical texts, milestones): left side, below the tag rows (top 42%) and above the
+     inset map, clear of the detail panel. Stacked when both are shown. */
+  #tripcards { display: none; position: absolute; top: calc(42% + 8px); left: 12px; width: 340px; max-height: calc(58% - 250px); min-height: 60px;
+    overflow: auto; z-index: 2; flex-direction: column; gap: 8px; }
+  body.traveling #tripcards { display: flex; }
+  .tcard { display: none; flex: none; background: var(--panel); border: 1px solid #e9dfc6; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  .tcard.on { display: block; }
+  #txcard { border-color: #b9a3e3; }
+  .tcard .h { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--muted); }
+  .tcard .h b { font: 600 15px "Palatino", "Georgia", serif; color: #e9dfc6; white-space: nowrap; }
+  #txcard .h b { color: #e4d9ff; }
+  .tcard .h span:last-child { margin-left: auto; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tcard .it { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 5px; font-size: 12px; }
+  #txcard .it p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.55; }
+  .tcard .more { font-size: 11px; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="voyage">
+  <div class="vh" title="ドラッグで移動"><b>CARTHAGO → UTICA</b><span>船上からの航海（試作版）· 地図の赤い点が現在地、扇形が見ている方向 · 見出しで移動、下の角で大きさ変更</span>
+    <button id="voyage-max" title="全画面表示（見出しのダブルクリックでも切り替え）">全画面</button><button id="voyage-close" title="閉じる">✕</button></div>
+  <iframe id="voyage-frame" title="船上からの航海" allow="fullscreen"></iframe>
+  <div class="rz sw" data-edge="sw" title="ドラッグで大きさを変更"></div><div class="rz se" data-edge="se" title="ドラッグで大きさを変更"></div>
+</div>
+
+<aside>
+  <header>
+    <h1>AFRICA PROCONSULARIS<small>ローマ期北アフリカ 3Dアトラス（試作版）</small></h1>
+  </header>
+  <div class="scroll">
+    <h2>地名検索</h2>
+    <input id="q" type="search" placeholder="例: Thugga, Carthago, Lepcis…" autocomplete="off">
+    <ul id="results"></ul>
+
+    <h2>主要都市へ移動</h2>
+    <div class="presets" id="presets"></div>
+
+    <h2>地点の種類（Pleiades）</h2>
+    <div id="cats"></div>
+
+    <h2>年代</h2>
+    <label class="row"><input type="checkbox" id="t-time"> 年代で絞り込む</label>
+    <div id="timebox" class="off">
+      <div class="year"><span id="year-v">後200年</span><span id="era-v"></span></div>
+      <input type="range" id="year" min="-300" max="640" step="1" value="200">
+      <div class="presets" id="events"></div>
+      <p class="hint">地点はPleiadesの時代区分（ローマ期＝前30〜後300年、古代末期＝後300〜640年など）による粗い判定です。道路は建設年代の記録がある区間（149区間）だけ、その年より前を薄く表示します。</p>
+    </div>
+
+    <h2>道路（Itiner-e）</h2>
+    <label class="row"><input type="checkbox" id="t-roads" checked> 表示</label>
+    <div class="legend">
+      <div><span class="swatch-line" style="border-color:#f3c96b;border-top-width:4px"></span>主要道（Main road）</div>
+      <div><span class="swatch-line" style="border-color:#d6b183;border-top-width:2px"></span>副次道（Secondary road）</div>
+      <div><span class="swatch-line" style="border-color:#fff1c9;border-top-width:3px"></span>位置が確実（Certain）</div>
+      <div><span class="swatch-line" style="border-color:#d6b183;border-top-width:2px;border-top-style:dashed"></span>仮説的（Hypothetical）</div>
+    </div>
+
+    <h2>里程標（LIRE）</h2>
+    <label class="row"><input type="checkbox" id="t-miles" checked><span class="dot" style="background:#e9dfc6"></span>里程標の出土地点<span class="n" id="miles-n"></span></label>
+    <p class="hint">LIRE v3.0（EDCS・EDH の碑文のうち、位置と年代がわかるもの）の里程標を、出土地点の座標のまま示します。同じ地点の石は1つの円にまとめ、件数を円の大きさで表します。石は出土後に動かされていることがあり、元の位置とは限りません。年代で絞り込むと、まだ立てられていない里程標は薄く表示します。陸路の旅では、道から500m以内にある里程標のそばを通るとき、その碑文を表示します。</p>
+
+    <h2>古典文献（プリニウス・ストラボン）</h2>
+    <label class="row"><input type="checkbox" id="t-texts" checked><span class="dot" style="background:#b9a3e3"></span>地域についての記述<span class="n" id="texts-n"></span></label>
+    <p class="hint">プリニウス『博物誌』とストラボン『地理誌』のアフリカの地誌・産物についての記述を、地点の詳細パネルに出します。ビュザキウムなど地点のない地方は、地図上の地方名（BYZACIUM など）をクリックすると、範囲の目安が淡い紫で現れ、記述が開きます。要約はアトラス用に原文から作ったもので、翻訳ではありません。原文は Perseus（CC BY-SA）。「Humanitext で読む」から原文と日本語訳（AI による下訳）を読めます。</p>
+
+    <h2>境界（AWMC）</h2>
+    <label class="row"><input type="checkbox" id="t-bounds" checked><span class="swatch-line" style="border-color:#e06a4e;border-top-style:dashed"></span>属州境界（後200年）</label>
+
+    <h2>古海岸（推定）</h2>
+    <label class="row"><input type="checkbox" id="t-palaeo" checked> ウティカ湾（前4〜後6世紀）</label>
+    <div class="legend">
+      <div><span class="dot" style="background:#8fd3f0;border-radius:2px"></span>ローマ期の海域（現代の水域より明るい水色）</div>
+      <div><span class="swatch-line" style="border-color:#bfe6ff"></span>推定海岸線（Delile et al. 2015）</div>
+      <div><span class="swatch-line" style="border-color:#f2d06b;border-top-style:dashed"></span>先行研究の海岸線（否定済み）</div>
+      <div><span class="swatch-line" style="border-color:#ffffff;border-top-style:dotted;border-top-width:2px"></span>復元の対象範囲</div>
+    </div>
+    <div class="presets" style="margin-top:6px"><button id="go-utica">ウティカ湾へ移動</button></div>
+    <p class="hint">模式図を地理参照したもので、位置の誤差は約500mあります。対象範囲の外は復元していません（現代の海岸線のまま）。</p>
+
+    <h2>航海（船上の視点）</h2>
+    <div class="presets"><button id="voyage-open">▶ カルタゴ→ウティカの航海</button></div>
+    <p class="hint">ローマ期の1日の航海を150秒に縮めて再生します。船上から360°見回せます。日付と航路は仮定です（航海画面の説明を参照）。</p>
+
+    <h2>陸路の旅（ローマ道路）</h2>
+    <div class="trip-ends"><span>出発</span><b id="trip-from" class="none">未設定</b><span>到着</span><b id="trip-to" class="none">未設定</b></div>
+    <p class="hint" id="trip-sum"></p>
+    <div class="presets"><button id="trip-go" disabled>▶ 旅に出る</button><button id="trip-swap">⇅ 入れ替え</button><button id="trip-clear">消去</button></div>
+    <div class="presets" id="trip-presets" style="margin-top:6px"></div>
+    <p class="hint">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（6月21日、地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
+
+    <h2>地形</h2>
+    <label class="row">起伏の強調 <input type="range" id="exag" min="1" max="4" step="0.5" value="2" style="flex:1"><span class="n" id="exag-v">×2</span></label>
+    <p class="hint">右ドラッグ（Macは Ctrl＋ドラッグ）で回転・傾斜。地点をクリックすると詳細を表示します。海岸線と河川は現代の地形です。</p>
+  </div>
+  <div class="credits">
+    <a href="video/" style="color:var(--accent)">▶ 紹介動画（日本語・English）</a> ·
+    地点: <a href="https://pleiades.stoa.org" target="_blank" rel="noopener">Pleiades</a> (CC BY 3.0) ·
+    道路: <a href="https://itiner-e.org" target="_blank" rel="noopener">Itiner-e</a> static 2024 (de Soto et al. 2025, <a href="https://doi.org/10.5281/zenodo.17122148" target="_blank" rel="noopener">Zenodo</a>, CC BY 4.0) ·
+    古典文献: <a href="https://www.perseus.tufts.edu/" target="_blank" rel="noopener">Perseus Digital Library</a> (CC BY-SA) · 日本語訳へのリンク: <a href="https://reader.humanitext.ai/" target="_blank" rel="noopener">Humanitext Reader</a> ·
+    里程標: <a href="https://doi.org/10.5281/zenodo.8431452" target="_blank" rel="noopener">LIRE v3.0</a> (CC BY 4.0; 本文は EDCS・EDH) ·
+    境界: <a href="https://github.com/AWMC/geodata" target="_blank" rel="noopener">AWMC</a> (ODbL) ·
+    古海岸: Delile et al. 2015, <i>Geoarchaeology</i> 30, Fig. 7B より作成 ·
+    現代の水域・河川: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) ·
+    標高: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (SRTM, GMTED, ETOPO1) ·
+    描画: MapLibre GL JS
+  </div>
+</aside>
+
+<div id="detail"><button class="close" aria-label="閉じる">×</button><div id="detail-body"></div></div>
+
+<div id="dusk"></div>
+<div id="tags"></div>
+<div id="minimap"></div>
+<div id="tripcards"><div id="txcard" class="tcard" title="クリックで旅を止めて詳細を表示"></div><div id="mscard" class="tcard" title="クリックで旅を止めて詳細を表示"></div></div>
+<div id="compass"></div>
+<div id="lookbar">
+  <b id="look-name"></b>
+  <span class="dir" id="look-dir"></span>
+  <span class="grp">目の高さ
+    <button data-h="2">地上 2m</button><button data-h="15">城壁 15m</button><button data-h="30">30m</button><button data-h="60">60m</button><button data-h="300">300m</button></span>
+  <span class="grp">視野
+    <button data-fov="12" title="望遠">望遠</button><button data-fov="37" title="標準">標準</button><button data-fov="60" title="広角">広角</button></span>
+  <button id="look-spin">⟳ 一周</button>
+  <button id="look-exit">✕ 地図に戻る</button>
+  <div class="triprow">
+    <button id="trip-play">❚❚ 停止</button>
+    <span id="trip-clock"></span>
+    <input type="range" id="trip-seek" min="0" max="1000" step="1" value="0" title="旅程の位置">
+    <span class="grp">速さ
+      <button data-speed="100" title="1日（30km）を5分で">1日=5分</button><button data-speed="300" title="1日（30km）を100秒で">1日=100秒</button><button data-speed="1000" title="1日（30km）を30秒で">1日=30秒</button><button data-speed="3000" title="1日（30km）を10秒で">1日=10秒</button></span>
+    <button id="trip-front" title="進行方向を向く（Fキー）">前を向く</button>
+    <span id="trip-near"></span>
+  </div>
+  <p class="hint">ドラッグで見回す · ホイールで視野（ズーム）· ←→↑↓キーでも操作、Escで戻る · 地形は実寸（起伏の強調なし）。地名の線は地上の位置を指します（破線＝地形の陰で見えない推定、標高データによる概算）。地名をクリックすると詳細を表示。地形は現代のもの。</p>
+</div>
+
+<script>
+const CATS = [
+  ["settlement", "都市・集落", "#f2d06b"],
+  ["military",   "軍事施設",   "#e06a4e"],
+  ["station",    "宿駅",       "#c9a0dc"],
+  ["religious",  "宗教・墓域", "#8fc4e8"],
+  ["monument",   "公共建築",   "#f0a35e"],
+  ["villa",      "ヴィッラ",   "#9fcf7f"],
+  ["natural",    "自然地物",   "#7fc9b8"],
+  ["other",      "その他",     "#b3a58e"],
+];
+const PRESETS = [
+  ["Carthago", 314921, 12.2], ["Utica", 315248, 12], ["Thugga", 315223, 13.5], ["Bulla Regia", 314912, 13],
+  ["Thuburbo Maius", 315220, 13], ["Sufetula", 324816, 13], ["Thysdrus", 324835, 13], ["Hadrumetum", 324716, 12.5],
+  ["Theveste", 324831, 12.5], ["Gigthis", 344380, 13], ["Sabratha", 344282, 13.5], ["Lepcis Magna", 344448, 13.5],
+];
+// Label principal cities always, others from zoom 9.5; skip Pleiades "Untitled …"/"Unnamed …" records.
+const LABEL_RULE = ["all", ["!", ["any", ["==", ["index-of", "Untitled", ["get", "title"]], 0], ["==", ["index-of", "Unnamed", ["get", "title"]], 0]]],
+  ["any", ["get", "major"], [">=", ["zoom"], 9.5]]];
+const INITIAL = { center: [10.2, 35.2], zoom: 6.4, pitch: 50, bearing: -10 };
+// Pleiades time-period definitions (years; negative = BCE).
+const PERIOD_RANGES = {
+  "archaic": [-750, -550], "classical": [-550, -330], "hellenistic-republican": [-330, -30],
+  "roman": [-30, 300], "late-antique": [300, 640], "mediaeval-byzantine": [640, 1453],
+};
+const EVENTS = [
+  [-146, "属州Africa設置"], [-46, "Africa Nova併合"], [123, "ハドリアヌス期"],
+  [198, "Numidia分離"], [303, "ディオクレティアヌス再編"], [439, "ヴァンダルのカルタゴ占領"], [533, "ビザンツ再征服"],
+];
+const PERIOD_JA = { "roman": "ローマ期", "late-antique": "古代末期", "hellenistic-republican": "ヘレニズム・共和政期",
+  "classical": "古典期", "archaic": "アルカイック期", "mediaeval-byzantine": "中世・ビザンツ期", "modern": "近現代" };
+
+// DEM tiles pass through a 3×3 median filter before MapLibre sees them. The terrarium tiles carry
+// SRTM spikes and pits one or a few pixels wide (radar noise, filled voids, buildings); at eye level or
+// with exaggeration they stand up as needle-like peaks. The voyage film's terrain uses the same filter
+// (film/data/prepare.py). Real relief is wider than 3 px at z13 (~15 m/px here), so it is kept.
+//
+// Tiles above z13 are made here by cubic B-spline upsampling of the filtered z13 tile. The sources go to z15
+// because MapLibre drapes roads, shading and water onto the terrain one texture per DEM tile: capped
+// at z13, the ground near an eye-level camera was a z13 texture (~8 m per texel) blown up across half
+// the screen, and a 4-px road line became a band tens of metres wide. The z14–15 tiles hold no new
+// elevation information (SRTM is ~30 m), and making them from z13 keeps the median filter effective.
+// Bilinear upsampling made the slope jump at every z13 pixel (~15 m), and the hillshade turned those
+// jumps into bands that ran towards the horizon in front of an eye-level camera; the B-spline keeps the
+// slope continuous (it smooths the surface slightly, within the median filter's own smoothing).
+const DEM_NATIVE_Z = 13;
+// Two caches, both shared by the "dem" (terrain) and "shade" (relief colour, hillshade) sources, which
+// request the same tiles: filtered z13 elevations (Float32, used to make z14–15) and finished tiles
+// (terrarium-encoded RGBA, handed to MapLibre as an ImageBitmap, so no PNG is encoded and decoded again).
+const demParents = new Map(), demDone = new Map();
+const DEM_PARENTS_MAX = 160, DEM_DONE_MAX = 320;
+function lruPut(m, k, v, max) { m.delete(k); m.set(k, v); while (m.size > max) m.delete(m.keys().next().value); return v; }
+function lruGet(m, k) { const v = m.get(k); if (v !== undefined) { m.delete(k); m.set(k, v); } return v; }
+
+async function demTile(url, signal) {
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`DEM tile ${res.status}: ${url}`);
+  const bmp = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  const w = bmp.width, h = bmp.height, cv = new OffscreenCanvas(w, h);
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0);
+  bmp.close();
+  const px = ctx.getImageData(0, 0, w, h).data;
+  const e = new Float32Array(w * h), out = new Float32Array(w * h), win = new Float32Array(9);
+  for (let i = 0; i < w * h; i++) e[i] = px[4 * i] * 256 + px[4 * i + 1] + px[4 * i + 2] / 256 - 32768;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let k = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const v = e[Math.min(h - 1, Math.max(0, y + dy)) * w + Math.min(w - 1, Math.max(0, x + dx))];
+      let j = k++; while (j > 0 && win[j - 1] > v) { win[j] = win[j - 1]; j--; } win[j] = v; // insertion sort
+    }
+    out[y * w + x] = win[4];
+  }
+  return { e: out, w, h };
+}
+function encodeTerrarium({ e, w, h }) {
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const v = e[i] + 32768, f = Math.floor(v);
+    px[4 * i] = f >> 8; px[4 * i + 1] = f & 255; px[4 * i + 2] = Math.floor((v - f) * 256); px[4 * i + 3] = 255;
+  }
+  return { px, w, h };
+}
+const DEM_URL = z => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}`;
+// Filtered z13 tile, fetched without an abort signal: it is shared by its children, by both sources and
+// by the trip's look-ahead.
+function demParent(x, y) {
+  const key = `${x}/${y}`;
+  let pr = lruGet(demParents, key);
+  if (!pr) {
+    pr = lruPut(demParents, key, demTile(`${DEM_URL(DEM_NATIVE_Z)}/${x}/${y}.png`), DEM_PARENTS_MAX);
+    pr.catch(() => demParents.delete(key));
+  }
+  return pr;
+}
+async function demMake(z, x, y, signal) {
+  if (z < DEM_NATIVE_Z) return encodeTerrarium(await demTile(`${DEM_URL(z)}/${x}/${y}.png`, signal));
+  // z13 itself, or z14–15 by cubic B-spline upsampling of the filtered z13 ancestor.
+  const dz = z - DEM_NATIVE_Z, n = 1 << dz, px0 = x >> dz, py0 = y >> dz;
+  const P = await demParent(px0, py0);
+  if (dz === 0) return encodeTerrarium(P);
+  const w = 256, h = 256, e = new Float32Array(w * h);
+  const ox = (x - px0 * n) * P.w / n, oy = (y - py0 * n) * P.h / n, sc = P.w / n / w;
+  const wts = t => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
+  const clampI = (v, n) => Math.min(Math.max(v, 0), n - 1);
+  for (let j = 0; j < h; j++) {
+    const fy = oy + (j + 0.5) * sc - 0.5, y0 = Math.floor(fy), wy = wts(fy - y0);
+    const r0 = clampI(y0 - 1, P.h) * P.w, r1 = clampI(y0, P.h) * P.w, r2 = clampI(y0 + 1, P.h) * P.w, r3 = clampI(y0 + 2, P.h) * P.w;
+    for (let i = 0; i < w; i++) {
+      const fx = ox + (i + 0.5) * sc - 0.5, x0 = Math.floor(fx), wx = wts(fx - x0);
+      let v = 0;
+      for (let k = 0; k < 4; k++) {
+        const c = clampI(x0 + k - 1, P.w);
+        v += wx[k] * (wy[0] * P.e[r0 + c] + wy[1] * P.e[r1 + c] + wy[2] * P.e[r2 + c] + wy[3] * P.e[r3 + c]);
+      }
+      e[j * w + i] = v;
+    }
+  }
+  return encodeTerrarium({ e, w, h });
+}
+// Finished tiles are shared between requests; a download is cancelled only when every request for it
+// has been aborted (MapLibre cancels tiles that scroll out of view before they arrive).
+function demEnsure(z, x, y) {
+  const key = `${z}/${x}/${y}`;
+  let ent = lruGet(demDone, key);
+  if (!ent) {
+    const ctrl = new AbortController();
+    ent = { key, refs: 0, done: false, ctrl };
+    ent.pr = demMake(z, x, y, ctrl.signal).then(r => { ent.done = true; return r; });
+    ent.pr.catch(() => { if (demDone.get(key) === ent) demDone.delete(key); });
+    lruPut(demDone, key, ent, DEM_DONE_MAX);
+  }
+  return ent;
+}
+maplibregl.addProtocol("demclean", async (params, abort) => {
+  const m = params.url.match(/\/(\d+)\/(\d+)\/(\d+)\.png$/);
+  const ent = demEnsure(+m[1], +m[2], +m[3]), key = ent.key;
+  ent.refs++;
+  const onAbort = () => {
+    if (--ent.refs === 0 && !ent.done) { ent.ctrl.abort(); if (demDone.get(key) === ent) demDone.delete(key); }
+  };
+  abort.signal.addEventListener("abort", onAbort, { once: true });
+  try {
+    const { px, w, h } = await ent.pr;
+    if (abort.signal.aborted) throw new DOMException("aborted", "AbortError");
+    return { data: await createImageBitmap(new ImageData(px, w, h), { premultiplyAlpha: "none", colorSpaceConversion: "none" }) };
+  } finally {
+    abort.signal.removeEventListener("abort", onAbort);
+    if (!abort.signal.aborted) ent.refs--;
+  }
+});
+
+const map = new maplibregl.Map({
+  container: "map",
+  ...INITIAL,
+  maxPitch: 80,
+  hash: true,
+  attributionControl: false,
+  style: {
+    version: 8,
+    glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
+    sky: { "sky-color": "#2b3f57", "horizon-color": "#d9b98a", "fog-color": "#e9d7b6", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.75, "atmosphere-blend": 0.6 },
+    sources: {
+      // Same tiles twice: MapLibre renders better when terrain and shading use separate sources.
+      dem: {
+        type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 15,
+        tiles: ["demclean://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+      },
+      shade: {
+        type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 15,
+        tiles: ["demclean://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+      },
+      // Modern water bodies and rivers from OpenStreetMap (OpenMapTiles schema via OpenFreeMap).
+      // The DEM alone cannot tell sea from land at high zoom: SRTM sets the sea surface to 0 m.
+      osm: { type: "vector", url: "https://tiles.openfreemap.org/planet" },
+    },
+    layers: [
+      { id: "bg", type: "background", paint: { "background-color": "#1d3a52" } },
+      // Bathymetry only at low zoom. From z9 the OSM water polygons draw the sea, and coloring
+      // the DEM below 0 m would paint blocky blue blotches and speckle on low-lying coastal land
+      // (SRTM noise around sea level, e.g. Carthage / Lake of Tunis).
+      { id: "relief-sea", type: "color-relief", source: "shade", maxzoom: 9, paint: {
+          "color-relief-opacity": 1,
+          "color-relief-color": ["interpolate", ["linear"], ["elevation"],
+            -3000, "#0f2a40", -200, "#1d4767", -20, "#2f6688", -2, "#3f7895", -1.9, "#c9b98f",
+            50, "#cdb487", 200, "#c6a571", 500, "#b38e5d", 900, "#94714a", 1400, "#7a5c3f", 2000, "#efe6d6"] } },
+      { id: "relief", type: "color-relief", source: "shade", minzoom: 9, paint: {
+          "color-relief-opacity": 1,
+          "color-relief-color": ["interpolate", ["linear"], ["elevation"],
+            0, "#c9b98f",
+            50, "#cdb487", 200, "#c6a571", 500, "#b38e5d", 900, "#94714a", 1400, "#7a5c3f", 2000, "#efe6d6"] } },
+      { id: "hillshade", type: "hillshade", source: "shade", paint: {
+          "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#3a2a18", "hillshade-highlight-color": "#fff4dc",
+          "hillshade-illumination-direction": 315 } },
+      // At low zoom let the bathymetry show through; from zoom ~9 the OSM shoreline takes over.
+      { id: "water", type: "fill", source: "osm", "source-layer": "water",
+        filter: ["!=", ["get", "brunnel"], "tunnel"],
+        paint: { "fill-color": "#3f7895", "fill-antialias": true,
+                 "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.3, 9, 0.95] } },
+      { id: "water-edge", type: "line", source: "osm", "source-layer": "water", minzoom: 10,
+        paint: { "line-color": "#2c5f80", "line-width": 0.8, "line-opacity": 0.8 } },
+      { id: "waterway-intermittent", type: "line", source: "osm", "source-layer": "waterway", minzoom: 8,
+        filter: ["all", ["==", ["get", "intermittent"], 1], ["in", ["get", "class"], ["literal", ["river", "stream"]]]],
+        layout: { "line-cap": "round" },
+        paint: { "line-color": "#4f8fb5", "line-opacity": 0.8, "line-dasharray": [3, 2],
+                 "line-width": ["interpolate", ["linear"], ["zoom"], 8, ["match", ["get", "class"], "river", 0.8, 0.3], 14, ["match", ["get", "class"], "river", 2.5, 1.2]] } },
+      { id: "waterway", type: "line", source: "osm", "source-layer": "waterway", minzoom: 7,
+        filter: ["all", ["!=", ["get", "intermittent"], 1], ["!=", ["get", "brunnel"], "tunnel"]],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#4f8fb5",
+                 "line-width": ["interpolate", ["linear"], ["zoom"], 7, ["match", ["get", "class"], "river", 1, 0], 10, ["match", ["get", "class"], "river", 1.8, 0.6], 14, ["match", ["get", "class"], "river", 4, ["stream", "canal"], 1.8, 1]] } },
+    ],
+  },
+});
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+let places = [], roadsFC = null, milestones = [];
+let texts = { passages: [], anchors: {} }, textsByPlace = new Map(), regionsFC = { type: "FeatureCollection", features: [] };
+const MS_COLOR = "#e9dfc6";
+
+map.on("load", async () => {
+  map.setTerrain({ source: "dem", exaggeration: 2 });
+
+  const [pl, rd, bd, pa, ms] = await Promise.all(
+    ["places", "roads", "boundaries", "palaeo_utica", "milestones"].map(n => fetch(`data/${n}.geojson`).then(r => r.json())));
+  places = pl.features;
+  roadsFC = rd;
+  pl.features.forEach((f, i) => { f.id = i; });
+  milestones = ms.features;
+  texts = await fetch("data/texts.json").then(r => r.json()).catch(() => texts);
+  regionsFC = await fetch("data/regions.geojson").then(r => r.json()).catch(() => regionsFC);
+  for (const t of texts.passages) for (const id of t.places) {
+    if (!textsByPlace.has(id)) textsByPlace.set(id, []);
+    textsByPlace.get(id).push(t);
+  }
+  ms.features.forEach((f, i) => { f.id = i; });
+
+  map.addSource("roads", { type: "geojson", data: rd });
+  map.addSource("bounds", { type: "geojson", data: bd });
+  map.addSource("places", { type: "geojson", data: pl });
+
+  map.addSource("palaeo", { type: "geojson", data: pa });
+  const kind = k => ["==", ["get", "kind"], k];
+  map.addLayer({ id: "palaeo-sea", type: "fill", source: "palaeo", filter: kind("sea"),
+    paint: { "fill-color": "#8fd3f0", "fill-opacity": 0.5 } });
+  map.addLayer({ id: "palaeo-shore", type: "line", source: "palaeo", filter: kind("shoreline"),
+    layout: { "line-join": "round" }, paint: { "line-color": "#bfe6ff", "line-width": 2 } });
+  map.addLayer({ id: "palaeo-prev", type: "line", source: "palaeo", filter: kind("previous_coastline"),
+    paint: { "line-color": "#f2d06b", "line-width": 2.5, "line-dasharray": [2, 1.5] } });
+  map.addLayer({ id: "palaeo-extent", type: "line", source: "palaeo", filter: kind("extent"),
+    paint: { "line-color": "#ffffff", "line-width": 1.2, "line-opacity": 0.8, "line-dasharray": [1, 2] } });
+
+  map.addLayer({ id: "bounds", type: "line", source: "bounds",
+    paint: { "line-color": "#e06a4e", "line-width": 2, "line-dasharray": [3, 2], "line-opacity": 0.85 } });
+  const isMain = ["==", ["get", "type"], "Main Road"];
+  const isHyp = ["==", ["get", "certainty"], "Hypothetical"];
+  const roadWidth = (k) => ["interpolate", ["linear"], ["zoom"], 5, ["case", isMain, 1.6 * k, 0.8 * k], 10, ["case", isMain, 3.6 * k, 1.8 * k]];
+  const roadColor = ["case", ["==", ["get", "certainty"], "Certain"], "#fff1c9", isMain, "#f3c96b", "#d6b183"];
+  map.addLayer({ id: "roads-casing", type: "line", source: "roads", filter: ["!", isHyp], layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": "#3a2a18", "line-opacity": 0.5, "line-width": roadWidth(2.2) } });
+  map.addLayer({ id: "roads", type: "line", source: "roads", filter: ["!", isHyp], layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": roadColor, "line-width": roadWidth(1) } });
+  map.addLayer({ id: "roads-hyp", type: "line", source: "roads", filter: isHyp,
+    paint: { "line-color": roadColor, "line-width": roadWidth(1), "line-dasharray": [2, 2] } });
+  // Wide invisible line so thin roads are easy to click.
+  map.addLayer({ id: "roads-hit", type: "line", source: "roads", paint: { "line-color": "#000", "line-opacity": 0, "line-width": 10 } });
+
+  // Milestone findspots; several stones at one spot share a circle, sized by their number.
+  map.addSource("miles", { type: "geojson", data: ms });
+  const msR = (base, k) => ["+", base, ["*", k, ["sqrt", ["get", "n"]]]];
+  map.addLayer({ id: "miles", type: "circle", source: "miles", minzoom: 6,
+    paint: { "circle-color": MS_COLOR, "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, msR(1.2, 0.6), 12, msR(3, 1.6)],
+      "circle-stroke-color": "#3a2a18", "circle-stroke-width": 1.2, "circle-pitch-alignment": "viewport" } });
+
+  // Regions described in the classical texts that are not atlas places (e.g. Byzacium). They have no
+  // ancient boundary, so they are drawn as nested faint rings (a blurred area, clipped to land) with the
+  // name set in spaced italic capitals along the Barrington Atlas label line, as in a historical atlas.
+  map.addSource("regions", { type: "geojson", data: regionsFC });
+  // The area is shown only for the region whose label was clicked (see highlightRegion); the labels
+  // are always shown and are the way in.
+  map.addLayer({ id: "regions-fill", type: "fill", source: "regions", filter: regionFilter(null),
+    paint: { "fill-color": "#b9a3e3", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.2, 10, 0.13], "fill-antialias": false } }, "palaeo-sea");
+  map.addLayer({ id: "regions-label", type: "symbol", source: "regions", filter: ["==", ["get", "kind"], "label"],
+    layout: { "text-field": ["get", "text"], "text-font": ["Noto Sans Italic"], "symbol-placement": "line",
+      "text-size": ["interpolate", ["linear"], ["zoom"], 5, 15, 7, 21, 9, 30, 12, 38], "text-letter-spacing": 0.5,
+      "symbol-spacing": 5000, "text-max-angle": 35, "text-keep-upright": true, "text-allow-overlap": false },
+    paint: { "text-color": REGION_TEXT, "text-halo-color": "#1b1712", "text-halo-width": 2, "text-halo-blur": 0.5 } });
+  // Japanese name and number of passages, at the region's reference point.
+  map.addSource("text-anchors", { type: "geojson", data: { type: "FeatureCollection", features:
+    Object.entries(texts.anchors).map(([k, a]) => ({ type: "Feature", properties: { k, label: a.label,
+      n: texts.passages.filter(t => t.anchor === k).length }, geometry: { type: "Point", coordinates: a.ll } })) } });
+  map.addLayer({ id: "text-anchors-label", type: "symbol", source: "text-anchors",
+    layout: { "text-field": ["concat", "▸ ", ["get", "label"], "（", ["to-string", ["get", "n"]], "）"], "text-font": ["Open Sans Semibold"],
+      "text-size": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 14.5], "text-max-width": 12 },
+    paint: { "text-color": REGION_TEXT, "text-halo-color": "#1b1712", "text-halo-width": 2 } });
+
+  const colorExpr = ["match", ["get", "category"], ...CATS.flatMap(([k, , c]) => [k, c]), "#b3a58e"];
+  map.addLayer({ id: "places", type: "circle", source: "places",
+    paint: {
+      "circle-color": colorExpr,
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, ["case", ["get", "major"], 5, 2], 10, ["case", ["get", "major"], 9, 5.5], 14, ["case", ["get", "major"], 12, 8]],
+      "circle-stroke-color": ["case", ["boolean", ["feature-state", "selected"], false], "#ffffff", "#1b1712"],
+      "circle-stroke-width": ["case", ["boolean", ["feature-state", "selected"], false], 3, 1],
+      "circle-opacity": ["case", ["==", ["get", "precision"], "precise"], 0.95, 0.55],
+      "circle-pitch-alignment": "viewport",
+    } });
+  map.addLayer({ id: "labels", type: "symbol", source: "places",
+    filter: LABEL_RULE,
+    layout: {
+      "text-field": ["get", "title"],
+      "text-font": ["Open Sans Semibold"],
+      "text-size": ["case", ["get", "major"], 13, 11],
+      "text-offset": [0, 1.1], "text-anchor": "top", "text-max-width": 10,
+      "symbol-sort-key": ["case", ["get", "major"], 0, 1],
+    },
+    paint: { "text-color": "#fff8e8", "text-halo-color": "#1b1712", "text-halo-width": 1.6 } });
+
+  buildControls();
+  applyFilter();
+
+  map.on("click", e => {
+    const hits = map.queryRenderedFeatures(e.point, { layers: ["places", "text-anchors-label", "regions-label", "miles", "roads-hit", "palaeo-prev", "palaeo-sea"] });
+    const place = hits.find(f => f.layer.id === "places");
+    if (place) return select(place.id);
+    const ta = hits.find(f => f.layer.id === "text-anchors-label" || f.layer.id === "regions-label");
+    if (ta) return showAnchorTexts(ta.properties.k);
+    const ml = hits.find(f => f.layer.id === "miles");
+    if (ml) return showMilestones(ml.id);
+    const road = hits.find(f => f.layer.id === "roads-hit");
+    if (road && map.getLayoutProperty("roads", "visibility") !== "none") return showRoad(road.properties);
+    const palaeo = hits.find(f => f.layer.id.startsWith("palaeo"));
+    if (palaeo) showPalaeo(palaeo.properties);
+  });
+  for (const l of ["places", "text-anchors-label", "regions-label", "miles", "roads-hit", "palaeo-sea", "palaeo-prev"]) {
+    map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer");
+    map.on("mouseleave", l, () => map.getCanvas().style.cursor = "");
+  }
+});
+
+function buildControls() {
+  const counts = {};
+  places.forEach(f => counts[f.properties.category] = (counts[f.properties.category] || 0) + 1);
+  document.getElementById("cats").innerHTML = CATS.map(([k, ja, c]) =>
+    `<label class="row"><input type="checkbox" data-cat="${k}" ${k === "villa" || k === "other" ? "" : "checked"}>
+      <span class="dot" style="background:${c}"></span>${ja}<span class="n">${counts[k] || 0}</span></label>`).join("");
+  document.querySelectorAll("#cats input").forEach(el => el.addEventListener("change", applyFilter));
+
+  const yearInput = document.getElementById("year");
+  document.getElementById("t-time").addEventListener("change", e => {
+    document.getElementById("timebox").classList.toggle("off", !e.target.checked);
+    applyFilter();
+  });
+  yearInput.addEventListener("input", applyFilter);
+  document.getElementById("events").innerHTML = EVENTS.map(([y, label]) =>
+    `<button data-y="${y}" title="${label}">${fmtYear(y)}</button>`).join("");
+  document.getElementById("events").addEventListener("click", e => {
+    if (!e.target.dataset.y) return;
+    yearInput.value = e.target.dataset.y;
+    applyFilter();
+  });
+
+  document.getElementById("presets").innerHTML = PRESETS.map(([n], i) => `<button data-i="${i}">${n}</button>`).join("");
+  document.getElementById("presets").addEventListener("click", e => {
+    const p = PRESETS[e.target.dataset.i]; if (!p) return;
+    const f = places.find(f => f.properties.id == p[1]);
+    if (f) select(f.id, p[2]);
+  });
+
+  document.getElementById("t-roads").addEventListener("change", e =>
+    ["roads", "roads-casing", "roads-hyp", "roads-hit"].forEach(l => map.setLayoutProperty(l, "visibility", e.target.checked ? "visible" : "none")));
+  document.getElementById("t-palaeo").addEventListener("change", applyFilter);
+  document.getElementById("miles-n").textContent = milestones.reduce((a, f) => a + f.properties.n, 0);
+  document.getElementById("t-miles").addEventListener("change", showMilesLayer);
+  document.getElementById("texts-n").textContent = texts.passages.length;
+  document.getElementById("t-texts").addEventListener("change", showTextAnchors);
+  // --- Voyage player (iframe) and its ship marker on the map ---
+  const vpanel = document.getElementById("voyage"), vframe = document.getElementById("voyage-frame");
+  const emptyFC = { type: "FeatureCollection", features: [] };
+  map.addSource("voyage-route", { type: "geojson", data: emptyFC });
+  map.addSource("voyage-ship", { type: "geojson", data: emptyFC });
+  map.addLayer({ id: "voyage-route", type: "line", source: "voyage-route",
+    paint: { "line-color": "#fff3c4", "line-width": 2, "line-dasharray": [2, 2], "line-opacity": 0.9 } });
+  map.addLayer({ id: "voyage-look", type: "fill", source: "voyage-ship", filter: ["==", ["get", "k"], "look"],
+    paint: { "fill-color": "#fff3c4", "fill-opacity": 0.5 } });
+  map.addLayer({ id: "voyage-ship", type: "circle", source: "voyage-ship", filter: ["==", ["get", "k"], "ship"],
+    paint: { "circle-radius": 6, "circle-color": "#e0482e", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+  const dest = (lon, lat, brg, m) => {
+    const r = brg * Math.PI / 180;
+    return [lon + m * Math.sin(r) / (111320 * Math.cos(lat * Math.PI / 180)), lat + m * Math.cos(r) / 110950];
+  };
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (e.source !== vframe.contentWindow || !d || d.source !== "voyage-player") return;
+    const fan = [[d.lon, d.lat]];
+    for (let a = -30; a <= 30; a += 10) fan.push(dest(d.lon, d.lat, d.look + a, 4000));
+    fan.push([d.lon, d.lat]);
+    map.getSource("voyage-ship").setData({ type: "FeatureCollection", features: [
+      { type: "Feature", properties: { k: "look" }, geometry: { type: "Polygon", coordinates: [fan] } },
+      { type: "Feature", properties: { k: "ship" }, geometry: { type: "Point", coordinates: [d.lon, d.lat] } },
+    ] });
+  });
+  // Panel geometry: drag the header to move, drag a lower corner to resize. Kept inside the window.
+  const vhead = vpanel.querySelector(".vh"), MIN_W = 320, MIN_H = 220;
+  let placed = false;
+  const setGeom = (x, y, w, h) => {
+    const W = innerWidth, H = innerHeight;
+    w = Math.min(Math.max(w, MIN_W), W); h = Math.min(Math.max(h, MIN_H), H);
+    x = Math.min(Math.max(x, 0), W - w); y = Math.min(Math.max(y, 0), H - h);
+    Object.assign(vpanel.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+  };
+  const geom = () => { const r = vpanel.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+  const placeDefault = () => {
+    const w = Math.min(innerWidth * 0.64, innerWidth - 340), h = w * 9.7 / 16 + 34;
+    setGeom(innerWidth - w - 12, 12, w, h);
+  };
+  const startDrag = (e, mode) => {
+    if (vpanel.classList.contains("max") || e.button !== 0) return;
+    e.preventDefault();
+    const [x0, y0, w0, h0] = geom(), px = e.clientX, py = e.clientY;
+    vpanel.classList.add("busy");
+    const move = (ev) => {
+      const dx = ev.clientX - px, dy = ev.clientY - py;
+      if (mode === "move") setGeom(x0 + dx, y0 + dy, w0, h0);
+      else if (mode === "se") setGeom(x0, y0, w0 + dx, h0 + dy);
+      else { const w = Math.max(MIN_W, Math.min(w0 - dx, x0 + w0)); setGeom(x0 + w0 - w, y0, w, h0 + dy); } // sw: right edge stays put
+    };
+    const up = () => { vpanel.classList.remove("busy"); removeEventListener("pointermove", move); removeEventListener("pointerup", up); };
+    addEventListener("pointermove", move); addEventListener("pointerup", up);
+  };
+  vhead.addEventListener("pointerdown", (e) => { if (!e.target.closest("button")) startDrag(e, "move"); });
+  vpanel.querySelectorAll(".rz").forEach((el) => el.addEventListener("pointerdown", (e) => startDrag(e, el.dataset.edge)));
+  vhead.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) document.getElementById("voyage-max").click(); });
+  addEventListener("resize", () => { if (placed) setGeom(...geom()); });
+
+  document.getElementById("voyage-open").addEventListener("click", async () => {
+    select(null);
+    vpanel.classList.add("open");
+    if (!placed) { placeDefault(); placed = true; }
+    if (!vframe.src) vframe.src = "voyage/index.html";
+    vframe.focus();
+    const sc = await fetch("voyage/data/scene.json").then(r => r.json());
+    map.getSource("voyage-route").setData({ type: "Feature", properties: {},
+      geometry: { type: "LineString", coordinates: sc.route.map(p => [p.lon, p.lat]) } });
+    // Keep the gulf visible to the left of the player panel.
+    const w = vpanel.getBoundingClientRect().width;
+    map.fitBounds([[9.95, 36.8], [10.45, 37.2]], { padding: { top: 40, bottom: 40, left: 330, right: w + 30 }, pitch: 0, bearing: 0, duration: 2000 });
+  });
+  document.getElementById("voyage-close").addEventListener("click", () => {
+    vpanel.classList.remove("open", "max");
+    document.getElementById("voyage-max").textContent = "全画面";
+    vframe.removeAttribute("src"); // stops rendering
+    map.getSource("voyage-ship").setData(emptyFC);
+    map.getSource("voyage-route").setData(emptyFC);
+  });
+  document.getElementById("voyage-max").addEventListener("click", () => {
+    const max = vpanel.classList.toggle("max");
+    document.getElementById("voyage-max").textContent = max ? "元の大きさ" : "全画面";
+  });
+
+  document.getElementById("go-utica").addEventListener("click", () => {
+    select(null);
+    map.flyTo({ center: [10.075, 37.095], zoom: 11.6, pitch: 55, bearing: -20, duration: 2500, essential: true });
+  });
+  document.getElementById("t-bounds").addEventListener("change", e =>
+    map.setLayoutProperty("bounds", "visibility", e.target.checked ? "visible" : "none"));
+  document.getElementById("exag").addEventListener("input", e => {
+    map.setTerrain({ source: "dem", exaggeration: +e.target.value });
+    document.getElementById("exag-v").textContent = "×" + e.target.value;
+  });
+
+  const q = document.getElementById("q"), results = document.getElementById("results");
+  q.addEventListener("input", () => {
+    const s = q.value.trim().toLowerCase();
+    if (s.length < 2) { results.innerHTML = ""; return; }
+    const hits = places.filter(f => f.properties.title.toLowerCase().includes(s))
+      .sort((a, b) => (b.properties.major - a.properties.major) || a.properties.title.localeCompare(b.properties.title)).slice(0, 40);
+    results.innerHTML = hits.map(f => `<li data-id="${f.id}">${esc(f.properties.title)}<span>${esc(f.properties.types)}</span></li>`).join("")
+      || `<li style="color:var(--muted);cursor:default">該当なし</li>`;
+  });
+  results.addEventListener("click", e => { const li = e.target.closest("li[data-id]"); if (li) select(+li.dataset.id); });
+  document.querySelector("#detail .close").addEventListener("click", () => select(null));
+  document.getElementById("detail").addEventListener("click", e => {
+    const b = e.target.closest("button.look"); if (b) enterLook(+b.dataset.look);
+    const t = e.target.closest("button[data-trip]"); if (t) setTripEnd(t.dataset.trip, +t.dataset.id);
+  });
+  initLook();
+  initTrip();
+}
+
+function applyFilter() {
+  const cats = [...document.querySelectorAll("#cats input:checked")].map(el => el.dataset.cat);
+  const f = ["all", ["in", ["get", "category"], ["literal", cats]]];
+  const timeOn = document.getElementById("t-time").checked;
+  const year = +document.getElementById("year").value;
+  document.getElementById("year-v").textContent = fmtYear(year);
+  const active = Object.entries(PERIOD_RANGES).filter(([, [a, b]]) => a <= year && year <= b).map(([k]) => k);
+  const event = EVENTS.find(([y]) => y === year);
+  document.getElementById("era-v").textContent =
+    active.map(k => PERIOD_JA[k]).join("／") + (event ? ` · ${event[1]}` : "");
+  if (timeOn) f.push(["any", ...active.map(k => ["in", k, ["get", "periods"]]), false]);
+  map.setFilter("places", f);
+  map.setFilter("labels", ["all", f, LABEL_RULE]);
+
+  // Roads with a recorded construction date fade out before that year.
+  const before = timeOn ? [">", ["coalesce", ["get", "constructionYear"], -9999], year] : false;
+  for (const l of ["roads", "roads-hyp"]) map.setPaintProperty(l, "line-opacity", ["case", before, 0.12, 1]);
+  map.setPaintProperty("roads-casing", "line-opacity", ["case", before, 0, 0.5]);
+  // Milestones fade before the earliest date of the stones at that spot.
+  const msBefore = timeOn ? [">", ["coalesce", ["get", "nb"], -9999], year] : false;
+  map.setPaintProperty("miles", "circle-opacity", ["case", msBefore, 0.15, 0.95]);
+  map.setPaintProperty("miles", "circle-stroke-opacity", ["case", msBefore, 0.2, 1]);
+
+  // Palaeo-coast: shown when toggled on and (if the time filter is on) the year falls in its period.
+  const palaeoOn = document.getElementById("t-palaeo").checked;
+  const inPeriod = timeOn ? ["all", ["<=", ["get", "periodStart"], year], [">=", ["get", "periodEnd"], year]] : true;
+  for (const l of ["palaeo-sea", "palaeo-shore", "palaeo-prev", "palaeo-extent"]) {
+    map.setLayoutProperty(l, "visibility", palaeoOn ? "visible" : "none");
+    map.setFilter(l, ["all", ["==", ["get", "kind"], { "palaeo-sea": "sea", "palaeo-shore": "shoreline",
+      "palaeo-prev": "previous_coastline", "palaeo-extent": "extent" }[l]], inPeriod]);
+  }
+}
+
+function showPalaeo(p) {
+  select(null);
+  const what = p.kind === "previous_coastline"
+    ? "Paskoff & Trousset 1992、Chelbi, Paskoff & Trousset 1995 が想定した海岸線です。ウティカ岬とKalaat el-Andalous岬（Castra Cornelia）の間の狭窄部に引かれていました。Delile et al. 2015 は、ボーリングの結果（この付近のポエニ期の地層が標高6m以上にある）からこの説を否定し、港はウティカ岬の北西にあって、西側の「海の回廊」で外海とつながっていたとしています。"
+    : "前4世紀〜後6世紀のウティカ湾の範囲です。メジェルダ川の沖積扇状地が東から西へ湾を埋めていき、ウティカの港につながる西側の海の回廊はローマ期に狭まって、5世紀前半〜6世紀半ばに消えました（その後は泥炭湿地）。図は期間全体をまとめた模式図で、特定の年の海岸線ではありません。";
+  document.getElementById("detail-body").innerHTML = `
+    <h3>${esc(p.label)}</h3>
+    <div style="font-size:12px;color:var(--muted)">古海岸の復元 · ${esc(p.period)}</div>
+    <p>${what}</p>
+    <dl>
+      <dt>確実性</dt><dd>${p.certainty === "Superseded" ? "否定された旧説" : "推定（コアと年代測定にもとづく模式図）"}</dd>
+      <dt>位置誤差</dt><dd>約${esc(p.rmse_m)} m（RMSE）</dd>
+      <dt>典拠</dt><dd>${esc(p.source)}</dd>
+      <dt>方法</dt><dd>${esc(p.method)}</dd>
+    </dl>
+    <a class="pl" href="https://doi.org/10.1002/gea.21514" target="_blank" rel="noopener">doi:10.1002/gea.21514 ↗</a>`;
+  document.getElementById("detail").style.display = "block";
+}
+
+// Region highlight: one region's soft area at a time, its labels in the accent colour.
+const REGION_TEXT = "#efe6ff";
+let regionSel = null;
+const regionFilter = k => ["all", ["==", ["get", "kind"], "area"], ["==", ["get", "k"], k ?? ""]];
+function highlightRegion(k) {
+  regionSel = k;
+  if (!map.getLayer("regions-fill")) return;
+  map.setFilter("regions-fill", regionFilter(k));
+  const color = ["case", ["==", ["get", "k"], k ?? ""], "#ffd98a", REGION_TEXT];
+  map.setPaintProperty("regions-label", "text-color", color);
+  map.setPaintProperty("text-anchors-label", "text-color", color);
+}
+const showTextAnchors = () => ["regions-fill", "regions-label", "text-anchors-label"].forEach(l => map.setLayoutProperty(l, "visibility",
+  document.getElementById("t-texts").checked && !look ? "visible" : "none"));
+// Classical passages: Japanese summary written for the atlas, the original (Perseus) folded, and links.
+function textsHtml(list) {
+  if (!list?.length || !document.getElementById("t-texts").checked) return "";
+  return `<h4 class="tx">古典文献（${list.length}）</h4>` + list.map(t => `<div class="tx-item">
+    <div class="tx-h"><b>${esc(t.title)}</b><i>${esc(t.theme)}</i><span>${esc(t.work)} ${esc(t.cite)}</span></div>
+    <p>${esc(t.summary)}</p>${t.note ? `<p class="tx-note">注: ${esc(t.note)}</p>` : ""}
+    <details><summary>原文（${t.author === "strabo" ? "ギリシア語" : "ラテン語"}、Perseus）</summary><div class="tx-o">${esc(t.original)}</div></details>
+    <div class="ms-l"><a href="${esc(t.humanitext)}" target="_blank" rel="noopener">Humanitext で読む（日本語訳は AI による下訳）↗</a><a href="${esc(t.scaife)}" target="_blank" rel="noopener">Perseus ↗</a></div>
+  </div>`).join("") + `<p style="font-size:11px;color:var(--muted)">要約はアトラス用に原文から作成したもので、翻訳ではありません。</p>`;
+}
+function showAnchorTexts(k) {
+  select(null);
+  highlightRegion(k);
+  const a = texts.anchors[k];
+  document.getElementById("detail-body").innerHTML = `<h3>${esc(a.label)}</h3>
+    <div style="font-size:12px;color:var(--muted)">古典文献に記された地方（範囲は目安）</div>
+    ${a.basis ? `<p style="font-size:12px;color:var(--muted)">地図に淡い紫で示した範囲について：${esc(a.basis)}</p>` : ""}` +
+    textsHtml(texts.passages.filter(t => t.anchor === k));
+  document.getElementById("detail").style.display = "block";
+}
+
+const showMilesLayer = () => map.setLayoutProperty("miles", "visibility",
+  document.getElementById("t-miles").checked && !look ? "visible" : "none");
+const CAPUT_JA = { Carthago: "カルタゴ", Tacapae: "タカパエ" };
+const msYears = (a, b) => a == null ? "年代不明" : b == null || a === b ? fmtYear(a) : `${fmtYear(a)} – ${fmtYear(b)}`;
+// Mile reading: a Roman mile is about 1,480 m.
+function msMile(it) {
+  if (!it.mile) return "";
+  const from = it.caput ? `${CAPUT_JA[it.caput]}から` : "起点から";
+  return ` · ${from}${it.mile}マイル（約${Math.round(it.mile * 1.48)} km）${it.mileHow === "last" ? "＊" : ""}`;
+}
+function msLinks(it) {
+  return [it.edcs && `<a href="https://db.edcs.eu/epigr/epi_url.php?s_sprache=en&p_edcs_id=${encodeURIComponent(it.edcs)}" target="_blank" rel="noopener">${esc(it.edcs)} ↗</a>`,
+    it.edh && `<a href="https://edh.ub.uni-heidelberg.de/edh/inschrift/${encodeURIComponent(it.edh)}" target="_blank" rel="noopener">EDH ${esc(it.edh)} ↗</a>`]
+    .filter(Boolean).join("");
+}
+function showMilestones(i) {
+  select(null);
+  const f = milestones[i], p = f.properties, [lon, lat] = f.geometry.coordinates;
+  const items = p.items.map(it => `<li><div class="ms-h"><b>${msYears(it.nb, it.na)}</b>${msMile(it)}</div>
+    <div class="ms-t">${esc(it.text)}</div><div class="ms-l">${msLinks(it)}</div></li>`).join("");
+  document.getElementById("detail-body").innerHTML = `
+    <h3>里程標${p.n > 1 ? ` ${p.n}基` : ""}</h3>
+    <div style="font-size:12px;color:var(--muted)">${esc(p.place) || "出土地点"}${p.ancient ? `（${esc(p.ancient)}）` : ""}</div>
+    <dl>
+      <dt>年代</dt><dd>${msYears(p.nb, p.na)}</dd>
+      <dt>道路から</dt><dd>${p.road < 1000 ? `${p.road} m` : `${(p.road / 1000).toFixed(1)} km`}（Itiner-e の最寄りの道）</dd>
+      <dt>座標</dt><dd>${lat.toFixed(4)}, ${lon.toFixed(4)}</dd>
+    </dl>
+    <ol class="ms">${items}</ol>
+    <p style="font-size:11px;color:var(--muted)">本文は EDCS の校訂（略語を展開したもの、/ は改行）。マイル数は本文から自動で読み取ったもので、＊は最終行の数字からの推定です。座標は出土地点で、石が元の位置にあったとは限りません。出典: LIRE v3.0（CC BY 4.0）。</p>`;
+  document.getElementById("detail").style.display = "block";
+}
+
+function showRoad(p) {
+  select(null);
+  const cert = { Certain: "確実（山地で偏差50m未満、平地で200m未満）", Conjectured: "推定", Hypothetical: "仮説的" }[p.certainty] || p.certainty || "—";
+  document.getElementById("detail-body").innerHTML = `
+    <h3>${esc(p.name || "（名称なし）")}</h3>
+    <div style="font-size:12px;color:var(--muted)">ローマ道路 · Itiner-e</div>
+    <dl>
+      <dt>種別</dt><dd>${p.type === "Main Road" ? "主要道" : p.type === "Secondary Road" ? "副次道" : esc(p.type) || "—"}</dd>
+      <dt>確実性</dt><dd>${esc(cert)}</dd>
+      <dt>建設</dt><dd>${esc(p.construction) || "記録なし"}</dd>
+      <dt>古代旅程</dt><dd>${esc(p.itinerary) || "—"}</dd>
+      <dt>典拠</dt><dd>${esc(p.bibliography) || "—"}</dd>
+      <dt>作成者</dt><dd>${esc(p.compiler) || "—"}</dd>
+    </dl>
+    ${p.description ? `<p>${esc(p.description)}</p>` : ""}
+    <p style="font-size:11px;color:var(--muted)">Itiner-e static version 2024 · 区間 fid ${esc(p.fid)} ·
+      <a class="pl" style="font-size:11px" href="https://itiner-e.org" target="_blank" rel="noopener">itiner-e.org ↗</a></p>`;
+  document.getElementById("detail").style.display = "block";
+}
+
+let selected = null;
+function select(id, zoom) {
+  highlightRegion(null);
+  if (selected !== null) map.setFeatureState({ source: "places", id: selected }, { selected: false });
+  selected = id;
+  const box = document.getElementById("detail");
+  if (id === null) { box.style.display = "none"; return; }
+  map.setFeatureState({ source: "places", id }, { selected: true });
+  const p = places[id].properties;
+  const cat = CATS.find(c => c[0] === p.category);
+  const periods = p.periods.split(", ").map(k => PERIOD_JA[k] || k).join("、");
+  const dates = (p.minDate != null && p.maxDate != null) ? `${fmtYear(p.minDate)} – ${fmtYear(p.maxDate)}` : "—";
+  document.getElementById("detail-body").innerHTML = `
+    <h3>${esc(p.title)}</h3>
+    <div style="font-size:12px;color:var(--muted)"><span class="dot" style="display:inline-block;background:${cat[2]};vertical-align:-1px"></span> ${cat[1]}</div>
+    <dl>
+      <dt>種別</dt><dd>${esc(p.types) || "—"}</dd>
+      <dt>時代</dt><dd>${esc(periods)}</dd>
+      <dt>年代幅</dt><dd>${dates}</dd>
+      <dt>位置精度</dt><dd>${p.precision === "precise" ? "精密" : p.precision === "rough" ? "概略" : esc(p.precision)}</dd>
+      <dt>座標</dt><dd>${places[id].geometry.coordinates[1].toFixed(4)}, ${places[id].geometry.coordinates[0].toFixed(4)}</dd>
+    </dl>
+    ${p.description ? `<p>${esc(p.description)}</p>` : ""}
+    ${textsHtml(textsByPlace.get(String(p.id)))}
+    <button class="look" data-look="${id}">◎ この場所から周囲を見渡す</button>
+    <div class="tripset"><button data-trip="from" data-id="${id}">陸路の出発地にする</button><button data-trip="to" data-id="${id}">目的地にする</button></div>
+    <a class="pl" href="https://pleiades.stoa.org/places/${p.id}" target="_blank" rel="noopener">Pleiades ${p.id} で典拠を見る ↗</a>
+    <p style="font-size:11px;color:var(--muted)">Pleiades 編集者: ${esc(p.authors)}</p>`;
+  box.style.display = "block";
+  if (look) return; // keep the viewpoint; the button in the detail panel moves it
+  map.flyTo({ center: places[id].geometry.coordinates, zoom: zoom || Math.max(map.getZoom(), 11), pitch: 60, duration: 2200, essential: true });
+}
+
+// --- Look-around mode: put the camera at eye height above a place and turn it around that point. ---
+// MapLibre's own handlers rotate around the map center, so they are disabled here and the camera is
+// rebuilt from (place, altitude, bearing, pitch) with calculateCameraOptionsFromCameraLngLatAltRotation.
+let look = null; // { id, ll, eye, bearing, pitch, marks, saved }
+const LOOK_HANDLERS = ["dragPan", "dragRotate", "scrollZoom", "boxZoom", "doubleClickZoom", "touchZoomRotate", "touchPitch", "keyboard"];
+const DIRS16 = ["北", "北北東", "北東", "東北東", "東", "東南東", "南東", "南南東", "南", "南南西", "南西", "西南西", "西", "西北西", "北西", "北北西"];
+const LOOK_PITCH = [45, 110]; // 90 = level; above 90 looks up
+// At 2 m the ground within ~20 m holds only a pixel or two of elevation data (~15 m), so looking
+// steeply down fills the view with one flat colour: there the view may tilt at most 20° down.
+const LOOK_DOWN_MAX_LOW = 20, LOOK_LOW_EYE = 2;
+const lookPitchMin = () => look.eye <= LOOK_LOW_EYE ? 90 - LOOK_DOWN_MAX_LOW : LOOK_PITCH[0];
+// Default view: 30 m eye height, looking 1° above level. The DEM (~30 m) cannot show detail in the
+// near ground, so the default keeps it small on screen: the bottom edge of the standard view
+// (vertical FOV ~37°) meets the ground ~95 m ahead, against ~40 m at 15 m height looking 2° down.
+const MAP_BG = "#1d3a52", LOOK_BG = "#a08d6c";
+const LOOK_EYE = 30, LOOK_LEVEL = 91;
+let lookAnim = null, lookSpin = null;
+
+// Distance (m) and initial bearing (deg) from a to b, both [lon, lat].
+function geoTo(a, b) {
+  const r = Math.PI / 180, p1 = a[1] * r, p2 = b[1] * r, dl = (b[0] - a[0]) * r;
+  const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  const brg = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / r;
+  return [2 * 6371008.8 * Math.asin(Math.sqrt(h)), (brg + 360) % 360];
+}
+// While travelling the ground height is low-pass filtered, so the eye does not hop over DEM noise.
+// look.ground is kept for the near clipping plane (see below).
+const eyeAltitude = ll => {
+  let g = look.trip ? look.trip.ground : (map.queryTerrainElevation(ll) ?? 0);
+  if (!look.trip) g = Math.max(g, meshGround(ll) ?? g);
+  return (look.ground = Math.max(g, 0)) + look.eye;
+};
+// MapLibre draws the terrain as a mesh of 128×128 cells per tile (~15 m near an eye-level camera, at
+// z14), flat between the corners. On a slope (e.g. Byrsa at Carthage) the cell's surface can lie a few
+// metres above the elevation at the viewpoint, and a 2 m eye then sat under it: its triangles were seen
+// from below, culled, and a hole with straight edges opened in the ground in front. The eye is measured
+// from the highest corner of the mesh cell under it, which is never below the drawn surface there.
+function meshGround(ll) {
+  const tm = map.terrain?.tileManager, size = map.terrain?.meshSize;
+  if (!tm?.getRenderableTiles || !size) return null;
+  const mc = maplibregl.MercatorCoordinate.fromLngLat(ll);
+  let z = -1;
+  for (const t of tm.getRenderableTiles()) {
+    const c = t.tileID.canonical, n = 2 ** c.z;
+    if (c.z > z && Math.floor(mc.x * n) === c.x && Math.floor(mc.y * n) === c.y) z = c.z;
+  }
+  if (z < 0) return null;
+  const n = 2 ** z * size, cx = Math.floor(mc.x * n), cy = Math.floor(mc.y * n);
+  let top = null;
+  for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const e = map.queryTerrainElevation(new maplibregl.MercatorCoordinate((cx + dx) / n, (cy + dy) / n).toLngLat());
+    if (e != null && (top == null || e > top)) top = e;
+  }
+  return top;
+}
+const lookCamera = () => map.calculateCameraOptionsFromCameraLngLatAltRotation(look.ll, eyeAltitude(look.ll), look.bearing, look.pitch, 0);
+function applyLook() { if (look && !lookAnim) map.jumpTo(lookCamera()); }
+// MapLibre puts the near clipping plane at height/50 in pixel units of the current zoom. At eye level
+// the zoom follows the distant map center, so the plane came to ~130 m: the ground in front of a 2–30 m
+// eye was clipped away, and the lower part of the view showed the underside of farther terrain and the
+// skirts hanging from tile edges (vertical streaks). In look mode pull it in to 30% of the camera's
+// height above the ground at the viewpoint (at least 0.5 m), never further out than MapLibre's own.
+{
+  const proto = Object.getPrototypeOf(map.transform), calc = proto._calculateNearFarZIfNeeded;
+  if (calc) proto._calculateNearFarZIfNeeded = function (...args) {
+    calc.apply(this, args);
+    if (!look || look.ground == null || !this.autoCalculateNearFarZ) return;
+    const nearM = Math.max(0.5, 0.3 * (this.getCameraAltitude() - look.ground));
+    this._helper._nearZ = Math.min(this._helper._nearZ, nearM * this._helper._pixelPerMeter);
+  };
+  else console.warn("MapLibre near-plane hook not found: near ground may be clipped in look mode");
+}
+
+function setupLook() {
+  if (!look) {
+    look = { eye: LOOK_EYE, bearing: map.getBearing(), pitch: LOOK_LEVEL, trip: null,
+      saved: { zoom: map.getZoom(), fov: map.getVerticalFieldOfView(), exag: +document.getElementById("exag").value } };
+    map.stop();
+    LOOK_HANDLERS.forEach(h => map[h].disable());
+    map.setMaxPitch(LOOK_PITCH[1]);
+    map.setCenterClampedToGround(false);
+    map.setTerrain({ source: "dem", exaggeration: 1 }); // true relief: the panorama should match what one would see
+    // The map's circles scale with perspective, so nearby ones fill the view and far labels float
+    // above the horizon. Replace them with tags whose leader lines point to the ground position.
+    ["places", "labels", "miles", "regions-fill", "regions-label", "text-anchors-label"].forEach(l => map.setLayoutProperty(l, "visibility", "none"));
+    // Where terrain tiles have not arrived yet the background shows through; at eye level a dusty
+    // ground colour close to the haze reads far better than the map's sea blue.
+    map.setPaintProperty("bg", "background-color", LOOK_BG);
+    setThinLines(true);
+    document.body.classList.add("looking");
+  }
+  stopSpin(); markEye();
+}
+
+// Line widths are in texture pixels of the draped terrain tiles, so near an eye-level camera (z15
+// tiles, ~2 m per pixel) the map widths make roads 8–15 m wide and the trip route wider still. In
+// look/trip mode they are narrowed; far away the coarser tiles still keep them visible.
+const THIN_LINES = (() => {
+  const isMain = ["==", ["get", "type"], "Main Road"];
+  return {
+    "roads": ["case", isMain, 1.4, 0.8],
+    "roads-hyp": ["case", isMain, 1.4, 0.8],
+    "roads-casing": ["case", isMain, 2.6, 1.6],
+    "trip-line": 2,
+    "trip-casing": 3.4,
+  };
+})();
+const wideLines = {};
+function setThinLines(on) {
+  for (const [l, w] of Object.entries(THIN_LINES)) {
+    if (!map.getLayer(l)) continue;
+    if (on) { wideLines[l] ??= map.getPaintProperty(l, "line-width"); map.setPaintProperty(l, "line-width", w); }
+    else if (wideLines[l] !== undefined) map.setPaintProperty(l, "line-width", wideLines[l]);
+  }
+}
+
+function enterLook(id) {
+  if (look?.trip) endTrip();
+  setupLook();
+  const f = places[id];
+  look.id = id; look.ll = f.geometry.coordinates;
+  document.getElementById("look-name").textContent = f.properties.title;
+  look.marks = computeMarks(look.ll, f);
+  flyToEye();
+}
+
+// Named places tagged in the view: principal cities up to 150 km, others up to 25 km. Places
+// within 150 m are treated as part of the viewpoint itself.
+function computeMarks(ll, self) {
+  const cats = new Set([...document.querySelectorAll("#cats input:checked")].map(el => el.dataset.cat));
+  return places
+    .filter(g => g !== self && cats.has(g.properties.category) && !/^(Untitled|Unnamed)/.test(g.properties.title))
+    .map(g => { const [d, b] = geoTo(ll, g.geometry.coordinates); return { id: g.id, ll: g.geometry.coordinates, p: g.properties, d, b, vis: null }; })
+    .filter(m => m.d > 150 && m.d <= (m.p.major ? 150000 : 25000))
+    .sort((a, b) => (b.p.major - a.p.major) || a.d - b.d).slice(0, 80)
+    .concat(milestoneMarks(ll));
+}
+// Milestone findspots within 5 km, tagged like places (id "m<index>").
+function milestoneMarks(ll) {
+  if (!document.getElementById("t-miles").checked) return [];
+  return milestones.map((g, i) => {
+    const [d, b] = geoTo(ll, g.geometry.coordinates), n = g.properties.n;
+    return { id: "m" + i, ms: i, ll: g.geometry.coordinates, p: { title: n > 1 ? `里程標 ×${n}` : "里程標", category: "ms", major: false }, d, b, vis: null };
+  }).filter(m => m.d > 20 && m.d <= 5000);
+}
+
+// Animate the camera position itself (not the map center) from where it is now to the eye point.
+function flyToEye(done) {
+  const tr = map.transform;
+  const from = { ll: tr.getCameraLngLat().toArray(), alt: tr.getCameraAltitude(), b: map.getBearing(), p: map.getPitch() };
+  const db = ((look.bearing - from.b + 540) % 360) - 180;
+  const t0 = performance.now(), dur = 2200;
+  cancelAnimationFrame(lookAnim);
+  const step = now => {
+    const k = Math.min((now - t0) / dur, 1), e = k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+    const ll = [from.ll[0] + (look.ll[0] - from.ll[0]) * e, from.ll[1] + (look.ll[1] - from.ll[1]) * e];
+    const alt = Math.exp(Math.log(Math.max(from.alt, 1)) * (1 - e) + Math.log(eyeAltitude(look.ll)) * e);
+    map.jumpTo(map.calculateCameraOptionsFromCameraLngLatAltRotation(ll, alt, from.b + db * e, from.p + (look.pitch - from.p) * e, 0));
+    if (k < 1) lookAnim = requestAnimationFrame(step); else { lookAnim = null; look.bearing = map.getBearing(); applyLook(); done?.(); }
+  };
+  lookAnim = requestAnimationFrame(step);
+}
+
+function exitLook() {
+  if (!look) return;
+  stopSpin(); cancelAnimationFrame(lookAnim); lookAnim = null;
+  const wasTrip = !!look.trip;
+  endTrip();
+  const { saved, ll } = look;
+  look = null;
+  document.body.classList.remove("looking", "dragging");
+  document.getElementById("compass").innerHTML = document.getElementById("tags").innerHTML = "";
+  ["places", "labels"].forEach(l => map.setLayoutProperty(l, "visibility", "visible"));
+  showMilesLayer(); showTextAnchors();
+  map.setPaintProperty("bg", "background-color", MAP_BG);
+  setThinLines(false);
+  map.setTerrain({ source: "dem", exaggeration: saved.exag });
+  map.setVerticalFieldOfView(saved.fov);
+  map.setCenterClampedToGround(true);
+  LOOK_HANDLERS.forEach(h => map[h].enable());
+  if (wasTrip && tripRoute) fitTrip();
+  else map.easeTo({ center: ll, zoom: Math.max(saved.zoom, 12), pitch: 60, bearing: map.getBearing(), duration: 1600, essential: true });
+  map.once("moveend", () => { if (!look) map.setMaxPitch(80); });
+}
+
+function turnLook(dBearing, dPitch) {
+  look.bearing = (look.bearing + dBearing + 360) % 360;
+  look.pitch = Math.min(Math.max(look.pitch + dPitch, lookPitchMin()), LOOK_PITCH[1]);
+  applyLook();
+}
+function stopSpin() {
+  if (lookSpin) cancelAnimationFrame(lookSpin.raf);
+  lookSpin = null;
+  document.getElementById("look-spin").classList.remove("on");
+}
+function startSpin() {
+  stopSpin();
+  lookSpin = { left: 360, t: performance.now() };
+  document.getElementById("look-spin").classList.add("on");
+  const step = now => {
+    if (!lookSpin || !look) return;
+    const d = Math.min((now - lookSpin.t) / 1000 * 15, lookSpin.left); // 15°/s → one turn in 24 s
+    lookSpin.t = now; lookSpin.left -= d;
+    if (!lookAnim) turnLook(d, 0);
+    if (lookSpin.left > 0) lookSpin.raf = requestAnimationFrame(step); else stopSpin();
+  };
+  lookSpin.raf = requestAnimationFrame(step);
+}
+
+// Line of sight from the eye to each tagged place (target taken as 5 m above its ground), sampled
+// along the great circle on the loaded DEM, with earth curvature and standard refraction (k = 0.13).
+// Approximate: far tiles are coarse and modern terrain is used.
+function updateSight() {
+  const t = map.terrain; if (!look || !t) return;
+  const elev = (lon, lat) => t.getElevationForLngLatZoom(new maplibregl.LngLat(lon, lat), 12);
+  const [lon0, lat0] = look.ll, eye = eyeAltitude(look.ll);
+  const drop = d => d * d * 0.87 / (2 * 6371008.8);
+  for (const m of look.marks) {
+    const n = Math.min(120, Math.max(12, Math.round(m.d / 250)));
+    const target = (Math.max(elev(...m.ll), 0) + 5 - drop(m.d) - eye) / m.d;
+    let vis = true;
+    for (let i = 1; i < n && vis; i++) {
+      const s = i / n, d = s * m.d;
+      const h = elev(lon0 + (m.ll[0] - lon0) * s, lat0 + (m.ll[1] - lat0) * s);
+      if ((h - drop(d) - eye) / d > target) vis = false;
+    }
+    m.vis = vis;
+  }
+}
+
+// Compass strip (directions where each azimuth meets the horizon) and place tags. Each tag sits in a
+// row near the top and a leader line runs down to the place's projected ground point.
+function drawCompass() {
+  if (!look) return;
+  const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
+  const bearing = map.getBearing(), pitch = map.getPitch();
+  const tanHalfH = Math.tan(map.getVerticalFieldOfView() * Math.PI / 360) * w / h;
+  const tilt = Math.cos((pitch - 90) * Math.PI / 180);
+  const rel = az => (((az - bearing + 540) % 360) - 180) * Math.PI / 180;
+  const xOf = az => {
+    const d = rel(az);
+    if (Math.cos(d) < 0.05) return null;
+    const x = w / 2 + Math.tan(d) / tilt / tanHalfH * w / 2;
+    return x < -60 || x > w + 60 ? null : x;
+  };
+  let html = "";
+  for (let a = 0; a < 360; a += 5) {
+    const x = xOf(a); if (x == null) continue;
+    if (a % 22.5 === 0) html += `<div class="t ${a % 90 ? "d" : "c"}" style="left:${x.toFixed(1)}px">${DIRS16[a / 22.5]}</div>`;
+    else html += `<div class="t k${a % 10 ? " n" : ""}" style="left:${x.toFixed(1)}px">${a % 10 || a % 45 === 0 ? "" : `<b>${a}</b>`}</div>`;
+  }
+  const sun = look.trip?.sun;
+  if (sun && sun.alt > -1) { const x = xOf(sun.az); if (x != null) html += `<div class="t sun" style="left:${x.toFixed(1)}px" title="太陽 高度${Math.round(sun.alt)}°">☀</div>`; }
+  document.getElementById("compass").innerHTML = html;
+
+  // Tags: visible places before hidden ones, then principal cities, then nearer places.
+  const top0 = 62, rowH = 19, nRows = Math.max(2, Math.min(7, Math.floor((h * 0.42 - top0) / rowH)));
+  const rows = Array.from({ length: nRows }, () => []);
+  const order = look.marks.filter(m => Math.cos(rel(m.b)) > 0.05)
+    .sort((a, b) => ((a.vis === false) - (b.vis === false)) || (b.p.major - a.p.major) || a.d - b.d);
+  let lines = "", dots = "", tags = "";
+  for (const m of order) {
+    const pt = map.project(m.ll);
+    if (!isFinite(pt.x) || pt.x < 0 || pt.x > w || pt.y < top0 || pt.y > h) continue;
+    const c = m.ms != null ? MS_COLOR : (CATS.find(k => k[0] === m.p.category) || CATS[CATS.length - 1])[2];
+    const hid = m.vis === false, r = (m.p.major ? 4 : 2.5) * (hid ? 0.8 : 1);
+    dots += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${c}" opacity="${hid ? 0.55 : 1}"/>`;
+    const km = m.d < 10000 ? (m.d / 1000).toFixed(1) : Math.round(m.d / 1000);
+    const az = Math.round(m.b) % 360;
+    const half = ((m.p.major ? 7.4 : 6.8) * m.p.title.length + 7 * (String(km).length + String(az).length) + 50) / 2;
+    const ri = rows.findIndex((row, i) => top0 + i * rowH + 26 < pt.y && row.every(([a, b]) => pt.x + half < a || pt.x - half > b));
+    if (ri < 0) continue;
+    rows[ri].push([pt.x - half, pt.x + half]);
+    const y = top0 + ri * rowH;
+    lines += `<line x1="${pt.x.toFixed(1)}" y1="${y + 16}" x2="${pt.x.toFixed(1)}" y2="${(pt.y - r).toFixed(1)}"${hid ? ' class="hid"' : ""}/>`;
+    tags += `<div class="tag${m.p.major ? " major" : ""}${m.ms != null ? " ms" : ""}${hid ? " hid" : ""}" data-id="${m.id}"${m.ms != null ? ` data-ms="${m.ms}"` : ""} style="left:${pt.x.toFixed(1)}px;top:${y}px"
+      title="${esc(m.p.title)} · ${DIRS16[Math.round(m.b / 22.5) % 16]} ${az}° · ${km} km${hid ? " · 地形の陰（推定）" : ""}">${esc(m.p.title)}<small>${km} km · ${az}°</small></div>`;
+  }
+  document.getElementById("tags").innerHTML = `<svg>${lines}${dots}</svg>${tags}`;
+
+  const az = (Math.round(bearing) % 360 + 360) % 360, elev = Math.round(pitch - 90);
+  document.getElementById("look-dir").textContent =
+    `${DIRS16[Math.round(az / 22.5) % 16]} ${az}° · ${elev >= 0 ? "仰角" : "俯角"} ${Math.abs(elev)}°`;
+}
+
+function initLook() {
+  const cv = map.getCanvasContainer();
+  let drag = null;
+  cv.addEventListener("pointerdown", e => {
+    if (!look || e.button !== 0) return;
+    stopSpin();
+    drag = { x: e.clientX, y: e.clientY, b: look.bearing, p: look.pitch };
+    document.body.classList.add("dragging");
+  });
+  addEventListener("pointermove", e => {
+    if (!drag || !look || lookAnim) return;
+    // Grab-the-world: the scene follows the pointer, at about one screen-width per horizontal field of view.
+    const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
+    const degPerPx = 2 * Math.atan(Math.tan(map.getVerticalFieldOfView() * Math.PI / 360) * w / h) * 180 / Math.PI / w;
+    look.bearing = drag.b - (e.clientX - drag.x) * degPerPx;
+    look.pitch = drag.p;
+    turnLook(0, (e.clientY - drag.y) * degPerPx);
+  });
+  addEventListener("pointerup", () => { drag = null; document.body.classList.remove("dragging"); });
+  cv.addEventListener("wheel", e => {
+    if (!look) return;
+    e.preventDefault();
+    const fov = Math.min(Math.max(map.getVerticalFieldOfView() * Math.exp(e.deltaY * 0.0015), 6), 70);
+    map.setVerticalFieldOfView(fov);
+    applyLook();
+  }, { passive: false });
+  addEventListener("keydown", e => {
+    if (!look || e.target.closest?.("input, textarea")) return;
+    const s = e.shiftKey ? 15 : 3;
+    const k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s / 3], ArrowDown: [0, -s / 3] }[e.key];
+    if (k) { e.preventDefault(); stopSpin(); turnLook(...k); }
+    else if (e.key === "Escape") exitLook();
+    else if (look.trip && e.key === " ") { e.preventDefault(); toggleTrip(); }
+    else if (look.trip && (e.key === "f" || e.key === "F")) faceFront();
+  });
+  document.getElementById("lookbar").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !look) return;
+    if (b.dataset.h) { look.eye = +b.dataset.h; look.pitch = Math.max(look.pitch, lookPitchMin()); applyLook(); markEye(); updateSight(); drawCompass(); }
+    else if (b.dataset.fov) { map.setVerticalFieldOfView(+b.dataset.fov); applyLook(); }
+    else if (b.id === "look-spin") lookSpin ? stopSpin() : startSpin();
+    else if (b.id === "look-exit") exitLook();
+  });
+  map.on("move", drawCompass);
+  document.getElementById("tags").addEventListener("click", e => {
+    const t = e.target.closest(".tag"); if (!t) return;
+    if (t.dataset.ms != null) showMilestones(+t.dataset.ms); else select(+t.dataset.id);
+  });
+  map.on("resize", applyLook);
+  // Finer DEM tiles keep arriving after the jump; lift or lower the eye to the refined ground height.
+  map.on("idle", () => {
+    if (!look || lookAnim || look.trip?.playing) return;
+    const want = eyeAltitude(look.ll), have = map.transform.getCameraAltitude();
+    if (Math.abs(want - have) > 0.5) applyLook();
+    updateSight(); drawCompass();
+  });
+}
+function markEye() {
+  document.querySelectorAll("#lookbar [data-h]").forEach(b => b.classList.toggle("on", +b.dataset.h === look.eye));
+}
+
+// --- Overland trip: shortest path on the Itiner-e road network, travelled at eye height ---
+// The road data forms one connected network (vertices shared at junctions to 1e-5°), so the graph is
+// built from rounded vertex coordinates. Places are joined to their nearest road vertex by a straight
+// off-road leg. Pace: 30 km a day on foot or by cart (3.75 km/h for 8 hours, leaving at 07:00).
+const TRIP_DAY_M = 30000;
+// Time of day: each day's 30 km is spread from half an hour after sunrise to just after sunset (walking
+// with rests and stops), so every day ends at dusk. Between days the traveller stops for the night,
+// shown as a short pause while the sky goes dark and comes back. Date: 21 June (as in the voyage
+// film); sun from declination and hour angle in local solar time. Times are local apparent solar time.
+const TRIP_DECL = 23.6, TRIP_NIGHT_MS = 5000, TRIP_DEPART = 0.5, TRIP_ARRIVE = 0.35;
+const R2D = 180 / Math.PI;
+function sunTimes(lat) {
+  const p = lat / R2D, d = TRIP_DECL / R2D;
+  const c = (Math.sin(-0.833 / R2D) - Math.sin(p) * Math.sin(d)) / (Math.cos(p) * Math.cos(d));
+  const h0 = Math.acos(Math.min(1, Math.max(-1, c))) * R2D / 15;
+  return [12 - h0, 12 + h0];
+}
+function sunPos(lat, hour) {
+  const p = lat / R2D, d = TRIP_DECL / R2D, H = (hour - 12) * 15 / R2D;
+  const alt = Math.asin(Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(H)) * R2D;
+  const az = (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(p) - Math.tan(d) * Math.cos(p)) * R2D + 180) % 360;
+  return { alt, az };
+}
+// Sky, horizon, fog and a multiply tint for the ground, keyed by solar altitude (degrees).
+const SKY_KEYS = [
+  [-14, "#070b16", "#11162a", "#10131f", "#262c48"],
+  [-8,  "#141c38", "#3a2c48", "#2a2638", "#4a4a78"],
+  [-3,  "#2a3660", "#b0555a", "#7a5260", "#8c7898"],
+  [1,   "#3e5384", "#ff8a4c", "#d99a70", "#e6b48c"],
+  [6,   "#5476a8", "#f2b96e", "#eac79c", "#f8dcb8"],
+  [15,  "#6a92c4", "#ead8b4", "#ecdcc0", "#ffffff"],
+  [90,  "#6a92c4", "#e6dcc6", "#ece2cc", "#ffffff"],
+];
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mixHex = (a, b, k) => "#" + hexRGB(a).map((v, i) => Math.round(v + (hexRGB(b)[i] - v) * k).toString(16).padStart(2, "0")).join("");
+function skyAt(alt) {
+  let i = SKY_KEYS.findIndex(k => k[0] >= alt);
+  if (i <= 0) i = i < 0 ? SKY_KEYS.length - 1 : 1;
+  const a = SKY_KEYS[i - 1], b = SKY_KEYS[i], k = Math.min(1, Math.max(0, (alt - a[0]) / (b[0] - a[0])));
+  return [1, 2, 3, 4].map(j => mixHex(a[j], b[j], k));
+}
+let savedSky = null;
+function applySun(T) {
+  const sun = sunPos(look.ll[1], T.hour);
+  T.sun = sun;
+  if (T.skyAlt != null && Math.abs(sun.alt - T.skyAlt) < 0.15 && Math.abs(sun.az - T.skyAz) < 1) return;
+  T.skyAlt = sun.alt; T.skyAz = sun.az;
+  const [sky, horizon, fog, tint] = skyAt(sun.alt);
+  map.setSky({ ...savedSky, "sky-color": sky, "horizon-color": horizon, "fog-color": fog });
+  document.getElementById("dusk").style.background = tint;
+  // Shade the relief from the sun's direction, more strongly when it is low.
+  map.setPaintProperty("hillshade", "hillshade-illumination-anchor", "map");
+  map.setPaintProperty("hillshade", "hillshade-illumination-direction", sun.az);
+  map.setPaintProperty("hillshade", "hillshade-exaggeration", sun.alt > 30 ? 0.4 : sun.alt > 0 ? 0.65 : 0.3);
+}
+function restoreSun() {
+  if (savedSky) map.setSky(savedSky);
+  map.setPaintProperty("hillshade", "hillshade-illumination-anchor", "viewport");
+  map.setPaintProperty("hillshade", "hillshade-illumination-direction", 315);
+  map.setPaintProperty("hillshade", "hillshade-exaggeration", 0.45);
+}
+// Clock for route position s (metres) on day k = floor(s / 30 km).
+function tripHour(s, lat) {
+  const k = Math.floor(s / TRIP_DAY_M), [rise, set] = sunTimes(lat);
+  return rise + TRIP_DEPART + (s - k * TRIP_DAY_M) / TRIP_DAY_M * (set + TRIP_ARRIVE - rise - TRIP_DEPART);
+}
+const fmtHour = h => { h = (h + 24) % 24; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return `${hh}:${String(mm).padStart(2, "0")}`; };
+const TRIP_PRESETS = [["Carthago", "Thugga"], ["Hadrumetum", "Thysdrus"], ["Thysdrus", "Sufetula"], ["Theveste", "Carthago"]];
+const CERT_JA = { Certain: "確実", Conjectured: "推定", Hypothetical: "仮説的" };
+let tripEnds = { from: null, to: null }, tripRoute = null, roadGraph = null, tripRaf = null, minimap = null, tripSpeed = 300;
+
+const distM = (a, b) => {
+  const kx = 111320 * Math.cos((a[1] + b[1]) * Math.PI / 360);
+  return Math.hypot((b[0] - a[0]) * kx, (b[1] - a[1]) * 110950);
+};
+
+function buildRoadGraph() {
+  const index = new Map(), xy = [], adj = [];
+  const node = c => {
+    const k = c[0].toFixed(5) + "," + c[1].toFixed(5);
+    let i = index.get(k);
+    if (i === undefined) { i = xy.length; index.set(k, i); xy.push(c); adj.push([]); }
+    return i;
+  };
+  roadsFC.features.forEach((f, fi) => {
+    const g = f.geometry, lines = g.type === "LineString" ? [g.coordinates] : g.coordinates;
+    for (const line of lines) for (let i = 1; i < line.length; i++) {
+      const a = node(line[i - 1]), b = node(line[i]);
+      if (a === b) continue;
+      const w = distM(line[i - 1], line[i]);
+      adj[a].push(b, w, fi); adj[b].push(a, w, fi); // flat triples: neighbour, metres, road feature
+    }
+  });
+  return { xy, adj };
+}
+
+function nearestNode(ll) {
+  let best = 0, bd = Infinity;
+  roadGraph.xy.forEach((c, i) => { const d = distM(ll, c); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+
+// Dijkstra with a binary heap. Returns node indices from src to dst and the road feature of each step.
+function shortestPath(src, dst) {
+  const { adj } = roadGraph, n = adj.length;
+  const dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Int32Array(n).fill(-1);
+  const hd = [], hi = [];
+  const push = (d, i) => {
+    let k = hd.length; hd.push(d); hi.push(i);
+    while (k > 0) { const p = (k - 1) >> 1; if (hd[p] <= d) break; hd[k] = hd[p]; hi[k] = hi[p]; k = p; }
+    hd[k] = d; hi[k] = i;
+  };
+  const pop = () => {
+    const d0 = hd[0], i0 = hi[0], d = hd.pop(), i = hi.pop(), m = hd.length;
+    if (m) {
+      let k = 0;
+      for (;;) {
+        let c = 2 * k + 1; if (c >= m) break;
+        if (c + 1 < m && hd[c + 1] < hd[c]) c++;
+        if (hd[c] >= d) break;
+        hd[k] = hd[c]; hi[k] = hi[c]; k = c;
+      }
+      hd[k] = d; hi[k] = i;
+    }
+    return [d0, i0];
+  };
+  dist[src] = 0; push(0, src);
+  while (hd.length) {
+    const [d, u] = pop();
+    if (d > dist[u]) continue;
+    if (u === dst) break;
+    const a = adj[u];
+    for (let k = 0; k < a.length; k += 3) {
+      const v = a[k], nd = d + a[k + 1];
+      if (nd < dist[v]) { dist[v] = nd; prev[v] = u; via[v] = a[k + 2]; push(nd, v); }
+    }
+  }
+  if (!isFinite(dist[dst])) return null;
+  const nodes = [], feats = [];
+  for (let u = dst; u !== -1; u = prev[u]) { nodes.push(u); if (prev[u] !== -1) feats.push(via[u]); }
+  return { nodes: nodes.reverse(), feats: feats.reverse() };
+}
+
+function computeRoute() {
+  tripRoute = null;
+  const { from, to } = tripEnds;
+  if (from != null && to != null && from !== to) {
+    roadGraph ??= buildRoadGraph();
+    const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates;
+    const na = nearestNode(A), nb = nearestNode(B);
+    const r = shortestPath(na, nb);
+    if (r) {
+      const xy = roadGraph.xy, coords = [A];
+      const add = c => { if (distM(coords[coords.length - 1], c) > 0.5) coords.push(c); };
+      r.nodes.forEach(i => add(xy[i])); add(B);
+      const cum = [0];
+      for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + distM(coords[i - 1], coords[i]));
+      const byCert = {};
+      r.feats.forEach((fi, k) => {
+        const c = roadsFC.features[fi].properties.certainty || "—";
+        byCert[c] = (byCert[c] || 0) + distM(xy[r.nodes[k]], xy[r.nodes[k + 1]]);
+      });
+      const offroad = distM(A, xy[na]) + distM(B, xy[nb]);
+      // Principal cities the route passes within 3 km of, in travel order.
+      const via = places.filter(f => f.properties.major && f.id !== from && f.id !== to).map(f => {
+        let bd = Infinity, bs = 0;
+        for (let i = 0; i < coords.length; i += 4) { const d = distM(f.geometry.coordinates, coords[i]); if (d < bd) { bd = d; bs = cum[i]; } }
+        return { t: f.properties.title, d: bd, s: bs };
+      }).filter(v => v.d < 3000).sort((a, b) => a.s - b.s).map(v => v.t);
+      const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]);
+      const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      const miles = routeMilestones(coords, cum, box);
+      tripRoute = { coords, cum, len: cum[cum.length - 1], byCert, offroad, via, miles,
+        bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
+      tripRoute.texts = routeTexts(coords, cum, box);   // uses posAt, so after tripRoute is set
+      tripRoute.regions = routeRegions();
+    }
+  }
+  map.getSource("trip-route").setData(tripRoute
+    ? { type: "FeatureCollection", features: [
+        { type: "Feature", properties: { k: "line" }, geometry: { type: "LineString", coordinates: tripRoute.coords } },
+        { type: "Feature", properties: { k: "from" }, geometry: { type: "Point", coordinates: tripRoute.coords[0] } },
+        { type: "Feature", properties: { k: "to" }, geometry: { type: "Point", coordinates: tripRoute.coords[tripRoute.coords.length - 1] } }] }
+    : { type: "FeatureCollection", features: [] });
+  updateTripPanel();
+}
+
+// Milestone findspots within 500 m of the route, with the distance along the route where the traveller
+// passes closest (projection on each route segment, local flat-earth metres).
+const MS_ROUTE_M = 500;
+function nearestOnRoute(coords, cum, [lon, lat]) {
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110950;
+  let d = Infinity, s = 0;
+  for (let k = 1; k < coords.length; k++) {
+    const ax = (coords[k - 1][0] - lon) * kx, ay = (coords[k - 1][1] - lat) * ky;
+    const dx = (coords[k][0] - lon) * kx - ax, dy = (coords[k][1] - lat) * ky - ay;
+    const t = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    const dd = Math.hypot(ax + t * dx, ay + t * dy);
+    if (dd < d) { d = dd; s = cum[k - 1] + t * (cum[k] - cum[k - 1]); }
+  }
+  return { d, s };
+}
+const inBox = ([lon, lat], [w, s, e, n], pad) => lon >= w - pad && lon <= e + pad && lat >= s - pad && lat <= n + pad;
+function routeMilestones(coords, cum, box) {
+  const out = [];
+  milestones.forEach((f, i) => {
+    if (!inBox(f.geometry.coordinates, box, 0.01)) return;
+    const r = nearestOnRoute(coords, cum, f.geometry.coordinates);
+    if (r.d <= MS_ROUTE_M) out.push({ i, ...r });
+  });
+  return out.sort((a, b) => a.s - b.s);
+}
+
+// Classical passages along the route: places with passages within 3 km of the road, and regions the
+// route enters (the region's trigger ring). A passage naming several places is shown once, at the
+// first of them on the way.
+const TX_PLACE_M = 3000;
+// Point in (multi)polygon, even-odd rule over all rings, so holes count as outside.
+function inPolygon([x, y], geom) {
+  const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
+  let inside = false;
+  for (const poly of polys) for (const ring of poly)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+  return inside;
+}
+// Stretches of the route [from, to] (metres along it) inside each region, sampled every 250 m.
+function routeRegions() {
+  const out = [];
+  for (const f of regionsFC.features) {
+    if (f.properties.kind !== "area" || !f.properties.trigger || !texts.anchors[f.properties.k]) continue;
+    const spans = [];
+    let open = null;
+    for (let s = 0; s <= tripRoute.len + 250; s += 250) {
+      const ss = Math.min(s, tripRoute.len), inside = inPolygon(posAt(ss), f.geometry);
+      if (inside && open == null) open = ss;
+      if ((!inside || ss >= tripRoute.len) && open != null) { spans.push([open, ss]); open = null; }
+      if (ss >= tripRoute.len) break;
+    }
+    if (spans.length) out.push({ k: f.properties.k, label: texts.anchors[f.properties.k].label, spans });
+  }
+  return out;
+}
+function routeTexts(coords, cum, box) {
+  const cands = [];
+  for (const [pid, list] of textsByPlace) {
+    const f = places.find(g => g.properties.id === pid);
+    if (!f || !inBox(f.geometry.coordinates, box, 0.04)) continue;
+    const r = nearestOnRoute(coords, cum, f.geometry.coordinates);
+    if (r.d <= TX_PLACE_M) cands.push({ place: f.id, label: f.properties.title, list, ...r });
+  }
+  // A region's card is shown on entering it (the first time on this route).
+  for (const g of routeRegions())
+    cands.push({ anchor: g.k, label: g.label, list: texts.passages.filter(t => t.anchor === g.k), s: g.spans[0][0], d: 0, until: g.spans[0][1] });
+  // Places passed at about the same point (e.g. Carthago and Byrsa): the one with more passages first.
+  cands.sort((a, b) => a.s - b.s);
+  let g0 = -Infinity;
+  for (const c of cands) { if (c.s - g0 > 1000) g0 = c.s; c.g = g0; } // groups of places within 1 km along the road
+  cands.sort((a, b) => (a.g - b.g) || (b.list.length - a.list.length) || (a.s - b.s));
+  const seen = new Set();
+  const out = cands.map(c => ({ ...c, list: c.list.filter(t => !seen.has(t.id) && seen.add(t.id)) })).filter(c => c.list.length);
+  // Region cards run for 6 km from entry (less if the route leaves sooner); regions entered at about the
+  // same point are shown one after another.
+  let free = -Infinity;
+  for (const c of out) if (c.anchor) {
+    c.show = Math.max(c.s, free);
+    c.showEnd = Math.max(Math.min(c.show + 2 * TX_WINDOW_M, c.until), c.show + 1500);
+    free = c.showEnd;
+  }
+  return out;
+}
+
+// Card shown while the traveller is within 800 m (along the road) of a milestone findspot.
+function updateMsCard() {
+  const card = document.getElementById("mscard"), T = look?.trip;
+  const r = T && document.getElementById("t-miles").checked
+    ? tripRoute.miles.filter(m => Math.abs(m.s - T.s) <= 800).sort((a, b) => Math.abs(a.s - T.s) - Math.abs(b.s - T.s))[0] : null;
+  card.classList.toggle("on", !!r);
+  if (!r) { card.dataset.i = ""; return; }
+  const ahead = r.s - T.s, p = milestones[r.i].properties;
+  const where = Math.abs(ahead) < 60 ? "ここ" : ahead > 0 ? `前方 ${Math.round(ahead / 10) * 10} m` : `通過 ${Math.round(-ahead / 10) * 10} m`;
+  const side = r.d < 60 ? "道ばた" : `道から ${Math.round(r.d / 10) * 10} m`;
+  if (card.dataset.i === String(r.i)) { card.querySelector(".where").textContent = where; return; }
+  card.dataset.i = r.i;
+  const shown = p.items.slice(0, 3);
+  card.innerHTML = `<div class="h"><b>里程標${p.n > 1 ? ` ${p.n}基` : ""}</b><span>${esc(p.place)} · ${side}</span><span class="where">${where}</span></div>` +
+    shown.map(it => `<div class="it"><div class="ms-h">${msYears(it.nb, it.na)}${msMile(it)}</div><div class="ms-t">${esc(it.text)}</div></div>`).join("") +
+    (p.n > shown.length ? `<div class="more">ほか ${p.n - shown.length} 基 · クリックで一覧</div>` : `<div class="more">クリックで詳細と出典</div>`);
+}
+
+// Card for classical passages: from 3 km before the closest approach to 3 km after (about 20 s at the
+// default speed), so there is time to read; clicking it stops the trip and opens the detail panel.
+const TX_WINDOW_M = 3000;
+const aheadText = ahead => Math.abs(ahead) < 150 ? "ここ" : ahead > 0 ? `前方 ${(ahead / 1000).toFixed(1)} km` : `通過 ${(-ahead / 1000).toFixed(1)} km`;
+function updateTxCard() {
+  const card = document.getElementById("txcard"), T = look?.trip;
+  const on = T && document.getElementById("t-texts").checked;
+  // Places near the road take precedence; a region's card follows its entry for 6 km.
+  const r = !on ? null
+    : tripRoute.texts.filter(c => !c.anchor && Math.abs(c.s - T.s) <= TX_WINDOW_M).sort((a, b) => Math.abs(a.s - T.s) - Math.abs(b.s - T.s))[0]
+      ?? tripRoute.texts.find(c => c.anchor && T.s >= c.show - 500 && T.s <= c.showEnd);
+  card.classList.toggle("on", !!r);
+  if (!r) { card.dataset.k = ""; return; }
+  const k = r.anchor ?? r.place, where = r.anchor ? (T.s < r.s ? `前方 ${((r.s - T.s) / 1000).toFixed(1)} km` : "地方に入った") : aheadText(r.s - T.s);
+  if (card.dataset.k === String(k)) { card.querySelector(".where").textContent = where; return; }
+  card.dataset.k = k;
+  const side = r.anchor ? "範囲は目安" : r.d < 300 ? "道沿い" : `道から ${(r.d / 1000).toFixed(1)} km`;
+  const shown = r.list.slice(0, 2);
+  card.innerHTML = `<div class="h"><b>古典文献</b><span>${esc(r.label)} · ${side}</span><span class="where">${where}</span></div>` +
+    shown.map(t => `<div class="it"><div class="tx-h"><b>${esc(t.title)}</b><span>${esc(t.cite)}</span></div><p>${esc(t.summary)}</p></div>`).join("") +
+    `<div class="more">${r.list.length > shown.length ? `ほか ${r.list.length - shown.length} 箇所 · ` : ""}クリックで旅を止めて原文とリンクを表示</div>`;
+}
+function pauseTrip() {
+  const T = look?.trip; if (!T || !T.playing) return;
+  T.playing = false; setPlayLabel();
+}
+
+// Look-ahead while travelling: warm the tiles the camera will need along the next stretch of road,
+// so the ground is there when the traveller arrives instead of the bare background. Elevation tiles go
+// through the same cache as the map's own requests (demEnsure); OSM water/river tiles are fetched into
+// the browser's HTTP cache. At most 4 requests at a time, nearest first.
+const AHEAD_M = [12000, 4000]; // distance ahead for z11–13 elevation, and for OSM z14
+const prefetched = new Set(), prefetchQueue = [];
+let prefetchBusy = 0;
+function tileXY(z, [lon, lat]) {
+  const n = 2 ** z, r = lat * Math.PI / 180;
+  return [Math.floor((lon + 180) / 360 * n), Math.floor((1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n)];
+}
+function prefetchAhead(s0) {
+  const osm = map.getSource("osm")?.tiles?.[0];
+  const want = [];
+  for (let s = s0; s <= Math.min(s0 + AHEAD_M[0], tripRoute.len); s += 500) {
+    const ll = posAt(s);
+    for (const z of [13, 12, 11]) {
+      const [x, y] = tileXY(z, ll);
+      for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) want.push(["dem", z, x + dx, y + dy]);
+    }
+    if (osm && s <= s0 + AHEAD_M[1]) { const [x, y] = tileXY(14, ll); want.push(["osm", 14, x, y]); }
+  }
+  for (const t of want) {
+    const k = t.join("/");
+    if (prefetched.has(k)) continue;
+    prefetched.add(k);
+    prefetchQueue.push(t);
+  }
+  if (prefetched.size > 4000) prefetched.clear();
+  pumpPrefetch(osm);
+}
+function pumpPrefetch(osm) {
+  while (prefetchBusy < 4 && prefetchQueue.length) {
+    const [kind, z, x, y] = prefetchQueue.shift();
+    prefetchBusy++;
+    const job = kind === "dem" ? demEnsure(z, x, y).pr
+      : fetch(osm.replace("{z}", z).replace("{x}", x).replace("{y}", y), { mode: "cors" });
+    job.catch(() => {}).finally(() => { prefetchBusy--; pumpPrefetch(osm); });
+  }
+}
+
+function updateTripPanel() {
+  const { from, to } = tripEnds;
+  for (const k of ["from", "to"]) {
+    const el = document.getElementById("trip-" + k);
+    el.textContent = tripEnds[k] == null ? "未設定" : places[tripEnds[k]].properties.title;
+    el.classList.toggle("none", tripEnds[k] == null);
+  }
+  const sum = document.getElementById("trip-sum");
+  document.getElementById("trip-go").disabled = !tripRoute;
+  if (from != null && from === to) { sum.textContent = "出発地と目的地が同じです。"; return; }
+  if (!tripRoute) { sum.textContent = from != null && to != null ? "道路網で経路が見つかりませんでした。" : ""; return; }
+  const R = tripRoute, km = m => (m / 1000).toFixed(m < 10000 ? 1 : 0);
+  const road = R.len - R.offroad;
+  const certs = ["Certain", "Conjectured", "Hypothetical"].filter(c => R.byCert[c])
+    .map(c => `${CERT_JA[c]} ${Math.round(R.byCert[c] / road * 100)}%`).join("、");
+  sum.innerHTML = `<b>${km(R.len)} km</b> · 徒歩・荷車で約 <b>${(R.len / TRIP_DAY_M).toFixed(1)} 日</b><br>` +
+    `道路の位置の確実性: ${certs}` +
+    (R.offroad > 500 ? `<br>道路から外れる区間 ${km(R.offroad)} km（地点と最寄りの道路を直線で結んだもの）` : "") +
+    (R.via.length ? `<br>経由: ${R.via.map(esc).join(" → ")}` : "") +
+    (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
+    (R.miles.length ? `<br>沿道の里程標: ${R.miles.length}地点 ${R.miles.reduce((a, m) => a + milestones[m.i].properties.n, 0)}基` : "");
+}
+
+function setTripEnd(kind, id) {
+  tripEnds[kind] = id;
+  computeRoute();
+  if (tripRoute && !look) fitTrip();
+}
+function fitTrip() {
+  const right = document.getElementById("detail").style.display === "block" ? 350 : 60;
+  map.fitBounds(tripRoute.bbox, { padding: { top: 60, bottom: 60, left: 340, right }, pitch: 40, bearing: 0, duration: 1800, essential: true });
+}
+
+function posAt(s) {
+  const { coords, cum } = tripRoute;
+  s = Math.min(Math.max(s, 0), tripRoute.len);
+  let lo = 0, hi = cum.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
+  const k = cum[hi] > cum[lo] ? (s - cum[lo]) / (cum[hi] - cum[lo]) : 0;
+  return [coords[lo][0] + (coords[hi][0] - coords[lo][0]) * k, coords[lo][1] + (coords[hi][1] - coords[lo][1]) * k];
+}
+// Direction of travel over a stretch of road, so that small zigzags in the line do not swing the view.
+const headingAt = s => geoTo(posAt(Math.min(s, tripRoute.len - 250) - 150), posAt(Math.max(s, 150) + 250))[1];
+
+function startTrip() {
+  if (!tripRoute) return;
+  select(null);
+  if (look?.trip) endTrip();
+  setupLook();
+  document.body.classList.add("traveling");
+  const T = look.trip = { s: 0, playing: false, heading: headingAt(0), t: performance.now(), marksAt: -1e9, sightAt: 0, uiAt: 0,
+    ground: map.queryTerrainElevation(tripRoute.coords[0]) ?? 0 };
+  look.ll = posAt(0);
+  look.bearing = T.heading; look.pitch = LOOK_LEVEL;
+  savedSky ??= map.getStyle().sky;
+  T.hour = tripHour(0, look.ll[1]); applySun(T);
+  document.getElementById("look-name").textContent =
+    `${places[tripEnds.from].properties.title} → ${places[tripEnds.to].properties.title}`;
+  refreshTripMarks();
+  markSpeed(); setPlayLabel(); updateTripUI();
+  ensureMinimap();
+  prefetchAhead(0);
+  flyToEye(() => { T.playing = true; T.t = performance.now(); setPlayLabel(); });
+  cancelAnimationFrame(tripRaf);
+  tripRaf = requestAnimationFrame(tripFrame);
+}
+
+function endTrip() {
+  if (!look?.trip) return;
+  cancelAnimationFrame(tripRaf); tripRaf = null;
+  look.trip = null;
+  prefetchQueue.length = 0;
+  restoreSun();
+  updateMsCard(); updateTxCard();
+  document.body.classList.remove("traveling");
+}
+
+function tripFrame(now) {
+  if (!look?.trip) return;
+  const T = look.trip, dt = Math.min((now - T.t) / 1000, 0.1);
+  T.t = now;
+  if (!lookAnim) {
+    if (T.night) {
+      // Overnight stop: hold position while the clock runs from arrival to the next departure.
+      if (T.playing) T.night.p = Math.min(1, T.night.p + dt * 1000 / TRIP_NIGHT_MS);
+      const [rise, set] = sunTimes(look.ll[1]), from = set + TRIP_ARRIVE, to = 24 + rise + TRIP_DEPART;
+      T.hour = from + (to - from) * T.night.p;
+      if (T.night.p >= 1) { T.s = Math.min(T.night.next, tripRoute.len); T.night = null; }
+    } else if (T.playing) {
+      const day = Math.floor(T.s / TRIP_DAY_M);
+      T.s = Math.min(T.s + dt * tripSpeed, tripRoute.len);
+      if (Math.floor(T.s / TRIP_DAY_M) > day && T.s < tripRoute.len) {
+        T.s = (day + 1) * TRIP_DAY_M - 0.01; // arrive at the day's end, then stop for the night
+        T.night = { p: 0, next: (day + 1) * TRIP_DAY_M };
+      }
+      if (T.s >= tripRoute.len) { T.playing = false; setPlayLabel(); }
+    }
+    if (!T.night) T.hour = tripHour(T.s, look.ll[1]);
+    applySun(T);
+    const ll = posAt(T.s);
+    // Turn with the road (time constant ~0.5 s); the viewer's own look offset is kept.
+    const dh = ((headingAt(T.s) - T.heading + 540) % 360) - 180, turn = dh * Math.min(1, dt * 2);
+    T.heading += turn; look.bearing += turn;
+    const g = map.queryTerrainElevation(ll);
+    if (g != null) T.ground += (g - T.ground) * Math.min(1, dt * 2);
+    look.ll = ll;
+    map.jumpTo(lookCamera());
+    if (Math.abs(T.s - T.marksAt) > 300) refreshTripMarks();
+    if (now - T.sightAt > 1500) { T.sightAt = now; updateSight(); }
+    if (now - T.uiAt > 120) { T.uiAt = now; updateTripUI(); updateMinimap(); updateMsCard(); updateTxCard(); }
+    if (now - (T.fetchAt || 0) > 1000) { T.fetchAt = now; prefetchAhead(T.s); }
+  }
+  tripRaf = requestAnimationFrame(tripFrame);
+}
+
+function refreshTripMarks() {
+  const T = look.trip, old = new Map((look.marks || []).map(m => [m.id, m.vis]));
+  look.marks = computeMarks(look.ll, null);
+  look.marks.forEach(m => m.vis = old.get(m.id) ?? null); // keep the last sight result until it is recomputed
+  T.marksAt = T.s;
+  const near = look.marks.filter(m => m.ms == null && m.d < 1500).sort((a, b) => a.d - b.d)[0];
+  document.getElementById("trip-near").textContent = near ? `近く: ${near.p.title}（${(near.d / 1000).toFixed(1)} km）` : "";
+}
+
+function updateTripUI() {
+  const T = look.trip, R = tripRoute;
+  const day = Math.floor(T.s / TRIP_DAY_M) + (T.night && T.hour >= 24 ? 1 : 0);
+  const set = sunTimes(look.ll[1])[1];
+  const what = T.night ? "夜営・宿泊" : `日没 ${fmtHour(set)}`;
+  document.getElementById("trip-clock").innerHTML =
+    `<b>${day + 1}日目 ${fmtHour(T.hour)}</b> · ${(T.s / 1000).toFixed(1)} / ${(R.len / 1000).toFixed(1)} km · ${what}` +
+    (R.regions || []).filter(g => g.spans.some(([a, b]) => T.s >= a && T.s <= b)).map(g => ` · <span class="rg">${esc(g.label)}</span>`).join("");
+  const seek = document.getElementById("trip-seek");
+  if (document.activeElement !== seek) seek.value = Math.round(T.s / R.len * 1000);
+}
+
+function setPlayLabel() {
+  const T = look?.trip; if (!T) return;
+  document.getElementById("trip-play").textContent = T.playing ? "❚❚ 停止" : T.s >= tripRoute.len ? "↺ 最初から" : "▶ 進む";
+}
+function toggleTrip() {
+  const T = look.trip;
+  if (!T.playing && T.s >= tripRoute.len) seekTrip(0);
+  T.playing = !T.playing; T.t = performance.now();
+  setPlayLabel();
+}
+function seekTrip(s) {
+  const T = look.trip, yaw = look.bearing - T.heading;
+  T.s = s; T.night = null; T.heading = headingAt(s); look.bearing = T.heading + yaw;
+  T.ground = map.queryTerrainElevation(posAt(s)) ?? T.ground;
+  T.marksAt = -1e9; T.sightAt = 0;
+  setPlayLabel();
+}
+function faceFront() { look.bearing = look.trip.heading; look.pitch = LOOK_LEVEL; applyLook(); }
+function markSpeed() {
+  document.querySelectorAll("#lookbar [data-speed]").forEach(b => b.classList.toggle("on", +b.dataset.speed === tripSpeed));
+}
+
+// Inset map: route, position and the direction of view.
+function ensureMinimap() {
+  const routeFC = { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: tripRoute.coords } };
+  if (minimap) {
+    minimap.resize();
+    if (minimap.getSource("route")) minimap.getSource("route").setData(routeFC);
+    return;
+  }
+  minimap = new maplibregl.Map({
+    container: "minimap", interactive: false, attributionControl: false, center: tripRoute.coords[0], zoom: 9.3,
+    style: { version: 8, sources: {
+        osm: { type: "vector", url: "https://tiles.openfreemap.org/planet" },
+        roads: { type: "geojson", data: roadsFC },
+        route: { type: "geojson", data: routeFC },
+        me: { type: "geojson", data: { type: "FeatureCollection", features: [] } } },
+      layers: [
+        { id: "bg", type: "background", paint: { "background-color": "#cdb487" } },
+        { id: "water", type: "fill", source: "osm", "source-layer": "water", paint: { "fill-color": "#3f7895" } },
+        { id: "roads", type: "line", source: "roads", paint: { "line-color": "#7a5c3f", "line-width": 1 } },
+        { id: "route-casing", type: "line", source: "route", layout: { "line-join": "round" }, paint: { "line-color": "#3a2a18", "line-width": 5 } },
+        { id: "route", type: "line", source: "route", layout: { "line-join": "round" }, paint: { "line-color": "#ff8a4c", "line-width": 3 } },
+        { id: "fan", type: "fill", source: "me", filter: ["==", ["get", "k"], "fan"], paint: { "fill-color": "#fff3c4", "fill-opacity": 0.55 } },
+        { id: "me", type: "circle", source: "me", filter: ["==", ["get", "k"], "me"],
+          paint: { "circle-radius": 5, "circle-color": "#e0482e", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } },
+      ] },
+  });
+}
+function updateMinimap() {
+  const src = minimap?.getSource("me"); if (!src) return;
+  const [lon, lat] = look.ll, b = map.getBearing();
+  const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
+  const half = Math.atan(Math.tan(map.getVerticalFieldOfView() * Math.PI / 360) * w / h) * 180 / Math.PI;
+  const fan = [[lon, lat]];
+  for (let a = -half; a <= half + 0.01; a += half / 4) {
+    const r = (b + a) * Math.PI / 180;
+    fan.push([lon + 5000 * Math.sin(r) / (111320 * Math.cos(lat * Math.PI / 180)), lat + 5000 * Math.cos(r) / 110950]);
+  }
+  fan.push([lon, lat]);
+  src.setData({ type: "FeatureCollection", features: [
+    { type: "Feature", properties: { k: "fan" }, geometry: { type: "Polygon", coordinates: [fan] } },
+    { type: "Feature", properties: { k: "me" }, geometry: { type: "Point", coordinates: look.ll } }] });
+  minimap.jumpTo({ center: look.ll });
+}
+
+function initTrip() {
+  map.addSource("trip-route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  const isLine = ["==", ["get", "k"], "line"];
+  map.addLayer({ id: "trip-casing", type: "line", source: "trip-route", filter: isLine, layout: { "line-join": "round", "line-cap": "round" },
+    paint: { "line-color": "#3a2a18", "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 5, 12, 9] } }, "places");
+  map.addLayer({ id: "trip-line", type: "line", source: "trip-route", filter: isLine, layout: { "line-join": "round", "line-cap": "round" },
+    paint: { "line-color": "#ff8a4c", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 5] } }, "places");
+  map.addLayer({ id: "trip-ends", type: "circle", source: "trip-route", filter: ["!", isLine],
+    paint: { "circle-radius": 6, "circle-color": ["match", ["get", "k"], "from", "#ffffff", "#ff8a4c"], "circle-stroke-color": "#3a2a18", "circle-stroke-width": 2 } });
+
+  const ids = Object.fromEntries(PRESETS.map(([n, pid]) => [n, places.find(f => f.properties.id == pid)?.id]));
+  const presets = TRIP_PRESETS.filter(([a, b]) => ids[a] != null && ids[b] != null);
+  document.getElementById("trip-presets").innerHTML = presets.map(([a, b], i) => `<button data-i="${i}">${a} → ${b}</button>`).join("");
+  document.getElementById("trip-presets").addEventListener("click", e => {
+    const p = presets[e.target.dataset.i]; if (!p) return;
+    tripEnds = { from: ids[p[0]], to: ids[p[1]] };
+    computeRoute();
+    if (tripRoute) fitTrip();
+  });
+  document.getElementById("trip-go").addEventListener("click", startTrip);
+  document.getElementById("trip-swap").addEventListener("click", () => {
+    tripEnds = { from: tripEnds.to, to: tripEnds.from }; computeRoute();
+  });
+  document.getElementById("trip-clear").addEventListener("click", () => { tripEnds = { from: null, to: null }; computeRoute(); });
+
+  document.querySelector("#lookbar .triprow").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !look?.trip) return;
+    if (b.dataset.speed) { tripSpeed = +b.dataset.speed; markSpeed(); }
+    else if (b.id === "trip-play") toggleTrip();
+    else if (b.id === "trip-front") faceFront();
+  });
+  document.getElementById("trip-seek").addEventListener("input", e => {
+    if (look?.trip) { seekTrip(e.target.value / 1000 * tripRoute.len); updateTripUI(); }
+  });
+  document.getElementById("trip-seek").addEventListener("change", e => e.target.blur());
+  document.getElementById("mscard").addEventListener("click", e => {
+    const i = e.currentTarget.dataset.i;
+    if (i !== "" && i != null) { pauseTrip(); showMilestones(+i); }
+  });
+  document.getElementById("txcard").addEventListener("click", e => {
+    const k = e.currentTarget.dataset.k; if (!k) return;
+    pauseTrip();
+    if (texts.anchors[k]) showAnchorTexts(k); else select(+k);
+  });
+}
+
+function fmtYear(y) { return y < 0 ? `前${-y}年` : `後${y}年`; }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+</script>
+</body>
+</html>
