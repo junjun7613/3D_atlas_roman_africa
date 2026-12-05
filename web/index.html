@@ -490,14 +490,47 @@ const seaMask = fetch("data/sea_mask.json").then(r => r.json()).then(async g => 
   }
   return { ...g, sea, near };
 }).catch(e => { console.warn("sea mask not loaded", e); return null; });
+// The Roman-period Bay of Utica (Delile et al. 2015) lies over modern land a few metres high. Inside it
+// the terrain is set to 0 m as well, so that its water lies flat at sea level and a ship floats on it.
+// Rasterised once at 0.0005° (~50 m) from the "sea" polygons of data/palaeo_utica.geojson.
+const palaeoSea = fetch("data/palaeo_utica.geojson").then(r => r.json()).then(fc => {
+  const polys = fc.features.filter(f => f.properties.kind === "sea")
+    .flatMap(f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates);
+  const all = polys.flat(2), res = 0.0005;
+  const west = Math.min(...all.map(p => p[0])), east = Math.max(...all.map(p => p[0]));
+  const south = Math.min(...all.map(p => p[1])), north = Math.max(...all.map(p => p[1]));
+  const w = Math.ceil((east - west) / res), h = Math.ceil((north - south) / res);
+  const cv = new OffscreenCanvas(w, h), ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff";
+  for (const rings of polys) {
+    ctx.beginPath();
+    for (const ring of rings) ring.forEach(([x, y], k) => ctx[k ? "lineTo" : "moveTo"]((x - west) / res, (north - y) / res));
+    ctx.fill("evenodd");
+  }
+  const d = ctx.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h);
+  for (let i = 0; i < m.length; i++) m[i] = d[4 * i] > 127 ? 1 : 0;
+  return { west, east, south, north, res, w, h, m };
+}).catch(() => null);
 const demFlat = new Map();
 async function flatSea(z, x, y, tile) {
-  const M = await seaMask;
+  const M = await seaMask, P = await palaeoSea;
   if (!M) return tile;
   const { px, w, h } = tile, n = 2 ** z;
   const lon = u => u / n * 360 - 180, lat = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI;
   if (lon(x + 1) < M.west || lon(x) > M.east || lat(y) < M.south || lat(y + 1) > M.north) return tile;
   let out = null;
+  if (P && lon(x + 1) > P.west && lon(x) < P.east && lat(y) > P.south && lat(y + 1) < P.north) {
+    for (let j = 0; j < h; j++) {
+      const r = Math.floor((P.north - lat(y + (j + 0.5) / h)) / P.res);
+      if (r < 0 || r >= P.h) continue;
+      for (let i = 0; i < w; i++) {
+        const c = Math.floor((lon(x + (i + 0.5) / w) - P.west) / P.res);
+        if (c < 0 || c >= P.w || !P.m[r * P.w + c]) continue;
+        out ??= new Uint8ClampedArray(px);
+        const k = 4 * (j * w + i); out[k] = 128; out[k + 1] = 0; out[k + 2] = 0;
+      }
+    }
+  }
   for (let j = 0; j < h; j++) {
     const r = Math.floor((M.north - lat(y + (j + 0.5) / h)) / M.res);
     if (r < 0 || r >= M.h) continue;
@@ -658,7 +691,7 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
 map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
-let places = [], roadsFC = null, milestones = [];
+let places = [], roadsFC = null, milestones = [], palaeoFC = null;
 
 // A faint dotted outline marks the modern dam lakes whose water is taken out of the base map (osmres).
 function hideReservoirs(fc) {
@@ -692,6 +725,7 @@ map.on("load", async () => {
   map.addSource("places", { type: "geojson", data: pl });
 
   map.addSource("palaeo", { type: "geojson", data: pa });
+  palaeoFC = pa;
   const kind = k => ["==", ["get", "kind"], k];
   map.addLayer({ id: "palaeo-sea", type: "fill", source: "palaeo", filter: kind("sea"),
     paint: { "fill-color": "#8fd3f0", "fill-opacity": 0.5 } });
@@ -1201,6 +1235,8 @@ function setupLook() {
     // Where terrain tiles have not arrived yet the background shows through; at eye level a dusty
     // ground colour close to the haze reads far better than the map's sea blue.
     map.setPaintProperty("bg", "background-color", LOOK_BG);
+    // At eye level the pale map tint of the Roman bay read as blue ground: paint it as the sea.
+    map.setPaintProperty("palaeo-sea", "fill-color", "#3f7895"); map.setPaintProperty("palaeo-sea", "fill-opacity", 0.95);
     setThinLines(true);
     document.body.classList.add("looking");
   }
@@ -1289,6 +1325,7 @@ function exitLook() {
   ["places", "labels"].forEach(l => map.setLayoutProperty(l, "visibility", "visible"));
   showMilesLayer(); showTextAnchors();
   map.setPaintProperty("bg", "background-color", MAP_BG);
+  map.setPaintProperty("palaeo-sea", "fill-color", "#8fd3f0"); map.setPaintProperty("palaeo-sea", "fill-opacity", 0.5);
   setThinLines(false);
   map.setTerrain({ source: "dem", exaggeration: saved.exag });
   map.setVerticalFieldOfView(saved.fov);
@@ -2198,6 +2235,7 @@ function ensureMinimap() {
   if (minimap) {
     minimap.resize();
     if (minimap.getSource("route")) minimap.getSource("route").setData(routeFC);
+    if (minimap.getLayer("palaeo-sea")) minimap.setLayoutProperty("palaeo-sea", "visibility", document.getElementById("t-palaeo").checked ? "visible" : "none");
     return;
   }
   minimap = new maplibregl.Map({
@@ -2206,10 +2244,14 @@ function ensureMinimap() {
         osm: { type: "vector", url: "osmres://tiles.openfreemap.org/planet" },
         roads: { type: "geojson", data: roadsFC },
         route: { type: "geojson", data: routeFC },
+        palaeo: { type: "geojson", data: palaeoFC || { type: "FeatureCollection", features: [] } },
         me: { type: "geojson", data: { type: "FeatureCollection", features: [] } } },
       layers: [
         { id: "bg", type: "background", paint: { "background-color": "#cdb487" } },
         { id: "water", type: "fill", source: "osm", "source-layer": "water", paint: { "fill-color": "#3f7895" } },
+        // the Roman Bay of Utica, as on the main map when it is shown
+        { id: "palaeo-sea", type: "fill", source: "palaeo", filter: ["==", ["get", "kind"], "sea"],
+          layout: { visibility: document.getElementById("t-palaeo").checked ? "visible" : "none" }, paint: { "fill-color": "#3f7895" } },
         { id: "roads", type: "line", source: "roads", paint: { "line-color": "#7a5c3f", "line-width": 1 } },
         { id: "route-casing", type: "line", source: "route", layout: { "line-join": "round" }, paint: { "line-color": "#3a2a18", "line-width": 5 } },
         { id: "route", type: "line", source: "route", layout: { "line-join": "round" }, paint: { "line-color": "#ff8a4c", "line-width": 3 } },
