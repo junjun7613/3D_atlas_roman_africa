@@ -467,7 +467,7 @@ function demEnsure(z, x, y) {
 // in the terrain: the terrarium tiles carry the sea floor (ETOPO1), so the terrain sank under the water
 // polygons, and from a ship's deck the water lay tens of metres below the eye. The "dem" source (terrain)
 // sets elevations below 0 m to 0 inside the mask (grown by ~2 km, to cover its coarse coastline); inland depressions (Chott Melrhir, −30 m) lie far from the sea and keep their depth. The
-// "shade" source keeps the sea floor for the bathymetric colours.
+// "shade" source keeps the sea floor for the bathymetric colours (and raises inland depressions to 0 m, below).
 const seaMask = fetch("data/sea_mask.json").then(r => r.json()).then(async g => {
   const img = new Image(); img.crossOrigin = "anonymous"; img.src = "data/sea_mask.png"; await img.decode();
   const cv = new OffscreenCanvas(g.w, g.h), ctx = cv.getContext("2d", { willReadFrequently: true });
@@ -512,14 +512,18 @@ const palaeoSea = fetch("data/palaeo_utica.geojson").then(r => r.json()).then(fc
   return { west, east, south, north, res, w, h, m };
 }).catch(() => null);
 const demFlat = new Map();
-async function flatSea(z, x, y, tile) {
+// mode "sea" (terrain): below 0 m near the sea, and the Roman Bay of Utica, become 0 m.
+// mode "inland" (relief colours, hillshade): below 0 m away from the sea becomes 0 m. Otherwise the
+// bathymetric colours at low zoom painted inland depressions (Chott Melrhir, −30 to −40 m) as a large
+// dark-blue sea, which shrank to the OSM water of the chott on zooming in. The terrain keeps their depth.
+async function flatSea(z, x, y, tile, mode = "sea") {
   const M = await seaMask, P = await palaeoSea;
   if (!M) return tile;
   const { px, w, h } = tile, n = 2 ** z;
   const lon = u => u / n * 360 - 180, lat = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI;
   if (lon(x + 1) < M.west || lon(x) > M.east || lat(y) < M.south || lat(y + 1) > M.north) return tile;
   let out = null;
-  if (P && lon(x + 1) > P.west && lon(x) < P.east && lat(y) > P.south && lat(y + 1) < P.north) {
+  if (mode === "sea" && P && lon(x + 1) > P.west && lon(x) < P.east && lat(y) > P.south && lat(y + 1) < P.north) {
     for (let j = 0; j < h; j++) {
       const r = Math.floor((P.north - lat(y + (j + 0.5) / h)) / P.res);
       if (r < 0 || r >= P.h) continue;
@@ -538,7 +542,7 @@ async function flatSea(z, x, y, tile) {
       const k = 4 * (j * w + i);
       if (px[k] >= 128) continue;        // terrarium: red < 128 is below 0 m
       const c = Math.floor((lon(x + (i + 0.5) / w) - M.west) / M.res);
-      if (c < 0 || c >= M.w || !M.near[r * M.w + c]) continue;
+      if (c < 0 || c >= M.w || !M.near[r * M.w + c] === (mode === "sea")) continue;
       out ??= new Uint8ClampedArray(px);
       out[k] = 128; out[k + 1] = 0; out[k + 2] = 0;
     }
@@ -546,7 +550,8 @@ async function flatSea(z, x, y, tile) {
   return out ? { px: out, w, h } : tile;
 }
 maplibregl.addProtocol("demclean", async (params, abort) => {
-  const m = params.url.match(/\/(\d+)\/(\d+)\/(\d+)\.png$/), flat = params.url.includes("/flatsea/");
+  const m = params.url.match(/\/(\d+)\/(\d+)\/(\d+)\.png$/);
+  const flat = params.url.includes("/flatsea/") ? "sea" : params.url.includes("/inlandzero/") ? "inland" : null;
   const ent = demEnsure(+m[1], +m[2], +m[3]), key = ent.key;
   ent.refs++;
   const onAbort = () => {
@@ -556,8 +561,9 @@ maplibregl.addProtocol("demclean", async (params, abort) => {
   try {
     let tile = await ent.pr;
     if (flat) {
-      let f = lruGet(demFlat, key);
-      if (!f) { f = lruPut(demFlat, key, flatSea(+m[1], +m[2], +m[3], tile), DEM_DONE_MAX); f.catch(() => demFlat.delete(key)); }
+      const fk = `${flat}/${key}`;
+      let f = lruGet(demFlat, fk);
+      if (!f) { f = lruPut(demFlat, fk, flatSea(+m[1], +m[2], +m[3], tile, flat), DEM_DONE_MAX); f.catch(() => demFlat.delete(fk)); }
       tile = await f;
     }
     const { px, w, h } = tile;
@@ -644,7 +650,7 @@ const map = new maplibregl.Map({
       },
       shade: {
         type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 15,
-        tiles: ["demclean://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+        tiles: ["demclean://inlandzero/s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
       },
       // Modern water bodies and rivers from OpenStreetMap (OpenMapTiles schema via OpenFreeMap).
       // The DEM alone cannot tell sea from land at high zoom: SRTM sets the sea surface to 0 m.
