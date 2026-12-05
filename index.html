@@ -150,6 +150,12 @@
   #lookbar .triprow input[type=range] { flex: 1; min-width: 180px; accent-color: var(--accent); }
   #trip-clock { font-variant-numeric: tabular-nums; min-width: 15em; }
   #trip-clock b { font: 600 14px "Palatino", "Georgia", serif; color: var(--accent); }
+  #trip-clock .yr { color: var(--muted); }
+  .trip-when { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+  .trip-when b { color: var(--text); font-weight: 600; }
+  .seasons { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .seasons button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
+  .seasons button.on { border-color: var(--accent); color: var(--accent); }
   #trip-near { color: var(--muted); }
   #trip-clock .rg { color: #e4d9ff; }
   #trip-play { min-width: 4.5em; }
@@ -260,14 +266,15 @@
 
     <h2>航海（船上の視点）</h2>
     <div class="presets"><button id="voyage-open">▶ カルタゴ→ウティカの航海</button></div>
-    <p class="hint">ローマ期の1日の航海を150秒に縮めて再生します。船上から360°見回せます。日付と航路は仮定です（航海画面の説明を参照）。</p>
+    <p class="hint">ローマ期（前4〜後6世紀）の湾を渡る1日の航海を、150秒に縮めて再生します。船上から360°見回せます。湾は期間全体の復元なので、年は指定しません。季節は航海画面の下で選べます（初めは陸路の旅と同じ季節）。日付と航路は仮定です（航海画面の説明を参照）。</p>
 
     <h2>陸路の旅（ローマ道路）</h2>
     <div class="trip-ends"><span>出発</span><b id="trip-from" class="none">未設定</b><span>到着</span><b id="trip-to" class="none">未設定</b></div>
+    <div class="trip-when"><span>年代</span><b id="trip-year"></b><span>季節</span><span class="seasons" id="trip-season-side"></span></div>
     <p class="hint" id="trip-sum"></p>
     <div class="presets"><button id="trip-go" disabled>▶ 旅に出る</button><button id="trip-swap">⇅ 入れ替え</button><button id="trip-clear">消去</button></div>
     <div class="presets" id="trip-presets" style="margin-top:6px"></div>
-    <p class="hint">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（6月21日、地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
+    <p class="hint">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。「年代で絞り込む」をオンにすると、その年の道路網で経路を求め、沿道にはその年までに建てられた里程標と、その時代にあった地点だけを出します（建設年の記録がない道路は、その年にもあったものとして扱います）。季節は太陽の高さと日の長さを決めます（夏至・春分秋分・冬至）。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
 
     <h2>地形</h2>
     <label class="row">起伏の強調 <input type="range" id="exag" min="1" max="4" step="0.5" value="2" style="flex:1"><span class="n" id="exag-v">×2</span></label>
@@ -309,6 +316,7 @@
     <input type="range" id="trip-seek" min="0" max="1000" step="1" value="0" title="旅程の位置">
     <span class="grp">速さ
       <button data-speed="100" title="1日（30km）を5分で">1日=5分</button><button data-speed="300" title="1日（30km）を100秒で">1日=100秒</button><button data-speed="1000" title="1日（30km）を30秒で">1日=30秒</button><button data-speed="3000" title="1日（30km）を10秒で">1日=10秒</button></span>
+    <span class="grp">季節 <span class="seasons" id="trip-season-bar"></span></span>
     <button id="trip-front" title="進行方向を向く（Fキー）">前を向く</button>
     <span id="trip-near"></span>
   </div>
@@ -754,7 +762,7 @@ function buildControls() {
     select(null);
     vpanel.classList.add("open");
     if (!placed) { placeDefault(); placed = true; }
-    if (!vframe.src) vframe.src = "voyage/index.html";
+    if (!vframe.src) vframe.src = `voyage/index.html?season=${tripSeason}`; // same season as the overland trip
     vframe.focus();
     const sc = await fetch("voyage/data/scene.json").then(r => r.json());
     map.getSource("voyage-route").setData({ type: "Feature", properties: {},
@@ -828,6 +836,7 @@ function applyFilter() {
   map.setPaintProperty("miles", "circle-opacity", ["case", msBefore, 0.15, 0.95]);
   map.setPaintProperty("miles", "circle-stroke-opacity", ["case", msBefore, 0.2, 1]);
 
+  if (typeof tripYearChanged === "function" && document.getElementById("trip-year")) tripYearChanged();
   // Palaeo-coast: shown when toggled on and (if the time filter is on) the year falls in its period.
   const palaeoOn = document.getElementById("t-palaeo").checked;
   const inPeriod = timeOn ? ["all", ["<=", ["get", "periodStart"], year], [">=", ["get", "periodEnd"], year]] : true;
@@ -1107,9 +1116,9 @@ function enterLook(id) {
 // Named places tagged in the view: principal cities up to 150 km, others up to 25 km. Places
 // within 150 m are treated as part of the viewpoint itself.
 function computeMarks(ll, self) {
-  const cats = new Set([...document.querySelectorAll("#cats input:checked")].map(el => el.dataset.cat));
+  const cats = new Set([...document.querySelectorAll("#cats input:checked")].map(el => el.dataset.cat)), year = tripYear();
   return places
-    .filter(g => g !== self && cats.has(g.properties.category) && !/^(Untitled|Unnamed)/.test(g.properties.title))
+    .filter(g => g !== self && cats.has(g.properties.category) && !/^(Untitled|Unnamed)/.test(g.properties.title) && placeInYear(g.properties, year))
     .map(g => { const [d, b] = geoTo(ll, g.geometry.coordinates); return { id: g.id, ll: g.geometry.coordinates, p: g.properties, d, b, vis: null }; })
     .filter(m => m.d > 150 && m.d <= (m.p.major ? 150000 : 25000))
     .sort((a, b) => (b.p.major - a.p.major) || a.d - b.d).slice(0, 80)
@@ -1118,10 +1127,11 @@ function computeMarks(ll, self) {
 // Milestone findspots within 5 km, tagged like places (id "m<index>").
 function milestoneMarks(ll) {
   if (!document.getElementById("t-miles").checked) return [];
+  const year = tripYear();
   return milestones.map((g, i) => {
-    const [d, b] = geoTo(ll, g.geometry.coordinates), n = g.properties.n;
+    const [d, b] = geoTo(ll, g.geometry.coordinates), n = stonesInYear(g.properties, year).length;
     return { id: "m" + i, ms: i, ll: g.geometry.coordinates, p: { title: n > 1 ? `里程標 ×${n}` : "里程標", category: "ms", major: false }, d, b, vis: null };
-  }).filter(m => m.d > 20 && m.d <= 5000);
+  }).filter(m => m.p.title && m.d > 20 && m.d <= 5000 && stonesInYear(milestones[m.ms].properties, year).length);
 }
 
 // Animate the camera position itself (not the map center) from where it is now to the eye point.
@@ -1330,18 +1340,28 @@ function markEye() {
 const TRIP_DAY_M = 30000;
 // Time of day: each day's 30 km is spread from half an hour after sunrise to just after sunset (walking
 // with rests and stops), so every day ends at dusk. Between days the traveller stops for the night,
-// shown as a short pause while the sky goes dark and comes back. Date: 21 June (as in the voyage
-// film); sun from declination and hour angle in local solar time. Times are local apparent solar time.
-const TRIP_DECL = 23.6, TRIP_NIGHT_MS = 5000, TRIP_DEPART = 0.5, TRIP_ARRIVE = 0.35;
+// shown as a short pause while the sky goes dark and comes back. Date: the chosen season (solstices or
+// equinox); sun from declination and hour angle in local solar time. Times are local apparent solar time.
+// Season: the sun's declination (obliquity of the ecliptic about 23.68° in the 2nd century AD).
+const SEASONS = { summer: ["夏至", 23.68], equinox: ["春分・秋分", 0], winter: ["冬至", -23.68] };
+let tripSeason = "summer";
+const tripDecl = () => SEASONS[tripSeason][1];
+const TRIP_NIGHT_MS = 5000, TRIP_DEPART = 0.5, TRIP_ARRIVE = 0.35;
+// The year of the trip is the atlas's year filter: null (no year) when the filter is off.
+const tripYear = () => document.getElementById("t-time").checked ? +document.getElementById("year").value : null;
+const placeInYear = (p, year) => year == null || Object.entries(PERIOD_RANGES)
+  .some(([k, [a, b]]) => a <= year && year <= b && (p.periods || "").includes(k));
+// Stones that could stand in that year: dated not before it (nb), so a range that reaches the year counts.
+const stonesInYear = (p, year) => year == null ? p.items : p.items.filter(it => it.nb == null || it.nb <= year);
 const R2D = 180 / Math.PI;
 function sunTimes(lat) {
-  const p = lat / R2D, d = TRIP_DECL / R2D;
+  const p = lat / R2D, d = tripDecl() / R2D;
   const c = (Math.sin(-0.833 / R2D) - Math.sin(p) * Math.sin(d)) / (Math.cos(p) * Math.cos(d));
   const h0 = Math.acos(Math.min(1, Math.max(-1, c))) * R2D / 15;
   return [12 - h0, 12 + h0];
 }
 function sunPos(lat, hour) {
-  const p = lat / R2D, d = TRIP_DECL / R2D, H = (hour - 12) * 15 / R2D;
+  const p = lat / R2D, d = tripDecl() / R2D, H = (hour - 12) * 15 / R2D;
   const alt = Math.asin(Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(H)) * R2D;
   const az = (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(p) - Math.tan(d) * Math.cos(p)) * R2D + 180) % 360;
   return { alt, az };
@@ -1426,7 +1446,8 @@ function nearestNode(ll) {
 }
 
 // Dijkstra with a binary heap. Returns node indices from src to dst and the road feature of each step.
-function shortestPath(src, dst) {
+const LATER_COST = 4;
+function shortestPath(src, dst, blocked) {
   const { adj } = roadGraph, n = adj.length;
   const dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Int32Array(n).fill(-1);
   const hd = [], hi = [];
@@ -1456,7 +1477,9 @@ function shortestPath(src, dst) {
     if (u === dst) break;
     const a = adj[u];
     for (let k = 0; k < a.length; k += 3) {
-      const v = a[k], nd = d + a[k + 1];
+      // A road recorded as built after the trip's year counts LATER_COST times its length: the route
+      // takes it only where no road of that year leads around.
+      const v = a[k], nd = d + a[k + 1] * (blocked && blocked[a[k + 2]] ? LATER_COST : 1);
       if (nd < dist[v]) { dist[v] = nd; prev[v] = u; via[v] = a[k + 2]; push(nd, v); }
     }
   }
@@ -1473,7 +1496,12 @@ function computeRoute() {
     roadGraph ??= buildRoadGraph();
     const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates;
     const na = nearestNode(A), nb = nearestNode(B);
-    const r = shortestPath(na, nb);
+    // In the trip's year, roads recorded as built after it are avoided where possible; where the route
+    // still needs one (its recorded construction is usually the paving of an older road), that stretch is
+    // drawn dashed and named in the summary. Roads with no recorded date are taken to exist.
+    const year = tripYear();
+    const blocked = year == null ? null : Uint8Array.from(roadsFC.features, f => f.properties.constructionYear != null && f.properties.constructionYear > year);
+    const r = shortestPath(na, nb, blocked);
     if (r) {
       const xy = roadGraph.xy, coords = [A];
       const add = c => { if (distM(coords[coords.length - 1], c) > 0.5) coords.push(c); };
@@ -1487,7 +1515,7 @@ function computeRoute() {
       });
       const offroad = distM(A, xy[na]) + distM(B, xy[nb]);
       // Principal cities the route passes within 3 km of, in travel order.
-      const via = places.filter(f => f.properties.major && f.id !== from && f.id !== to).map(f => {
+      const via = places.filter(f => f.properties.major && f.id !== from && f.id !== to && placeInYear(f.properties, year)).map(f => {
         let bd = Infinity, bs = 0;
         for (let i = 0; i < coords.length; i += 4) { const d = distM(f.geometry.coordinates, coords[i]); if (d < bd) { bd = d; bs = cum[i]; } }
         return { t: f.properties.title, d: bd, s: bs };
@@ -1495,7 +1523,19 @@ function computeRoute() {
       const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]);
       const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
       const miles = routeMilestones(coords, cum, box);
-      tripRoute = { coords, cum, len: cum[cum.length - 1], byCert, offroad, via, miles,
+      // Stretches on roads built later than the year: lines for the map, and the roads by name and year.
+      const later = [], laterRoads = new Map();
+      let laterLen = 0, cur = null;
+      r.feats.forEach((fi, k) => {
+        const a = xy[r.nodes[k]], b = xy[r.nodes[k + 1]];
+        if (!blocked || !blocked[fi]) { cur = null; return; }
+        if (!cur) later.push(cur = [a]);
+        cur.push(b);
+        const pr = roadsFC.features[fi].properties, key = `${pr.name || "名称なし"}（${fmtYear(pr.constructionYear)}）`;
+        const d = distM(a, b); laterLen += d; laterRoads.set(key, (laterRoads.get(key) || 0) + d);
+      });
+      tripRoute = { coords, cum, len: cum[cum.length - 1], byCert, offroad, via, miles, year, later, laterLen,
+        laterRoads: [...laterRoads].sort((a, b) => b[1] - a[1]),
         bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
       tripRoute.texts = routeTexts(coords, cum, box);   // uses posAt, so after tripRoute is set
       tripRoute.regions = routeRegions();
@@ -1504,6 +1544,7 @@ function computeRoute() {
   map.getSource("trip-route").setData(tripRoute
     ? { type: "FeatureCollection", features: [
         { type: "Feature", properties: { k: "line" }, geometry: { type: "LineString", coordinates: tripRoute.coords } },
+        ...tripRoute.later.map(c => ({ type: "Feature", properties: { k: "later" }, geometry: { type: "LineString", coordinates: c } })),
         { type: "Feature", properties: { k: "from" }, geometry: { type: "Point", coordinates: tripRoute.coords[0] } },
         { type: "Feature", properties: { k: "to" }, geometry: { type: "Point", coordinates: tripRoute.coords[tripRoute.coords.length - 1] } }] }
     : { type: "FeatureCollection", features: [] });
@@ -1527,9 +1568,9 @@ function nearestOnRoute(coords, cum, [lon, lat]) {
 }
 const inBox = ([lon, lat], [w, s, e, n], pad) => lon >= w - pad && lon <= e + pad && lat >= s - pad && lat <= n + pad;
 function routeMilestones(coords, cum, box) {
-  const out = [];
+  const out = [], year = tripYear();
   milestones.forEach((f, i) => {
-    if (!inBox(f.geometry.coordinates, box, 0.01)) return;
+    if (!inBox(f.geometry.coordinates, box, 0.01) || !stonesInYear(f.properties, year).length) return;
     const r = nearestOnRoute(coords, cum, f.geometry.coordinates);
     if (r.d <= MS_ROUTE_M) out.push({ i, ...r });
   });
@@ -1604,7 +1645,8 @@ function updateMsCard() {
     ? tripRoute.miles.filter(m => Math.abs(m.s - T.s) <= 800).sort((a, b) => Math.abs(a.s - T.s) - Math.abs(b.s - T.s))[0] : null;
   card.classList.toggle("on", !!r);
   if (!r) { card.dataset.i = ""; return; }
-  const ahead = r.s - T.s, p = milestones[r.i].properties;
+  const ahead = r.s - T.s, p0 = milestones[r.i].properties;
+  const items = stonesInYear(p0, tripRoute.year), p = { ...p0, items, n: items.length };
   const where = Math.abs(ahead) < 60 ? "ここ" : ahead > 0 ? `前方 ${Math.round(ahead / 10) * 10} m` : `通過 ${Math.round(-ahead / 10) * 10} m`;
   const side = r.d < 60 ? "道ばた" : `道から ${Math.round(r.d / 10) * 10} m`;
   if (card.dataset.i === String(r.i)) { card.querySelector(".where").textContent = where; return; }
@@ -1703,7 +1745,12 @@ function updateTripPanel() {
     (R.offroad > 500 ? `<br>道路から外れる区間 ${km(R.offroad)} km（地点と最寄りの道路を直線で結んだもの）` : "") +
     (R.via.length ? `<br>経由: ${R.via.map(esc).join(" → ")}` : "") +
     (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
-    (R.miles.length ? `<br>沿道の里程標: ${R.miles.length}地点 ${R.miles.reduce((a, m) => a + milestones[m.i].properties.n, 0)}基` : "");
+    (R.miles.length ? `<br>沿道の里程標: ${R.miles.length}地点 ${R.miles.reduce((a, m) => a + stonesInYear(milestones[m.i].properties, R.year).length, 0)}基` +
+      (R.year != null ? `（${fmtYear(R.year)}までに建てられたもの）` : "") : "") +
+    (R.year == null ? "" : `<br><span style="color:var(--muted)">${fmtYear(R.year)}の道路網: 建設年の記録がその年より後の道路は、できるだけ避けて経路を求めました。記録のない道路は、その年にもあったものとして扱います。</span>` +
+      (R.laterLen > 100 ? `<br>うち <b>${km(R.laterLen)} km</b>（地図の破線）は、建設の記録がその年より後の道を通ります: ` +
+        R.laterRoads.slice(0, 3).map(([k, d]) => `${esc(k)} ${km(d)} km`).join("、") + (R.laterRoads.length > 3 ? " など" : "") +
+        "。記録は舗装・整備の年で、それ以前にも前身の道があった可能性があります。" : ""));
 }
 
 function setTripEnd(kind, id) {
@@ -1762,7 +1809,9 @@ function endTrip() {
 
 function tripFrame(now) {
   if (!look?.trip) return;
-  const T = look.trip, dt = Math.min((now - T.t) / 1000, 0.1);
+  // The frame's timestamp can be earlier than a performance.now() taken in a callback (T.t on resume):
+  // never step backwards, or the traveller would slip behind the start and "end" day 0 at once.
+  const T = look.trip, dt = Math.max(0, Math.min((now - T.t) / 1000, 0.1));
   T.t = now;
   if (!lookAnim) {
     if (T.night) {
@@ -1813,6 +1862,7 @@ function updateTripUI() {
   const set = sunTimes(look.ll[1])[1];
   const what = T.night ? "夜営・宿泊" : `日没 ${fmtHour(set)}`;
   document.getElementById("trip-clock").innerHTML =
+    (R.year != null ? `<span class="yr">${fmtYear(R.year)} · </span>` : "") + `<span class="yr">${SEASONS[tripSeason][0]} · </span>` +
     `<b>${day + 1}日目 ${fmtHour(T.hour)}</b> · ${(T.s / 1000).toFixed(1)} / ${(R.len / 1000).toFixed(1)} km · ${what}` +
     (R.regions || []).filter(g => g.spans.some(([a, b]) => T.s >= a && T.s <= b)).map(g => ` · <span class="rg">${esc(g.label)}</span>`).join("");
   const seek = document.getElementById("trip-seek");
@@ -1885,14 +1935,44 @@ function updateMinimap() {
   minimap.jumpTo({ center: look.ll });
 }
 
+function renderSeasons() {
+  for (const id of ["trip-season-side", "trip-season-bar"])
+    document.getElementById(id).innerHTML = Object.entries(SEASONS).map(([k, [ja]]) =>
+      `<button data-season="${k}" class="${k === tripSeason ? "on" : ""}">${ja}</button>`).join("");
+}
+function setSeason(k) {
+  if (!SEASONS[k] || k === tripSeason) return;
+  tripSeason = k; renderSeasons();
+  const T = look?.trip;
+  if (T) { // relight now; the clock follows the new day length
+    if (!T.night) T.hour = tripHour(T.s, look.ll[1]);
+    T.skyAlt = null; applySun(T); updateTripUI();
+  }
+}
+// The year filter changed: show it in the trip section and find the route again (not during a trip,
+// whose route stays as it was when it started).
+let tripYearTimer = 0;
+function tripYearChanged() {
+  const y = tripYear();
+  document.getElementById("trip-year").textContent = y == null ? "指定なし（全時代の道路）" : `${fmtYear(y)}（左の「年代」で変更）`;
+  if (look?.trip || tripEnds.from == null || tripEnds.to == null) return;
+  clearTimeout(tripYearTimer);
+  tripYearTimer = setTimeout(computeRoute, 250);
+}
+
 function initTrip() {
+  renderSeasons(); tripYearChanged();
+  for (const id of ["trip-season-side", "trip-season-bar"])
+    document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("[data-season]"); if (b) setSeason(b.dataset.season); });
   map.addSource("trip-route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   const isLine = ["==", ["get", "k"], "line"];
   map.addLayer({ id: "trip-casing", type: "line", source: "trip-route", filter: isLine, layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": "#3a2a18", "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 6, 5, 12, 9] } }, "places");
   map.addLayer({ id: "trip-line", type: "line", source: "trip-route", filter: isLine, layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": "#ff8a4c", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 12, 5] } }, "places");
-  map.addLayer({ id: "trip-ends", type: "circle", source: "trip-route", filter: ["!", isLine],
+  map.addLayer({ id: "trip-later", type: "line", source: "trip-route", filter: ["==", ["get", "k"], "later"], layout: { "line-join": "round" },
+    paint: { "line-color": "#fff3c4", "line-dasharray": [1.5, 1.5], "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.5, 12, 3] } }, "places");
+  map.addLayer({ id: "trip-ends", type: "circle", source: "trip-route", filter: ["==", ["geometry-type"], "Point"],
     paint: { "circle-radius": 6, "circle-color": ["match", ["get", "k"], "from", "#ffffff", "#ff8a4c"], "circle-stroke-color": "#3a2a18", "circle-stroke-width": 2 } });
 
   const ids = Object.fromEntries(PRESETS.map(([n, pid]) => [n, places.find(f => f.properties.id == pid)?.id]));
@@ -1911,7 +1991,7 @@ function initTrip() {
   document.getElementById("trip-clear").addEventListener("click", () => { tripEnds = { from: null, to: null }; computeRoute(); });
 
   document.querySelector("#lookbar .triprow").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b || !look?.trip) return;
+    const b = e.target.closest("button"); if (!b || !look?.trip || b.dataset.season) return;
     if (b.dataset.speed) { tripSpeed = +b.dataset.speed; markSpeed(); }
     else if (b.id === "trip-play") toggleTrip();
     else if (b.id === "trip-front") faceFront();
