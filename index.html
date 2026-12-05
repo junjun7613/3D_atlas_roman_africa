@@ -265,7 +265,7 @@
       <div><span class="swatch-line" style="border-color:#ffffff;border-top-style:dotted;border-top-width:2px"></span>復元の対象範囲</div>
     </div>
     <div class="presets" style="margin-top:6px"><button id="go-utica">ウティカ湾へ移動</button></div>
-    <p class="hint">模式図を地理参照したもので、位置の誤差は約500mあります。対象範囲の外は復元していません（現代の海岸線のまま）。</p>
+    <p class="hint">模式図を地理参照したもので、位置の誤差は約500mあります。対象範囲の外は復元していません（現代の海岸線のまま）。ただし東側は、湾と外海の間に古代より後の河口の陸地が残らないよう、範囲の東端から現代の海岸線までを海として延ばしています（推定）。</p>
 
     <h2>航海（船上の視点）</h2>
     <div class="presets"><button id="voyage-open">▶ カルタゴ→ウティカの航海</button></div>
@@ -1015,7 +1015,9 @@ function applyFilter() {
 
 function showPalaeo(p) {
   select(null);
-  const what = p.kind === "previous_coastline"
+  const what = p.extension
+    ? "復元図（Delile et al. 2015, Fig. 7B）の枠の外にあたる部分です。図の海域は枠の東端まで達していますが、枠の外は描かれていません。現代の地形のままだと、ローマ期の湾と外海の間に、メジェルダ川の河口の新しい陸地（古代より後にできた砂州・三角州）が細長く残ってしまうため、枠の東端から現代の海岸線までを海として延ばしました。この部分は図にもとづかない推定です。"
+    : p.kind === "previous_coastline"
     ? "Paskoff & Trousset 1992、Chelbi, Paskoff & Trousset 1995 が想定した海岸線です。ウティカ岬とKalaat el-Andalous岬（Castra Cornelia）の間の狭窄部に引かれていました。Delile et al. 2015 は、ボーリングの結果（この付近のポエニ期の地層が標高6m以上にある）からこの説を否定し、港はウティカ岬の北西にあって、西側の「海の回廊」で外海とつながっていたとしています。"
     : "前4世紀〜後6世紀のウティカ湾の範囲です。メジェルダ川の沖積扇状地が東から西へ湾を埋めていき、ウティカの港につながる西側の海の回廊はローマ期に狭まって、5世紀前半〜6世紀半ばに消えました（その後は泥炭湿地）。図は期間全体をまとめた模式図で、特定の年の海岸線ではありません。";
   document.getElementById("detail-body").innerHTML = `
@@ -1023,7 +1025,7 @@ function showPalaeo(p) {
     <div style="font-size:12px;color:var(--muted)">古海岸の復元 · ${esc(p.period)}</div>
     <p>${what}</p>
     <dl>
-      <dt>確実性</dt><dd>${p.certainty === "Superseded" ? "否定された旧説" : "推定（コアと年代測定にもとづく模式図）"}</dd>
+      <dt>確実性</dt><dd>${p.certainty === "Superseded" ? "否定された旧説" : p.extension ? "推定（復元図の外。図の海域を現代の海岸線まで延長）" : "推定（コアと年代測定にもとづく模式図）"}</dd>
       <dt>位置誤差</dt><dd>約${esc(p.rmse_m)} m（RMSE）</dd>
       <dt>典拠</dt><dd>${esc(p.source)}</dd>
       <dt>方法</dt><dd>${esc(p.method)}</dd>
