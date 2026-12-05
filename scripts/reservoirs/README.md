@@ -11,3 +11,15 @@ writes its working files next to the scripts):
 4. `out.py` keeps reservoirs and basins, simplifies, buffers 80 m → `web/data/modern_reservoirs.geojson`.
 
 Paths in the scripts point at the author's working folders; adjust before running.
+
+## All dam lakes in the extent (current file)
+
+Since then the file holds every dam lake / basin in 27–38°N, 5–21°E, not only those on roads:
+
+    python allres_pbf.py allres_pbf.json tunisia.osm.pbf algeria.osm.pbf libya.osm.pbf malta.osm.pbf isole.osm.pbf
+    python allout.py allres_pbf.json
+
+The extracts come from https://download.geofabrik.de/ (africa/…, europe/malta, europe/italy/isole).
+`allout.py` keeps polygons of 0.01 km² or more, drops natural salt lakes mistagged as reservoirs
+(names with sebkha / chott / garaet), keeps Lac El Houareb from the previous file, buffers 80 m.
+Needs pyosmium and shapely.
