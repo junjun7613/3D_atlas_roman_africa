@@ -12,6 +12,8 @@ cd web && python3 -m http.server 8765   # → http://localhost:8765/
 scripts/fetch_data.sh          # raw/ に元データを取得
 python3 scripts/build_data.py  # web/data/*.geojson を生成
 uv run --with pandas --with pyarrow --with numpy python scripts/build_milestones.py  # web/data/milestones.geojson
+uv run --with pandas --with pyarrow python scripts/fetch_benefactions.py  # raw/himiko_benefactions.json（SPARQL エンドポイントから。ネットワークが必要）
+uv run --with pandas --with pyarrow python scripts/build_inscriptions.py  # web/data/inscriptions.geojson
 python3 scripts/build_texts.py [--check]  # web/data/texts.json（--check で Humanitext のリンク先を確認）
 uv run --with shapely --with mapbox-vector-tile --with numpy python scripts/build_regions.py  # web/data/regions.geojson
 ```
@@ -19,6 +21,9 @@ uv run --with shapely --with mapbox-vector-tile --with numpy python scripts/buil
 ## 構成
 - `raw/` 元データ（Pleiades CSV、Itiner-e GeoPackage、AWMC GeoJSON、LIRE parquet）
 - `scripts/build_milestones.py` LIRE から里程標を抽出し、同じ座標の石を1地点にまとめる。マイル数（「mil(ia) N」か最終行の数字）と起点（「a Karthagine」など）を本文から自動で読み取り、最寄りの道路までの距離を付ける
+- `scripts/build_inscriptions.py` LIRE から建築・奉献の碑文を抽出する：建築・修復（EDCS の tituli operum／EDH の building/dedicatory）、神への奉献（tituli sacri／votive）、皇帝（皇帝家）への奉献・顕彰（Augusti/Augustae と顕彰・建築・奉献の組み合わせ）。里程標・墓碑は除き、年代の幅が25年以内のものだけ（457件・125地点）。ブ・ンジェム（Gholaia）の陶片文書（後253–259年の日報。EDCS では tituli operum）と、整数・半度の仮の座標は除く。1.5km以内の出土地点は1つにまとめる。各碑文に、本文（展開した語形）から自動で読み取った項目（神 `g`、皇帝 `e` と関係 `er`＝奉献・安寧の祈願・皇帝家の女性・年の表示のみ、建物 `w` と `wa`＝建設・修復・言及のみ）と、それをつないだ日本語の見出し（神の名、皇帝名、建物と建設／修復、費用の出どころ）を付ける。皇帝名は年代に合う名前だけを採り（「Antoninus」はピウス・マルクス・カラカラ・ヘリオガバルスを年で判別）、系譜（divi Hadriani filio など）は除いてから読む
+- `scripts/fetch_benefactions.py` roman_atlas の SPARQL エンドポイント（`https://roman-atlas.vercel.app/api/sparql`、データセット network＝himiko_epigraphy）から、上の碑文の寄進の記述（BenefactionStatement）を EDCS-ID で取得し、`raw/himiko_benefactions.json` に保存する（各記述の最新版だけ。456件中443件がエンドポイントにあり、186件に記述）。記述は AI（Claude Sonnet）による抽出で、対象の分類は規則によるもの。いずれも未校閲。ビルドはこのファイルだけを読むので、エンドポイントが止まっていても作れる。`build_inscriptions.py` は、記述のある碑文（156件）で、建物の種類・建設か修復か・費用の出どころをこれで置き換え、見世物・宴会・分配の項目と金額（セステルティウス、38件）を加える。`structure.gymnasium` は、アフリカの碑文では浴場の油の無料配布を指すので、建物ではなく分配として扱う。神と皇帝は本文の読み取りのまま（エンドポイントの「神格」は系譜中の神格化された皇帝が大半で、皇帝へのリンクは奉献の相手か系譜かを区別しないため）
+- 建築・奉献の碑文：陸路の旅で、碑文の出土地点（道から3km以内）に最も近づく点の前後2kmの間、その地点の碑文（「年代で絞り込む」がオンのときは、その年の前後15年＝碑文の年代の幅がこの範囲と重なるものだけ）の件数をカードに出す：皇帝・皇帝家への奉献（皇帝の安寧を祈る奉献を含む、皇帝ごと）、神々への奉献（神ごと）、建設・修復（建物ごと、うち修復の数）、見世物・宴会・分配（種類ごと）、その他。詳細パネルの各碑文には費用の出どころと金額を添え、エンドポイントの記述を使った碑文には「AI 抽出・未校閲」と示す。1つの碑文が複数の項目に数えられることがある。項目をクリックすると旅を止め、詳細パネルにその地点のその年代の碑文を年代順に、その項目の碑文だけに絞って表示する（パネルの件数をクリックして絞り込みを変えられる。ほかの年代の碑文は折りたたみ。年を指定しないときは全年代を年代順に）。海路では出さない
 - `scripts/data/classical_passages.json` 古典文献の箇所（下書き、42箇所：プリニウス『博物誌』32、ストラボン『地理誌』17巻3章10）。箇所ごとに Pleiades ID（または地点のない地方の目印）、主題、日本語の題と要約、注を持つ。要約は原文から作ったもので翻訳ではない
 - `scripts/build_texts.py` Perseus の原文を切り出し、Humanitext Reader と Perseus（Scaife）へのリンクを付けて `web/data/texts.json` を作る。プリニウスは標準の「巻.節」で引用するが、Humanitext と Perseus は「巻.章」で番号を振るため、Perseus XML の節の区切りから章を求める（NH 5.24 は 5.4章）。長い章は Humanitext で #1, #2 に分かれるので、後半にある箇所は元データで指定する
 - `scripts/build_regions.py` 地方の範囲と地方名の線を作る。ビュザキウム・ゼウギタナ・トリポリタナは、Barrington Atlas の地方名の位置（Pleiades の「BAtlas Map Label Location」）と、プリニウスがその地方に挙げる町（NH 5.23–25, 5.27）を囲む凸包に、7・15・24km の幅をとった3重の輪（15kmの輪を旅の判定に使う）。リビュフェニキア人とガエトゥリ人は Pleiades に Barrington Atlas の地図区画しかないため、区画に内接する楕円。どれも OpenStreetMap の水域（海と大きな潟）で切り抜く
@@ -41,6 +46,7 @@ uv run --with shapely --with mapbox-vector-tile --with numpy python scripts/buil
 | ローマ道路 | Itiner-e static version 2024 — de Soto, P., Pažout, A., Brughmans, T. et al. (2025) *Itiner-e: a high-resolution dataset of roads of the Roman Empire*, Scientific Data, doi:10.1038/s41597-025-06140-z; データ doi:10.5281/zenodo.17122148 | CC BY 4.0 |
 | 古海岸（ウティカ湾、前4〜後6世紀） | Delile et al. 2015, *Geoarchaeology* 30: 291–306, doi:10.1002/gea.21514, Fig. 7B から作成（手順は `scripts/palaeo_utica/README.md`） | 派生データ（出典明記） |
 | 里程標 | LIRE v3.0 — Kaše, V., Heřmánková, P., Sobotková, A. et al., doi:10.5281/zenodo.8431452（EDCS・EDH の統合データ） | CC BY 4.0 |
+| 寄進の記述（建物・費用・見世物など） | roman_atlas の SPARQL エンドポイント（himiko_epigraphy、EDCS の碑文から AI で抽出、未校閲） | — |
 | 古典文献の原文 | Perseus Digital Library（PerseusDL/canonical-latinLit, canonical-greekLit） | CC BY-SA 4.0 |
 | 属州境界（後200年） | AWMC geodata (github.com/AWMC/geodata) | ODbL |
 | 標高 | AWS Terrain Tiles（SRTM, GMTED, ETOPO1 ほか） | 各提供元の条件 |
@@ -54,6 +60,7 @@ uv run --with shapely --with mapbox-vector-tile --with numpy python scripts/buil
 - 現代のダム湖：北緯27–38°・東経5–21°の現代のダム湖・貯水池796か所（OpenStreetMap で water=reservoir / basin・landuse=reservoir、1ha以上。シディ・サレム湖、ベニ・ハルーン湖、シディ・エル・バラク湖など。名前が sebkha / chott の天然の塩湖は除外。ダム湖なのに lake と記録されたエル・ウアレブ湖は追加）は、当時は陸地なので地図から水面を外している（`web/data/modern_reservoirs.geojson`、輪郭を80m広げたもの。`scripts/reservoirs/`：Geofabrik の国別データ（チュニジア・アルジェリア・リビア・マルタ・シチリア/サルデーニャ）から `allres_pbf.py` で抜き出し、`allout.py` で書き出す）。ベースマップのベクタータイルを `osmres` プロトコルに通し、この範囲に9割以上が入る水域の図形を落として再エンコードする（MapLibre の `within` は面に効かないため）。ダム湖にかからないタイルはそのまま通す。標高データはそこでは水面の高さ（SRTM、2000年）なので、地面は沈んだ谷底より高い平らな面になる。点線の輪郭で位置を示す。天然の湖・塩湖（イシュケル湖、Chott el-Fejaj など）、涸れ川、ジェルバ島への渡りはそのまま
 - 年代フィルタ：地点は Pleiades の時代区分（roman＝前30〜後300 など）による粗い判定。道路は `Cons_per_e`（建設者・年）がある149区間のみ、その年より前を薄く表示（里程標などに基づく建設・改修記録で、初建設とは限らない）
 - 里程標は LIRE（位置と年代の両方があるラテン碑文だけを集めた部分集合）による196基・107地点で、網羅的ではない。座標は出土地点で、石は動かされていることがある。約8割が道路から1km以内。マイル数を読み取れたのは69基、起点が刻まれているのは13基だけ
+- 建築・奉献の碑文の見出しは正規表現による自動の読み取りで、翻訳ではない。断片的な本文では「建築の記録」「皇帝に奉献」などの総称になり、人名（Victoria など）を神と取り違えたり、系譜中の皇帝を拾ったりすることがある。LIRE は年代のある碑文だけの部分集合で、レプティス・マグナ（98件）とドゥッガ（52件）に偏る
 - 古典文献の要約はアトラス用の下書きで、専門家の校閲を経ていない。地点との対応（住民名から町への対応、「その島」の比定など）はこちらの判断で、注に記した。Humanitext の日本語訳は AI による下訳で、全文には付いていない
 - 地方の範囲は境界ではなく目安。古代に定まった境界はなく、後の属州ビュザケナの境界とも別物
 - `raw/awmc_roads.geojson` は現在未使用（Itiner-e に置き換え）
