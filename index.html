@@ -276,7 +276,7 @@
 
     <h2>建築・奉献の碑文（LIRE）</h2>
     <label class="row"><input type="checkbox" id="t-epi" checked><span class="dot" style="background:#9fd0b8"></span>沿道の建築・奉献の碑文<span class="n" id="epi-n"></span></label>
-    <p class="hint">LIRE v3.0 の碑文のうち、建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。陸路の旅で、碑文の出た地点（道から3km以内）のそばを通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神・皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、roman_atlas の SPARQL エンドポイント（himiko_epigraphy）の寄進の記述（AI による抽出、未校閲）を優先して使います。</p>
+    <p class="hint">LIRE v3.0 の碑文のうち、建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。陸路の旅では碑文の出た地点（道から3km以内）のそばを通るとき、海路の旅では港町（海から3km以内で、航路から8km以内）の沖を通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神・皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、roman_atlas の SPARQL エンドポイント（himiko_epigraphy）の寄進の記述（AI による抽出、未校閲）を優先して使います。</p>
 
     <h2>古典文献（プリニウス・ストラボン）</h2>
     <label class="row"><input type="checkbox" id="t-texts" checked><span class="dot" style="background:#b9a3e3"></span>地域についての記述<span class="n" id="texts-n"></span></label>
@@ -307,7 +307,7 @@
     <p class="hint" id="trip-sum"></p>
     <div class="presets"><button id="trip-go" disabled>▶ 旅に出る</button><button id="trip-swap">⇅ 入れ替え</button><button id="trip-clear">消去</button></div>
     <div class="presets" id="trip-presets" style="margin-top:6px"></div>
-    <p class="hint" id="trip-hint-sea" hidden>海路: 海に面した地点（海から8km以内）どうしを、海上の最短航路で結びます。航路は約500m四方の格子（OpenStreetMap の海岸線、ウティカ湾はローマ期の復元）で求め、岸や岬からは少し離して進みます。速さは約4.5ノット（時速約8km）とし、日の出の30分後に出て日没ごろに停泊する、と仮定します（1日約100km）。実際の航海は風しだいで、外洋を渡るときは夜も進みました。船上から見回せ、帆船（1〜3世紀の小型商船、全長24mの想定図）を表示します。「年代で絞り込む」をオンにすると、沿岸にはその時代にあった地点だけを出します。海岸線は現代のもの（ウティカ湾を除く）です。</p>
+    <p class="hint" id="trip-hint-sea" hidden>海路: 海に面した地点（海から8km以内）どうしを、海上の最短航路で結びます。航路は約500m四方の格子（OpenStreetMap の海岸線、ウティカ湾はローマ期の復元）で求め、岸や岬からは少し離して進みます。速さは約4.5ノット（時速約8km）とし、日の出の30分後に出て日没ごろに停泊する、と仮定します（1日約100km）。実際の航海は風しだいで、外洋を渡るときは夜も進みました。船上から見回せ、帆船（1〜3世紀の小型商船、全長24mの想定図）を表示します。「年代で絞り込む」をオンにすると、沿岸にはその時代にあった地点だけを出します。港町の沖を通るときは、その町の建築・奉献の碑文をカードに出します。海岸線は現代のもの（ウティカ湾を除く）です。</p>
     <p class="hint" id="trip-hint-land">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。「年代で絞り込む」をオンにすると、その年の道路網で経路を求め、沿道にはその年までに建てられた里程標と、その時代にあった地点だけを出します（建設年の記録がない道路は、その年にもあったものとして扱います）。季節は太陽の高さと日の長さを決めます（夏至・春分秋分・冬至）。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
 
     <h2>地形</h2>
@@ -1897,9 +1897,10 @@ async function computeSeaRoute() {
     return { t: f.properties.title, d: bd, s: bs };
   }).filter(v => v.d < 10000).sort((a, b) => a.s - b.s).map(v => v.t);
   const xs = dense.map(c => c[0]), ys = dense.map(c => c[1]);
-  tripRoute = { sea: true, coords: dense, cum: dc, len: dc[dc.length - 1], byCert: {}, offroad: 0, via, miles: [], eps: [], year, later: [], laterLen: 0, laterRoads: [],
+  tripRoute = { sea: true, coords: dense, cum: dc, len: dc[dc.length - 1], byCert: {}, offroad: 0, via, miles: [], year, later: [], laterLen: 0, laterRoads: [],
     embark: [ea.d, eb.d], bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
   tripRoute.texts = routeTexts(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+  tripRoute.eps = routeInscriptions(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], year, G);
   tripRoute.regions = routeRegions();
   done();
   const key = `${from}>${to}`;
@@ -1944,14 +1945,17 @@ function routeMilestones(coords, cum, box) {
 }
 
 // Inscription findspots within 3 km of the road that have inscriptions of the trip's year (±15 years), or any
-// inscriptions when the trip has no year.
-const EP_ROUTE_M = 3000, EP_WINDOW_M = 2000;
-function routeInscriptions(coords, cum, box, year) {
+// inscriptions when the trip has no year. At sea (G, the sea graph): port towns, findspots within 3 km of the
+// sea (the Roman Bay of Utica included) that the course passes within 8 km of; the course keeps off the shore.
+const EP_ROUTE_M = 3000, EP_WINDOW_M = 2000, EP_PORT_M = 3000, EP_SEA_ROUTE_M = 8000, EP_SEA_WINDOW_M = 6000;
+function routeInscriptions(coords, cum, box, year, G) {
   const out = [];
   inscriptions.forEach((f, i) => {
-    if (!inBox(f.geometry.coordinates, box, 0.04) || !epInYear(f.properties, year).length) return;
-    const r = nearestOnRoute(coords, cum, f.geometry.coordinates);
-    if (r.d <= EP_ROUTE_M) out.push({ i, ...r });
+    const ll = f.geometry.coordinates;
+    if (!inBox(ll, box, G ? 0.1 : 0.04) || !epInYear(f.properties, year).length) return;
+    if (G && !(nearestSea(G, ll)?.d <= EP_PORT_M)) return;
+    const r = nearestOnRoute(coords, cum, ll);
+    if (r.d <= (G ? EP_SEA_ROUTE_M : EP_ROUTE_M)) out.push({ i, ...r });
   });
   return out.sort((a, b) => a.s - b.s);
 }
@@ -2086,14 +2090,14 @@ function epStatsHtml(items, active, max) {
 function updateEpCard() {
   const card = document.getElementById("epcard"), T = look?.trip;
   const r = T && document.getElementById("t-epi").checked && tripRoute.eps
-    ? tripRoute.eps.filter(e => Math.abs(e.s - T.s) <= EP_WINDOW_M).sort((a, b) => Math.abs(a.s - T.s) - Math.abs(b.s - T.s))[0] : null;
+    ? tripRoute.eps.filter(e => Math.abs(e.s - T.s) <= (tripRoute.sea ? EP_SEA_WINDOW_M : EP_WINDOW_M)).sort((a, b) => Math.abs(a.s - T.s) - Math.abs(b.s - T.s))[0] : null;
   card.classList.toggle("on", !!r);
   if (!r) { card.dataset.i = ""; return; }
   const where = aheadText(r.s - T.s);
   if (card.dataset.i === String(r.i)) { card.querySelector(".where").textContent = where; return; }
   card.dataset.i = r.i;
   const p = inscriptions[r.i].properties, items = epInYear(p, tripRoute.year);
-  const side = r.d < 300 ? "道沿い" : `道から ${(r.d / 1000).toFixed(1)} km`;
+  const side = tripRoute.sea ? `港町 · 航路から ${(r.d / 1000).toFixed(1)} km` : r.d < 300 ? "道沿い" : `道から ${(r.d / 1000).toFixed(1)} km`;
   card.innerHTML = `<div class="h"><b>碑文 ${items.length}件</b><span>${esc(p.label)} · ${side}</span><span class="where">${where}</span></div>` +
     epStatsHtml(items, null, 5) +
     `<div class="more">${tripRoute.year == null ? "全年代（年代で絞り込むと、旅の年の前後15年だけ）" : `${fmtYear(tripRoute.year)}の前後${EP_YEARS}年`} · 項目をクリックでその碑文へ（旅は止まります）</div>`;
@@ -2199,6 +2203,13 @@ function pumpPrefetch(osm) {
   }
 }
 
+// The route's building and dedication inscriptions, for the trip summary.
+function epSummary(R) {
+  const n = R.eps.reduce((a, e) => a + epInYear(inscriptions[e.i].properties, R.year).length, 0);
+  const when = R.year == null ? "全年代" : `${fmtYear(R.year - EP_YEARS)}〜${fmtYear(R.year + EP_YEARS)}`;
+  if (R.eps.length) return `<br>${R.sea ? "港町の" : ""}建築・奉献の碑文（${when}）: ${R.eps.length}地点 ${n}件`;
+  return R.year == null ? "" : `<br><span style="color:var(--muted)">建築・奉献の碑文: ${R.sea ? "沿岸の港町" : "沿道"}に${fmtYear(R.year)}の前後${EP_YEARS}年のものはありません</span>`;
+}
 function updateTripPanel() {
   const { from, to } = tripEnds;
   for (const k of ["from", "to"]) {
@@ -2216,6 +2227,7 @@ function updateTripPanel() {
       (Math.max(...R.embark) > 1500 ? `<br>乗船・下船: 地点から最寄りの海上まで ${km(R.embark[0])} km・${km(R.embark[1])} km` : "") +
       (R.via.length ? `<br>沿岸の主要都市: ${R.via.map(esc).join(" → ")}` : "") +
       (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
+      epSummary(R) +
       (R.year != null ? `<br><span style="color:var(--muted)">${fmtYear(R.year)}: 沿岸にはその時代にあった地点だけを表示します。海岸線は現代のもの（ウティカ湾を除く）。</span>` : "");
     return;
   }
@@ -2229,8 +2241,7 @@ function updateTripPanel() {
     (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
     (R.miles.length ? `<br>沿道の里程標: ${R.miles.length}地点 ${R.miles.reduce((a, m) => a + stonesInYear(milestones[m.i].properties, R.year).length, 0)}基` +
       (R.year != null ? `（${fmtYear(R.year)}までに建てられたもの）` : "") : "") +
-    (R.sea ? "" : R.eps.length ? `<br>建築・奉献の碑文（${R.year == null ? "全年代" : `${fmtYear(R.year - EP_YEARS)}〜${fmtYear(R.year + EP_YEARS)}`}）: ${R.eps.length}地点 ${R.eps.reduce((a, e) => a + epInYear(inscriptions[e.i].properties, R.year).length, 0)}件`
-      : R.year == null ? "" : `<br><span style="color:var(--muted)">建築・奉献の碑文: 沿道に${fmtYear(R.year)}の前後${EP_YEARS}年のものはありません</span>`) +
+    epSummary(R) +
     (R.year == null ? "" : `<br><span style="color:var(--muted)">${fmtYear(R.year)}の道路網: 建設年の記録がその年より後の道路は、できるだけ避けて経路を求めました。記録のない道路は、その年にもあったものとして扱います。</span>` +
       (R.laterLen > 100 ? `<br>うち <b>${km(R.laterLen)} km</b>（地図の破線）は、建設の記録がその年より後の道を通ります: ` +
         R.laterRoads.slice(0, 3).map(([k, d]) => `${esc(k)} ${km(d)} km`).join("、") + (R.laterRoads.length > 3 ? " など" : "") +
