@@ -251,6 +251,8 @@
 
     <h2>地点の種類（Pleiades）</h2>
     <div id="cats"></div>
+    <label class="row"><input type="checkbox" id="t-models" checked> 見渡し・旅で、近くの地点に模型を置く</label>
+    <p class="hint">5km以内の都市・集落・ヴィッラ・神殿・軍事施設・宿駅に、種類を表す色付きの模型を地面の上に置き、地名の引き出し線を模型の上につなぎます。模型は種類を示す模式図で、遺跡の復元ではありません。上の「地点の種類」でオンにした種類だけに置き、名前の記録のない地点（タグは出ません）にも置きます。位置の精度が「おおよそ」の地点には置きません。地形は現代のもので、斜面では土台の上に置きます。</p>
 
     <h2>年代</h2>
     <label class="row"><input type="checkbox" id="t-time"> 年代で絞り込む</label>
@@ -896,6 +898,7 @@ function buildControls() {
   document.getElementById("texts-n").textContent = texts.passages.length;
   document.getElementById("epi-n").textContent = inscriptions.reduce((a, f) => a + f.properties.n, 0);
   document.getElementById("t-texts").addEventListener("change", showTextAnchors);
+  document.getElementById("t-models").addEventListener("change", e => { showSiteModels(e.target.checked); drawCompass(); });
   // --- Voyage player (iframe) and its ship marker on the map ---
   const vpanel = document.getElementById("voyage"), vframe = document.getElementById("voyage-frame");
   const emptyFC = { type: "FeatureCollection", features: [] };
@@ -1278,6 +1281,7 @@ function setupLook() {
     map.setPaintProperty("palaeo-sea", "fill-color", "#3f7895"); map.setPaintProperty("palaeo-sea", "fill-opacity", 0.95);
     setThinLines(true);
     document.body.classList.add("looking");
+    showSiteModels(true);
   }
   stopSpin(); markEye();
 }
@@ -1357,6 +1361,7 @@ function exitLook() {
   stopSpin(); cancelAnimationFrame(lookAnim); lookAnim = null;
   const wasTrip = !!look.trip;
   endTrip();
+  showSiteModels(false);
   const { saved, ll } = look;
   look = null;
   document.body.classList.remove("looking", "dragging");
@@ -1423,7 +1428,7 @@ function updateSight() {
 // Compass strip (directions where each azimuth meets the horizon) and place tags. Each tag sits in a
 // row near the top and a leader line runs down to the place's projected ground point.
 function drawCompass() {
-  if (!look) return;
+  if (!look?.marks) return;
   const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
   const bearing = map.getBearing(), pitch = map.getPitch();
   const tanHalfH = Math.tan(map.getVerticalFieldOfView() * Math.PI / 360) * w / h;
@@ -1452,7 +1457,7 @@ function drawCompass() {
     .sort((a, b) => ((a.vis === false) - (b.vis === false)) || (b.p.major - a.p.major) || a.d - b.d);
   let lines = "", dots = "", tags = "";
   for (const m of order) {
-    const pt = map.project(m.ll);
+    const pt = siteTop(m.id) ?? map.project(m.ll);
     if (!isFinite(pt.x) || pt.x < 0 || pt.x > w || pt.y < top0 || pt.y > h) continue;
     const c = m.ms != null ? MS_COLOR : (CATS.find(k => k[0] === m.p.category) || CATS[CATS.length - 1])[2];
     const hid = m.vis === false, r = (m.p.major ? 4 : 2.5) * (hid ? 0.8 : 1);
@@ -2568,6 +2573,231 @@ async function showShip(on) {
     },
   };
   map.addLayer(shipLayer);
+}
+
+// ---- Site models --------------------------------------------------------------------------------------
+// In look mode and on trips, places within MODEL_M get a small coloured model of their kind, standing on the
+// ground at the place, so that its position reads at a glance; the tag's leader line runs to its top. The models
+// are symbols of the kind of place (town, villa, temple, fort, road station), not reconstructions. Only places
+// whose Pleiades location is "precise" (see siteCandidates for the rest of the choice).
+// Frame: three.js units are metres, x east, y up, z south, about an origin moved with the viewer.
+const MODEL_M = 5000;
+const MODEL_COL = { wall: "#e7dabf", wall2: "#d9c39b", roof: "#b4552f", roof2: "#9c4a2c", stone: "#cbb48c",
+  dark: "#8a785c", marble: "#f3eee3", ground: "#9a8463", green: "#7e8c4c" };
+function modelKind(p) {
+  if (!p || p.precision !== "precise") return null;
+  switch (p.category) {
+    case "settlement": return p.major ? "city" : "village";
+    case "villa": return "villa";
+    case "military": return "fort";
+    case "station": return "station";
+    case "religious": return /temple|sanctuary/.test(p.types || "") ? "temple" : null;
+  }
+  return null;
+}
+let siteLayer = null, siteKit = null;
+// Shared unit geometries (box and gable roof with y from 0 to 1, footprint 1 × 1) and materials. The frame is
+// mirrored into Mercator (y south), which turns faces inside out: materials are double-sided, as the ship's.
+function siteKitInit() {
+  const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+  const roof = new THREE.BufferGeometry();
+  roof.setAttribute("position", new THREE.Float32BufferAttribute([-.5, 0, -.5, -.5, 0, .5, -.5, 1, 0, .5, 0, -.5, .5, 0, .5, .5, 1, 0], 3));
+  roof.setIndex([0, 1, 2, 3, 5, 4, 0, 2, 5, 0, 5, 3, 1, 4, 5, 1, 5, 2, 0, 3, 4, 0, 4, 1]);
+  const roofFlat = roof.toNonIndexed(); roofFlat.computeVertexNormals();
+  const col = new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0);
+  const mats = Object.fromEntries(Object.entries(MODEL_COL).map(([k, c]) => [k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, side: THREE.DoubleSide })]));
+  return { box, roof: roofFlat, col, mats };
+}
+// Deterministic pseudo-random numbers from the place id, so a town looks the same each time.
+function seeded(n) { let x = (n * 2654435761) >>> 0 || 1; return () => ((x ^= x << 13, x ^= x >>> 17, x ^= x << 5) >>> 0) / 4294967296; }
+function part(g, geom, mat, [w, h, d], [x, y, z] = [0, 0, 0], rot = 0) {
+  const o = new THREE.Mesh(siteKit[geom], siteKit.mats[mat]);
+  o.scale.set(w, h, d); o.position.set(x, y, z); o.rotation.y = rot; g.add(o); return o;
+}
+// A house: walls and a tiled gable roof; in a town each house sits on its own ground (userData.own).
+function house(g, x, z, w, d, h, rot, mat = "wall", own = false) {
+  const hg = new THREE.Group(); hg.position.set(x, 0, z); hg.rotation.y = rot;
+  part(hg, "box", mat, [w, h, d]);
+  part(hg, "roof", "roof", [w + 0.6, Math.min(w, d) * 0.32, d + 0.6], [0, h, 0]);
+  hg.userData.own = own; g.add(hg); return hg;
+}
+// Houses scattered within radius R, not overlapping (rejection sampling).
+function scatter(g, rnd, n, R, size, own) {
+  const placed = [];
+  for (let tries = 0; placed.length < n && tries < n * 30; tries++) {
+    const a = rnd() * Math.PI * 2, r = R * Math.sqrt(rnd()), x = r * Math.cos(a), z = r * Math.sin(a);
+    const w = size[0] + rnd() * (size[1] - size[0]), d = w * (0.55 + rnd() * 0.35);
+    if (placed.some(([px, pz, pw]) => Math.hypot(px - x, pz - z) < (pw + w) * 0.6)) continue;
+    placed.push([x, z, w]);
+    house(g, x, z, w, d, 3.5 + rnd() * 2.5, rnd() * Math.PI, rnd() < 0.3 ? "wall2" : "wall", own);
+  }
+}
+function templeModel(g, s = 1) {
+  part(g, "box", "stone", [30 * s, 3 * s, 15 * s]);                                  // podium
+  part(g, "box", "marble", [17 * s, 9 * s, 11 * s], [-5 * s, 3 * s, 0]);             // cella
+  for (let k = 0; k < 6; k++) part(g, "col", "marble", [1.3 * s, 9 * s, 1.3 * s], [12.5 * s, 3 * s, (-6 + k * 2.4) * s]);
+  for (let k = 1; k < 4; k++) for (const z of [-6, 6]) part(g, "col", "marble", [1.3 * s, 9 * s, 1.3 * s], [(12.5 - k * 3.4) * s, 3 * s, z * s]);
+  part(g, "box", "marble", [30 * s, 1.2 * s, 15 * s], [0, 12 * s, 0]);              // entablature
+  part(g, "roof", "roof", [31 * s, 3.5 * s, 16 * s], [0, 13.2 * s, 0]);
+  return 17 * s;
+}
+const SITE_BUILD = {
+  village(g, rnd) { scatter(g, rnd, 6 + Math.floor(rnd() * 6), 55, [7, 13], true); return { h: 8, r: 0 }; },
+  city(g, rnd) {
+    scatter(g, rnd, 70, 230, [9, 18], true);
+    // Circuit wall on its own ground, segment by segment.
+    const R = 260, n = 28;
+    for (let k = 0; k < n; k++) {
+      const a = (k + 0.5) / n * Math.PI * 2, seg = new THREE.Group();
+      seg.position.set(R * Math.cos(a), 0, R * Math.sin(a)); seg.rotation.y = -a; seg.userData.own = true;
+      part(seg, "box", "stone", [3, 7, 2 * Math.PI * R / n + 1]);
+      if (k % 4 === 0) part(seg, "box", "stone", [8, 11, 8]);
+      g.add(seg);
+    }
+    const c = new THREE.Group(); c.userData.own = true; g.add(c);                     // temple and forum at the centre
+    part(c, "box", "stone", [70, 0.8, 45], [0, 0, 30]);
+    templeModel(c, 1.2);
+    return { h: 22, r: 0 };
+  },
+  villa(g) {
+    const W = 38, b = 8;
+    for (const [x, z, w, d] of [[0, -W / 2 + b / 2, W, b], [0, W / 2 - b / 2, W, b], [-W / 2 + b / 2, 0, b, W - 2 * b], [W / 2 - b / 2, 0, b, W - 2 * b]]) {
+      part(g, "box", "wall", [w, 5, d], [x, 0, z]);
+      part(g, "roof", "roof", w > d ? [w + 0.6, 2.6, d + 0.6] : [d + 0.6, 2.6, w + 0.6], [x, 5, z], w > d ? 0 : Math.PI / 2);
+    }
+    part(g, "box", "green", [W - 2 * b - 1, 0.3, W - 2 * b - 1]);
+    part(g, "box", "wall2", [9, 9, 9], [W / 2 - 4.5, 0, -W / 2 + 4.5]);              // a tower room
+    part(g, "roof", "roof2", [9.6, 3, 9.6], [W / 2 - 4.5, 9, -W / 2 + 4.5]);
+    return { h: 12, r: W / 2 };
+  },
+  temple(g) { return { h: templeModel(g), r: 16 }; },
+  fort(g) {
+    const S = 120, t = 3;
+    for (const [x, z, w, d] of [[0, -S / 2, S, t], [0, S / 2, S, t], [-S / 2, 0, t, S], [S / 2, 0, t, S]]) part(g, "box", "stone", [w, 6.5, d], [x, 0, z]);
+    for (const x of [-S / 2, S / 2]) for (const z of [-S / 2, S / 2]) part(g, "col", "stone", [11, 10, 11], [x, 0, z]);
+    for (const [x, z] of [[0, -S / 2], [0, S / 2], [-S / 2, 0], [S / 2, 0]]) for (const o of [-7, 7]) part(g, "box", "dark", [7, 9, 7], [x === 0 ? o : x, 0, z === 0 ? o : z]);
+    for (const z of [-38, -24, 24, 38]) for (const x of [-30, 30]) house(g, x, z, 40, 8, 4, 0, "wall2");
+    house(g, 0, 0, 26, 24, 6.5, 0, "wall");                                             // headquarters
+    return { h: 14, r: S / 2 + 5 };
+  },
+  station(g) {
+    house(g, -6, -6, 22, 13, 5.5, 0, "wall");
+    house(g, 8, 9, 18, 8, 4, Math.PI / 2, "wall2");
+    for (const [x, z, w, d] of [[0, -18, 42, 1], [0, 18, 42, 1], [-21, 0, 1, 36], [21, 0, 1, 36]]) part(g, "box", "stone", [w, 2, d], [x, 0, z]);
+    return { h: 9, r: 22 };
+  },
+};
+function buildSite(m) {
+  const kind = modelKind(m.p), g = new THREE.Group(), rnd = seeded(m.id + 7);
+  const { h, r } = SITE_BUILD[kind](g, rnd);
+  return { id: m.id, kind, ll: m.ll, g, h, r, base: null, placed: false };
+}
+// Ground under a model: compact models stand on the highest of their centre and four corners, with an earth
+// plinth down to the lowest (modern terrain on a slope); in towns each house and wall segment has its own.
+// Measured again at each sync: the terrain tiles sharpen as they arrive (a first coarse tile can be 100 m off).
+function placeSite(o, origin) {
+  const elev = ll => map.queryTerrainElevation(ll);
+  const mc = maplibregl.MercatorCoordinate.fromLngLat(o.ll), sc = origin.mc.meterInMercatorCoordinateUnits();
+  const kx = 111320 * Math.cos(o.ll[1] * Math.PI / 180), at = (dx, dz) => [o.ll[0] + dx / kx, o.ll[1] - dz / 110950];
+  o.g.position.set((mc.x - origin.mc.x) / sc, 0, (mc.y - origin.mc.y) / sc);
+  if (o.r) {
+    const hs = [[0, 0], [-o.r, -o.r], [o.r, -o.r], [-o.r, o.r], [o.r, o.r]].map(([x, z]) => elev(at(x, z)));
+    if (hs.some(v => v == null)) return false;
+    o.base = Math.max(...hs, 0);
+    const low = Math.min(...hs);
+    if (!o.plinth) { o.plinth = new THREE.Mesh(siteKit.box, siteKit.mats.ground); o.g.add(o.plinth); }
+    o.plinth.visible = o.base - low > 0.5;
+    o.plinth.scale.set(2 * o.r + 2, o.base - low + 1, 2 * o.r + 2); o.plinth.position.y = low - o.base - 1;
+  } else {
+    const c = elev(o.ll); if (c == null) return false;
+    o.base = Math.max(c, 0);
+    for (const ch of o.g.children) if (ch.userData.own) {
+      const e = elev(at(ch.position.x, ch.position.z));
+      ch.position.y = (e == null ? o.base : Math.max(e, 0)) - o.base - 0.3;
+    }
+  }
+  o.g.position.y = o.base;
+  return true;
+}
+const siteModelsOn = () => document.getElementById("t-models").checked;
+// Places to model around the viewer: the kinds shown and the year filter, as for the tags, but chosen from all
+// places within MODEL_M: also those Pleiades leaves untitled ("Untitled fort", half the forts and settlements),
+// which get no tag, and not limited by the tags' cap. The viewpoint itself (within 150 m) is left out.
+function siteCandidates(ll) {
+  const cats = new Set([...document.querySelectorAll("#cats input:checked")].map(el => el.dataset.cat)), year = tripYear();
+  const kx = 111320 * Math.cos(ll[1] * Math.PI / 180), out = [];
+  for (const g of places) {
+    const p = g.properties, c = g.geometry.coordinates;
+    if (Math.abs(c[1] - ll[1]) * 110950 > MODEL_M || Math.abs(c[0] - ll[0]) * kx > MODEL_M) continue;
+    if (!modelKind(p) || !cats.has(p.category) || !placeInYear(p, year)) continue;
+    const d = distM(ll, c);
+    if (d > 150 && d <= MODEL_M) out.push({ id: g.id, ll: c, p, d });
+  }
+  return out;
+}
+function showSiteModels(on) {
+  if (!on || !look || !siteModelsOn()) { if (map.getLayer("sites3d")) map.removeLayer("sites3d"); return; }
+  (async () => {
+    THREE ??= await import("https://esm.sh/three@0.170.0");
+    if (!look || !siteModelsOn() || map.getLayer("sites3d")) return;
+    siteKit ??= siteKitInit();
+    siteLayer ??= {
+      id: "sites3d", type: "custom", renderingMode: "3d", sites: new Map(), origin: null, syncAt: 0, marks: null,
+      onAdd(m, gl) {
+        this.camera = new THREE.Camera(); this.scene = new THREE.Scene();
+        this.hemi = new THREE.HemisphereLight(0xe4ecf2, 0x6b5a44, 1.1);
+        this.sun = new THREE.DirectionalLight(0xfff1dc, 2.0);
+        this.scene.add(this.hemi, this.sun);
+        this.renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true });
+        this.renderer.autoClear = false;
+      },
+      onRemove() { for (const o of this.sites.values()) this.scene.remove(o.g); this.sites.clear(); this.origin = null; },
+      // Which models to show, and where: on a change of the tagged places, a move of the origin, or each second
+      // (ground elevations arrive with the terrain tiles).
+      sync() {
+        const ll = look.ll;
+        if (!this.origin || distM(this.origin.ll, ll) > 3000) {
+          this.origin = { ll: [...ll], mc: maplibregl.MercatorCoordinate.fromLngLat(ll) };
+        }
+        const want = new Set();
+        for (const m of siteCandidates(ll)) {
+          want.add(m.id);
+          if (!this.sites.has(m.id)) { const o = buildSite(m); this.sites.set(m.id, o); this.scene.add(o.g); }
+        }
+        for (const [id, o] of this.sites) if (!want.has(id)) { this.scene.remove(o.g); this.sites.delete(id); }
+        for (const o of this.sites.values()) { o.placed = placeSite(o, this.origin) || o.placed; o.g.visible = o.placed; }
+      },
+      render(gl, args) {
+        if (!look) return;
+        const now = performance.now();
+        if (now - this.syncAt > 1000) { this.syncAt = now; this.sync(); }
+        if (!this.sites.size) return;
+        const mc = this.origin.mc, sc = mc.meterInMercatorCoordinateUnits();
+        // x east, y up, z south → Mercator x east, y south, z up.
+        const M = new THREE.Matrix4().makeTranslation(mc.x, mc.y, 0).multiply(new THREE.Matrix4().set(sc, 0, 0, 0, 0, 0, sc, 0, 0, sc, 0, 0, 0, 0, 0, 1));
+        this.camera.projectionMatrix = new THREE.Matrix4().fromArray(args.defaultProjectionData.mainMatrix).multiply(M);
+        const sun = look.trip?.sun || { alt: 50, az: 160 }, a = sun.alt * Math.PI / 180, z = sun.az * Math.PI / 180;
+        this.sun.position.set(Math.sin(z) * Math.cos(a), Math.max(Math.sin(a), 0.05), -Math.cos(z) * Math.cos(a));
+        const day = Math.min(1, Math.max(0, (sun.alt + 4) / 20));
+        this.sun.intensity = 2.0 * day; this.hemi.intensity = 0.25 + 0.85 * day;
+        this.renderer.resetState();
+        this.renderer.render(this.scene, this.camera);
+      },
+    };
+    map.addLayer(siteLayer);
+  })();
+}
+// Screen point of the top of a place's model (for the tag's leader line), or null.
+function siteTop(id) {
+  const o = siteLayer?.sites.get(id);
+  if (!o?.placed || !map.getLayer("sites3d")) return null;
+  const pd = map.transform.getProjectionDataForCustomLayer(true), m = pd.mainMatrix;
+  const mc = maplibregl.MercatorCoordinate.fromLngLat(o.ll, o.base + o.h);
+  const x = mc.x, y = mc.y, z = mc.z;
+  const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+  if (cw <= 0) return null;
+  const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
+  return { x: (cx / cw + 1) / 2 * w, y: (1 - cy / cw) / 2 * h };
 }
 
 function initTrip() {
