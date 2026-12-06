@@ -36,9 +36,11 @@ ROOT = Path(__file__).resolve().parent.parent
 WEST, SOUTH, EAST, NORTH = 7.0, 29.5, 19.5, 37.7
 MAX_SPAN = 25
 CLUSTER_M = 1500
+MERGE_M = 5000
 
 COLS = ["EDCS-ID", "EDH-ID", "Longitude", "Latitude", "place", "status", "type_of_inscription_clean",
-        "inscription", "clean_text_interpretive_word", "not_before", "not_after", "findspot_ancient_clean"]
+        "inscription", "clean_text_interpretive_word", "not_before", "not_after", "findspot_ancient_clean",
+        "inscr_process"]
 
 # Gods: pattern on the expanded text (any case form) → Japanese name. Order is the order shown.
 GODS = [
@@ -371,6 +373,10 @@ def select():
               & ~st.str.contains("Augusti"))
     # Placeholder coordinates on whole or half degrees (e.g. Gemellae at 8.5, 34.5) are not findspots.
     keep &= ~(((df.Longitude * 2) % 1 == 0) & ((df.Latitude * 2) % 1 == 0))
+    # Stamps and maker's marks (tile stamps "opus doliare", amphora labels, quarry marks of Simitthus
+    # "numero … officina"): EDCS often also classes them as tituli operum, but they record no building.
+    keep &= ~(st.str.contains("tituli fabricationis") | df.inscr_process.fillna("").str.contains("sigilla impressa")
+              | df.clean_text_interpretive_word.fillna("").str.contains(r"\b[Nn]umero\b.{0,40}\bofficina\b"))
     # Texts with too few legible letters to say anything.
     keep &= df.clean_text_interpretive_word.fillna("").str.count(r"[A-Za-z]") >= 25
     return df.assign(build=build, god=god, emp=emp)[keep]
@@ -409,10 +415,67 @@ def main():
         # LIRE's place lists modern names first and the ancient name last ("Dougga / Thugga").
         label = ancient[0] if ancient else places[0].split(" / ")[-1] if places else ""
         feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [float(lon), float(lat)]},
-                      "properties": {"n": len(items), "label": label,
+                      "properties": {"n": len(items), "label": label, "names": places[0].split(" / ") if places else [],
+                                     "placeFull": places[0] if places else "",
+                                     "ancientKnown": bool(ancient),
                                      "place": " / ".join(places[0].split(" / ")[:3]) if places else "",
                                      "items": items}})
     feats.sort(key=lambda f: -f["properties"]["n"])
+
+    def metres(f, g):
+        (lon, lat), (x, y) = f["geometry"]["coordinates"], g["geometry"]["coordinates"]
+        return math.hypot((lon - x) * 111320 * math.cos(math.radians(lat)), (lat - y) * 110950)
+
+    # Conflicting coordinates for one site: a findspot named after a Pleiades place but more than 10 km from it,
+    # while another findspot with the same LIRE place lies within 3 km of the place (Uchi Maius: 14 stones
+    # 23 km south-west of the site, 12 at it). The far one joins the near one. Stones LIRE places at one town
+    # and locates at another (e.g. found at Carthage) have different place names and are left alone.
+    pleiades = {}
+    for f in json.loads((ROOT / "web" / "data" / "places.geojson").read_text())["features"]:
+        pleiades.setdefault(f["properties"]["title"], []).append({"geometry": f["geometry"]})
+    gone = set()
+    for f in feats:
+        p = f["properties"]
+        for pt in pleiades.get(p["label"], []) if p["ancientKnown"] else []:
+            if metres(f, pt) <= 10000:
+                continue
+            g = next((g for g in feats if g is not f and id(g) not in gone and g["properties"]["placeFull"] == p["placeFull"]
+                      and metres(g, pt) <= 3000), None)
+            if g:
+                print(f"  {p['label']}: {p['n']} at {f['geometry']['coordinates']} joined to {g['geometry']['coordinates']}")
+                items = g["properties"]["items"] + p["items"]
+                items.sort(key=lambda i: (i["nb"], i["na"]))
+                g["properties"].update(items=items, n=len(items), ancientKnown=True, label=p["label"])
+                gone.add(id(f))
+                break
+    feats = sorted((f for f in feats if id(f) not in gone), key=lambda f: -f["properties"]["n"])
+    # Without an ancient name, the label is the last of LIRE's place names, which can be an alias of the
+    # neighbouring town ("Al-Khums / … / Lepcis Magna / Neapolis"): prefer one that labels a findspot within 10 km.
+    for f in feats:
+        p = f["properties"]
+        if not p["ancientKnown"]:
+            near = {g["properties"]["label"] for g in feats if g is not f and g["properties"]["ancientKnown"] and metres(f, g) <= 10000}
+            p["label"] = next((nm for nm in p["names"] if nm in near), p["label"])
+    # A label already used by a larger findspot more than 10 km away (e.g. one stone near Utica that LIRE
+    # assigns to Simitthus, an inland town) gives way to the modern place name.
+    for k, f in enumerate(feats):
+        p = f["properties"]
+        if any(g["properties"]["label"] == p["label"] and metres(f, g) > 10000 for g in feats[:k]) and p["names"]:
+            p["label"] = p["names"][0]
+    for f in feats:
+        del f["properties"]["names"], f["properties"]["ancientKnown"], f["properties"]["placeFull"]
+    # Findspots of one town under the same name within MERGE_M (e.g. Thugga, Lepcis Magna, the fort at Gholaia)
+    # become one, at the larger: otherwise a trip passing the town shows two cards for it one after the other.
+    kept = []
+    for f in feats:
+        g = next((g for g in kept if g["properties"]["label"] == f["properties"]["label"] and metres(f, g) <= MERGE_M), None)
+        if g is None:
+            kept.append(f)
+            continue
+        items = g["properties"]["items"] + f["properties"]["items"]
+        items.sort(key=lambda i: (i["nb"], i["na"]))
+        g["properties"].update(items=items, n=len(items))
+    feats = sorted(kept, key=lambda f: -f["properties"]["n"])
     out = {"type": "FeatureCollection",
            "source": "LIRE v3.0 (CC BY 4.0), doi:10.5281/zenodo.8431452; texts from EDCS / EDH; benefactions from "
                      "https://roman-atlas.vercel.app/sparql (himiko_epigraphy, LLM-extracted, not reviewed)",
