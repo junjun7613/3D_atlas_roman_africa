@@ -200,6 +200,31 @@
   .tcard .it { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 5px; font-size: 12px; }
   #txcard .it p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.55; }
   .tcard .more { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  /* Building and dedication inscriptions of the trip's year (±15 years). */
+  #epcard { border-color: #9fd0b8; }
+  #epcard .h b { color: #cdeedd; }
+  .ep-h { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .ep-h b { font-weight: 600; color: var(--text); }
+  .ep-h span { color: var(--accent); font-size: 11.5px; white-space: nowrap; }
+  .ep-by { color: var(--muted); font-size: 11.5px; }
+  .ep-src { color: #9fd0b8; font-size: 10.5px; opacity: .8; }
+  /* Counts by emperor, god and building; each one opens (or filters) the list of those inscriptions. */
+  .ep-stats { margin-top: 6px; display: grid; gap: 4px; }
+  .ep-row { display: flex; flex-wrap: wrap; gap: 3px 4px; align-items: baseline; }
+  .ep-chip { font-family: inherit; font-size: 11.5px; line-height: 1.5; color: var(--text); background: rgba(159,208,184,.10); border: 1px solid rgba(159,208,184,.35);
+    border-radius: 10px; padding: 0 7px; cursor: pointer; white-space: nowrap; }
+  .ep-chip:hover { background: rgba(159,208,184,.25); }
+  .ep-chip b { color: #cdeedd; font-weight: 600; margin-left: 2px; }
+  .ep-chip i { font-style: normal; color: var(--muted); font-size: 10.5px; margin-left: 3px; }
+  .ep-chip.cat { background: none; border-color: transparent; padding-left: 0; font-weight: 600; color: #cdeedd; }
+  .ep-chip.on { background: #9fd0b8; color: #1b1712; border-color: #9fd0b8; }
+  .ep-chip.on b, .ep-chip.on i { color: #1b1712; }
+  .ep-more { font-size: 11px; color: var(--muted); }
+  #detail .ep-stats { margin: 6px 0 4px; }
+  #detail .ep-filter { font-size: 12px; color: var(--accent); margin: 6px 0 0; }
+  #detail .ep-filter a { color: #cdeedd; }
+  #detail ol.ep li .ep-h b { font-size: 13px; }
+  #detail details.ep-other summary { cursor: pointer; font-size: 12px; color: var(--muted); margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -248,6 +273,10 @@
     <h2>里程標（LIRE）</h2>
     <label class="row"><input type="checkbox" id="t-miles" checked><span class="dot" style="background:#e9dfc6"></span>里程標の出土地点<span class="n" id="miles-n"></span></label>
     <p class="hint">LIRE v3.0（EDCS・EDH の碑文のうち、位置と年代がわかるもの）の里程標を、出土地点の座標のまま示します。同じ地点の石は1つの円にまとめ、件数を円の大きさで表します。石は出土後に動かされていることがあり、元の位置とは限りません。年代で絞り込むと、まだ立てられていない里程標は薄く表示します。陸路の旅では、道から500m以内にある里程標のそばを通るとき、その碑文を表示します。</p>
+
+    <h2>建築・奉献の碑文（LIRE）</h2>
+    <label class="row"><input type="checkbox" id="t-epi" checked><span class="dot" style="background:#9fd0b8"></span>沿道の建築・奉献の碑文<span class="n" id="epi-n"></span></label>
+    <p class="hint">LIRE v3.0 の碑文のうち、建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。陸路の旅で、碑文の出た地点（道から3km以内）のそばを通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神・皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、roman_atlas の SPARQL エンドポイント（himiko_epigraphy）の寄進の記述（AI による抽出、未校閲）を優先して使います。</p>
 
     <h2>古典文献（プリニウス・ストラボン）</h2>
     <label class="row"><input type="checkbox" id="t-texts" checked><span class="dot" style="background:#b9a3e3"></span>地域についての記述<span class="n" id="texts-n"></span></label>
@@ -304,7 +333,7 @@
 <div id="dusk"></div>
 <div id="tags"></div>
 <div id="minimap"></div>
-<div id="tripcards"><div id="txcard" class="tcard" title="クリックで旅を止めて詳細を表示"></div><div id="mscard" class="tcard" title="クリックで旅を止めて詳細を表示"></div></div>
+<div id="tripcards"><div id="txcard" class="tcard" title="クリックで旅を止めて詳細を表示"></div><div id="mscard" class="tcard" title="クリックで旅を止めて詳細を表示"></div><div id="epcard" class="tcard" title="クリックで旅を止めて碑文の本文を表示"></div></div>
 <div id="compass"></div>
 <div id="lookbar">
   <b id="look-name"></b>
@@ -697,7 +726,7 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
 map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
-let places = [], roadsFC = null, milestones = [], palaeoFC = null;
+let places = [], roadsFC = null, milestones = [], palaeoFC = null, inscriptions = [];
 
 // A faint dotted outline marks the modern dam lakes whose water is taken out of the base map (osmres).
 function hideReservoirs(fc) {
@@ -720,6 +749,7 @@ map.on("load", async () => {
   milestones = ms.features;
   texts = await fetch("data/texts.json").then(r => r.json()).catch(() => texts);
   regionsFC = await fetch("data/regions.geojson").then(r => r.json()).catch(() => regionsFC);
+  inscriptions = (await fetch("data/inscriptions.geojson").then(r => r.json()).catch(() => ({ features: [] }))).features;
   for (const t of texts.passages) for (const id of t.places) {
     if (!textsByPlace.has(id)) textsByPlace.set(id, []);
     textsByPlace.get(id).push(t);
@@ -864,6 +894,7 @@ function buildControls() {
   document.getElementById("miles-n").textContent = milestones.reduce((a, f) => a + f.properties.n, 0);
   document.getElementById("t-miles").addEventListener("change", showMilesLayer);
   document.getElementById("texts-n").textContent = texts.passages.length;
+  document.getElementById("epi-n").textContent = inscriptions.reduce((a, f) => a + f.properties.n, 0);
   document.getElementById("t-texts").addEventListener("change", showTextAnchors);
   // --- Voyage player (iframe) and its ship marker on the map ---
   const vpanel = document.getElementById("voyage"), vframe = document.getElementById("voyage-frame");
@@ -1524,6 +1555,12 @@ const placeInYear = (p, year) => year == null || Object.entries(PERIOD_RANGES)
   .some(([k, [a, b]]) => a <= year && year <= b && (p.periods || "").includes(k));
 // Stones that could stand in that year: dated not before it (nb), so a range that reaches the year counts.
 const stonesInYear = (p, year) => year == null ? p.items : p.items.filter(it => it.nb == null || it.nb <= year);
+// Building and dedication inscriptions dated within EP_YEARS of the trip's year (their range overlaps the
+// window), in date order. Without a year (the year filter off), all of the findspot's inscriptions.
+const EP_YEARS = 15;
+const epMid = it => (it.nb + it.na) / 2;
+const epInYear = (p, year) => year == null ? p.items : p.items.filter(it => it.nb <= year + EP_YEARS && it.na >= year - EP_YEARS);
+const epWhen = (it, year) => year == null ? "" : it.nb <= year && year <= it.na ? "旅の年" : it.na < year ? `${year - it.na}年前` : `${it.nb - year}年後`;
 const R2D = 180 / Math.PI;
 function sunTimes(lat) {
   const p = lat / R2D, d = tripDecl() / R2D;
@@ -1715,6 +1752,7 @@ function computeRoute() {
         laterRoads: [...laterRoads].sort((a, b) => b[1] - a[1]),
         bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
       tripRoute.texts = routeTexts(coords, cum, box);   // uses posAt, so after tripRoute is set
+      tripRoute.eps = routeInscriptions(coords, cum, box, year);
       tripRoute.regions = routeRegions();
     }
   }
@@ -1859,7 +1897,7 @@ async function computeSeaRoute() {
     return { t: f.properties.title, d: bd, s: bs };
   }).filter(v => v.d < 10000).sort((a, b) => a.s - b.s).map(v => v.t);
   const xs = dense.map(c => c[0]), ys = dense.map(c => c[1]);
-  tripRoute = { sea: true, coords: dense, cum: dc, len: dc[dc.length - 1], byCert: {}, offroad: 0, via, miles: [], year, later: [], laterLen: 0, laterRoads: [],
+  tripRoute = { sea: true, coords: dense, cum: dc, len: dc[dc.length - 1], byCert: {}, offroad: 0, via, miles: [], eps: [], year, later: [], laterLen: 0, laterRoads: [],
     embark: [ea.d, eb.d], bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
   tripRoute.texts = routeTexts(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
   tripRoute.regions = routeRegions();
@@ -1901,6 +1939,19 @@ function routeMilestones(coords, cum, box) {
     if (!inBox(f.geometry.coordinates, box, 0.01) || !stonesInYear(f.properties, year).length) return;
     const r = nearestOnRoute(coords, cum, f.geometry.coordinates);
     if (r.d <= MS_ROUTE_M) out.push({ i, ...r });
+  });
+  return out.sort((a, b) => a.s - b.s);
+}
+
+// Inscription findspots within 3 km of the road that have inscriptions of the trip's year (±15 years), or any
+// inscriptions when the trip has no year.
+const EP_ROUTE_M = 3000, EP_WINDOW_M = 2000;
+function routeInscriptions(coords, cum, box, year) {
+  const out = [];
+  inscriptions.forEach((f, i) => {
+    if (!inBox(f.geometry.coordinates, box, 0.04) || !epInYear(f.properties, year).length) return;
+    const r = nearestOnRoute(coords, cum, f.geometry.coordinates);
+    if (r.d <= EP_ROUTE_M) out.push({ i, ...r });
   });
   return out.sort((a, b) => a.s - b.s);
 }
@@ -1983,6 +2034,100 @@ function updateMsCard() {
   card.innerHTML = `<div class="h"><b>里程標${p.n > 1 ? ` ${p.n}基` : ""}</b><span>${esc(p.place)} · ${side}</span><span class="where">${where}</span></div>` +
     shown.map(it => `<div class="it"><div class="ms-h">${msYears(it.nb, it.na)}${msMile(it)}</div><div class="ms-t">${esc(it.text)}</div></div>`).join("") +
     (p.n > shown.length ? `<div class="more">ほか ${p.n - shown.length} 基 · クリックで一覧</div>` : `<div class="more">クリックで詳細と出典</div>`);
+}
+
+// Card for building and dedication inscriptions: from 2 km before the closest approach to the findspot
+// to 2 km after; the nearest findspot when several are in reach. The card counts the inscriptions of the
+// year by emperor, god and building; each count opens the detail panel on those inscriptions.
+// Sesterces in Japanese units: 120000 → "12万", 5525 → "5,525".
+const fmtHS = n => n >= 10000 ? `${(n / 10000).toLocaleString("ja")}万` : n.toLocaleString("ja");
+function epItemHtml(it, year) {
+  const cost = it.cost?.length ? `費用 ${it.cost.map(c => `${fmtHS(c.n)}セステルティウス`).join("・")}` : "";
+  return `<div class="ep-h"><b>${esc(it.head)}</b><span>${msYears(it.nb, it.na)}${year == null ? "" : `（${epWhen(it, year)}）`}</span></div>` +
+    (it.by.length || cost ? `<div class="ep-by">${esc([...it.by, cost].filter(Boolean).join("・"))}</div>` : "") +
+    (it.src ? `<div class="ep-src">建物・寄進・費用の読み取り: SPARQL エンドポイントの寄進の記述（AI 抽出・未校閲）</div>` : "") +
+    `<div class="ms-t">${esc(it.text)}</div><div class="ms-l">${msLinks(it)}</div>`;
+}
+// Keys an inscription is counted under: "e:" dedicated to (or for) an emperor or a woman of his house,
+// "g:" to a god, "w:" building work, "x:" gifts of money, food, oil or shows, "o:" none of these; with the
+// name after the colon for each one.
+const EP_CATS = [["e:", "皇帝・皇帝家への奉献"], ["g:", "神々への奉献"], ["w:", "建設・修復"], ["x:", "見世物・宴会・分配"], ["o:", "その他"]];
+function epKeys(it) {
+  const k = [];
+  if (["to", "salus", "empress"].includes(it.er)) {
+    k.push("e:");
+    if (it.er === "empress") k.push("e:皇帝家の女性");
+    else if (!it.e.length) k.push("e:名前不明");
+    else for (const n of it.e) k.push("e:" + n);
+  }
+  if (it.g) { k.push("g:"); for (const n of it.g) k.push("g:" + n); }
+  if (it.wa) { k.push("w:"); if (it.w.length) for (const n of it.w) k.push("w:" + n); else k.push("w:建物不明"); }
+  if (it.x) { k.push("x:"); for (const n of it.x) k.push("x:" + n); }
+  if (!k.length) k.push("o:");
+  return k;
+}
+const epLabel = f => EP_CATS.find(([k]) => k === f)?.[1] ?? f.slice(2);
+// Rows of counts; max limits the names per row (on the card).
+function epStatsHtml(items, active, max) {
+  const n = new Map(), restored = new Map();
+  for (const it of items) for (const k of epKeys(it)) {
+    n.set(k, (n.get(k) || 0) + 1);
+    if (it.wa === "restore" && k[0] === "w") restored.set(k, (restored.get(k) || 0) + 1);
+  }
+  const chip = (k, cls) => `<button class="ep-chip${cls}${active === k ? " on" : ""}" data-f="${esc(k)}">${esc(epLabel(k))}<b>${n.get(k)}</b>` +
+    (restored.get(k) ? `<i>うち修復${restored.get(k)}</i>` : "") + `</button>`;
+  return `<div class="ep-stats">` + EP_CATS.filter(([k]) => n.get(k)).map(([k]) => {
+    const subs = [...n.keys()].filter(kk => kk.startsWith(k) && kk !== k).sort((a, b) => n.get(b) - n.get(a));
+    const shown = max ? subs.slice(0, max) : subs;
+    return `<div class="ep-row">${chip(k, " cat")}${shown.map(kk => chip(kk, "")).join("")}` +
+      (subs.length > shown.length ? `<span class="ep-more">ほか${subs.length - shown.length}種</span>` : "") + `</div>`;
+  }).join("") + `</div>`;
+}
+function updateEpCard() {
+  const card = document.getElementById("epcard"), T = look?.trip;
+  const r = T && document.getElementById("t-epi").checked && tripRoute.eps
+    ? tripRoute.eps.filter(e => Math.abs(e.s - T.s) <= EP_WINDOW_M).sort((a, b) => Math.abs(a.s - T.s) - Math.abs(b.s - T.s))[0] : null;
+  card.classList.toggle("on", !!r);
+  if (!r) { card.dataset.i = ""; return; }
+  const where = aheadText(r.s - T.s);
+  if (card.dataset.i === String(r.i)) { card.querySelector(".where").textContent = where; return; }
+  card.dataset.i = r.i;
+  const p = inscriptions[r.i].properties, items = epInYear(p, tripRoute.year);
+  const side = r.d < 300 ? "道沿い" : `道から ${(r.d / 1000).toFixed(1)} km`;
+  card.innerHTML = `<div class="h"><b>碑文 ${items.length}件</b><span>${esc(p.label)} · ${side}</span><span class="where">${where}</span></div>` +
+    epStatsHtml(items, null, 5) +
+    `<div class="more">${tripRoute.year == null ? "全年代（年代で絞り込むと、旅の年の前後15年だけ）" : `${fmtYear(tripRoute.year)}の前後${EP_YEARS}年`} · 項目をクリックでその碑文へ（旅は止まります）</div>`;
+}
+let epShown = null; // { i, year } of the inscriptions in the detail panel
+function showInscriptions(i, year, filter) {
+  select(null);
+  epShown = { i, year };
+  const f = inscriptions[i], p = f.properties, [lon, lat] = f.geometry.coordinates;
+  const main = epInYear(p, year), other = p.items.filter(it => !main.includes(it));
+  const li = it => `<li data-k="${esc(epKeys(it).join("|"))}">${epItemHtml(it, year)}</li>`;
+  document.getElementById("detail-body").innerHTML = `
+    <h3>${esc(p.label)}の碑文</h3>
+    <div style="font-size:12px;color:var(--muted)">${esc(p.place)} · 建築・奉献の碑文 ${p.n}件 · ${lat.toFixed(4)}, ${lon.toFixed(4)}</div>
+    <h4 class="tx">${year != null ? `${fmtYear(year)}の前後${EP_YEARS}年（${main.length}件）` : `すべての年代（${p.n}件）`}</h4>
+    ${epStatsHtml(main, null, 0)}
+    <p class="ep-filter" hidden></p>
+    <ol class="ms ep" id="ep-list">${main.map(li).join("")}</ol>
+    ${other.length ? `<details class="ep-other"><summary>ほかの年代の碑文（${other.length}件）</summary><ol class="ms ep">${other.map(li).join("")}</ol></details>` : ""}
+    <p style="font-size:11px;color:var(--muted)">数は碑文の件数で、1つの碑文が複数の項目に数えられることがあります（神と皇帝に同時に捧げた碑文など）。「皇帝・皇帝家への奉献」には皇帝の安寧を祈る奉献を含み、皇帝の名で年を示すだけの碑文は「その他」に入ります。見出しと項目は本文から自動で読み取ったもので、翻訳ではなく、誤りを含むことがあります。皇帝名は年代に合う名前から判断しています。建物・建設か修復か・費用の出どころ・金額・見世物や宴会などの寄進は、roman_atlas の SPARQL エンドポイント（himiko_epigraphy）にある寄進の記述を優先して使っています（AI による抽出で未校閲。記述のある碑文には印を付けました）。「油の配布（ギュムナシウム）」は、アフリカの碑文で浴場の油の無料配布を指す gymnasium です。本文は EDCS の校訂（略語を展開したもの、/ は改行）。座標は出土地点で、近い出土地点（1.5km以内）はまとめています。出典: LIRE v3.0（CC BY 4.0）。</p>`;
+  document.getElementById("detail").style.display = "block";
+  epFilter(filter ?? null);
+}
+// Show only the inscriptions counted under key f (null: all) and mark its count.
+function epFilter(f) {
+  const body = document.getElementById("detail-body");
+  body.querySelectorAll(".ep-stats .ep-chip").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+  let n = 0;
+  body.querySelectorAll("#ep-list > li").forEach(li => { li.hidden = !!f && !li.dataset.k.split("|").includes(f); n += !li.hidden; });
+  const note = body.querySelector(".ep-filter");
+  if (note) {
+    note.hidden = !f;
+    if (f) note.innerHTML = `「${esc(epLabel(f))}」の碑文 ${n}件を表示中 · <a href="#" data-f="">すべて表示</a>`;
+  }
 }
 
 // Card for classical passages: from 3 km before the closest approach to 3 km after (about 20 s at the
@@ -2084,6 +2229,8 @@ function updateTripPanel() {
     (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
     (R.miles.length ? `<br>沿道の里程標: ${R.miles.length}地点 ${R.miles.reduce((a, m) => a + stonesInYear(milestones[m.i].properties, R.year).length, 0)}基` +
       (R.year != null ? `（${fmtYear(R.year)}までに建てられたもの）` : "") : "") +
+    (R.sea ? "" : R.eps.length ? `<br>建築・奉献の碑文（${R.year == null ? "全年代" : `${fmtYear(R.year - EP_YEARS)}〜${fmtYear(R.year + EP_YEARS)}`}）: ${R.eps.length}地点 ${R.eps.reduce((a, e) => a + epInYear(inscriptions[e.i].properties, R.year).length, 0)}件`
+      : R.year == null ? "" : `<br><span style="color:var(--muted)">建築・奉献の碑文: 沿道に${fmtYear(R.year)}の前後${EP_YEARS}年のものはありません</span>`) +
     (R.year == null ? "" : `<br><span style="color:var(--muted)">${fmtYear(R.year)}の道路網: 建設年の記録がその年より後の道路は、できるだけ避けて経路を求めました。記録のない道路は、その年にもあったものとして扱います。</span>` +
       (R.laterLen > 100 ? `<br>うち <b>${km(R.laterLen)} km</b>（地図の破線）は、建設の記録がその年より後の道を通ります: ` +
         R.laterRoads.slice(0, 3).map(([k, d]) => `${esc(k)} ${km(d)} km`).join("、") + (R.laterRoads.length > 3 ? " など" : "") +
@@ -2150,7 +2297,7 @@ function endTrip() {
   setDeckButton(false); markEye();
   prefetchQueue.length = 0;
   restoreSun();
-  updateMsCard(); updateTxCard();
+  updateMsCard(); updateTxCard(); updateEpCard();
   document.body.classList.remove("traveling");
 }
 
@@ -2189,7 +2336,7 @@ function tripFrame(now) {
     map.jumpTo(lookCamera());
     if (Math.abs(T.s - T.marksAt) > 300) refreshTripMarks();
     if (now - T.sightAt > 1500) { T.sightAt = now; updateSight(); }
-    if (now - T.uiAt > 120) { T.uiAt = now; updateTripUI(); updateMinimap(); updateMsCard(); updateTxCard(); }
+    if (now - T.uiAt > 120) { T.uiAt = now; updateTripUI(); updateMinimap(); updateMsCard(); updateTxCard(); updateEpCard(); }
     if (now - (T.fetchAt || 0) > 1000) { T.fetchAt = now; prefetchAhead(T.s); }
   }
   tripRaf = requestAnimationFrame(tripFrame);
@@ -2454,6 +2601,16 @@ function initTrip() {
   document.getElementById("mscard").addEventListener("click", e => {
     const i = e.currentTarget.dataset.i;
     if (i !== "" && i != null) { pauseTrip(); showMilestones(+i); }
+  });
+  document.getElementById("epcard").addEventListener("click", e => {
+    const i = e.currentTarget.dataset.i;
+    if (i !== "" && i != null) { pauseTrip(); showInscriptions(+i, tripRoute?.year ?? null, e.target.closest(".ep-chip")?.dataset.f); }
+  });
+  // Counts in the detail panel filter its list; the active one again, or "すべて表示", shows all.
+  document.getElementById("detail-body").addEventListener("click", e => {
+    const b = e.target.closest(".ep-chip, .ep-filter a"); if (!b || !epShown) return;
+    e.preventDefault();
+    epFilter(b.dataset.f && !b.classList.contains("on") ? b.dataset.f : null);
   });
   document.getElementById("txcard").addEventListener("click", e => {
     const k = e.currentTarget.dataset.k; if (!k) return;
