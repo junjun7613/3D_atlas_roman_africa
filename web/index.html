@@ -252,7 +252,7 @@
     <h2>地点の種類（Pleiades）</h2>
     <div id="cats"></div>
     <label class="row"><input type="checkbox" id="t-models" checked> 見渡し・旅で、近くの地点に模型を置く</label>
-    <p class="hint">5km以内の都市・集落・ヴィッラ・神殿・軍事施設・宿駅に、種類を表す色付きの模型を地面の上に置き、地名の引き出し線を模型の上につなぎます。模型は種類を示す模式図で、遺跡の復元ではありません。上の「地点の種類」でオンにした種類だけに置き、名前の記録のない地点（タグは出ません）にも置きます。位置の精度が「おおよそ」の地点には置きません。地形は現代のもので、斜面では土台の上に置きます。</p>
+    <p class="hint">5km以内の都市・集落・ヴィッラ・神殿・軍事施設・宿駅、公共建築（円形闘技場・劇場・凱旋門・橋・水道橋・浴場など）、教会・墓廟・墓地に、種類を表す色付きの模型を地面の上に置き、地名の引き出し線を模型の上につなぎます。模型は種類を示す模式図で、遺跡の復元ではありません。上の「地点の種類」でオンにした種類だけに置き、名前の記録のない地点（タグは出ません）にも置きます。位置の精度が「おおよそ」の地点には置きません。地形は現代のもので、斜面では土台の上に置きます。</p>
 
     <h2>年代</h2>
     <label class="row"><input type="checkbox" id="t-time"> 年代で絞り込む</label>
@@ -2583,7 +2583,7 @@ async function showShip(on) {
 // Frame: three.js units are metres, x east, y up, z south, about an origin moved with the viewer.
 const MODEL_M = 5000;
 const MODEL_COL = { wall: "#e7dabf", wall2: "#d9c39b", roof: "#b4552f", roof2: "#9c4a2c", stone: "#cbb48c",
-  dark: "#8a785c", marble: "#f3eee3", ground: "#9a8463", green: "#7e8c4c" };
+  dark: "#8a785c", marble: "#f3eee3", ground: "#9a8463", green: "#7e8c4c", sand: "#dcc79c", pave: "#d8ccb2", stele: "#bfb39b", void: "#4a3d2c" };
 function modelKind(p) {
   if (!p || p.precision !== "precise") return null;
   switch (p.category) {
@@ -2591,10 +2591,15 @@ function modelKind(p) {
     case "villa": return "villa";
     case "military": return "fort";
     case "station": return "station";
-    case "religious": return /temple|sanctuary/.test(p.types || "") ? "temple" : null;
+    case "religious": return RELIGIOUS_KINDS.find(([re]) => re.test(p.types || ""))?.[1] ?? null;
+    case "monument": return MONUMENT_KINDS.find(([re]) => re.test(p.types || ""))?.[1] ?? null;
   }
   return null;
 }
+// Pleiades place types → model, first match. Monuments typed only "monument" (mostly untitled) get none.
+const MONUMENT_KINDS = [[/amphitheatre/, "amphitheatre"], [/theatre/, "theatre"], [/circus/, "circus"], [/\barch\b/, "arch"],
+  [/bridge/, "bridge"], [/aqueduct/, "aqueduct"], [/forum|plaza/, "forum"], [/bath/, "bath"], [/cistern/, "cistern"], [/villa/, "villa"]];
+const RELIGIOUS_KINDS = [[/temple|sanctuary/, "temple"], [/church|basilica|monastery/, "church"], [/tomb/, "tomb"], [/cemetery/, "cemetery"]];
 let siteLayer = null, siteKit = null;
 // Shared unit geometries (box and gable roof with y from 0 to 1, footprint 1 × 1) and materials. The frame is
 // mirrored into Mercator (y south), which turns faces inside out: materials are double-sided, as the ship's.
@@ -2605,8 +2610,12 @@ function siteKitInit() {
   roof.setIndex([0, 1, 2, 3, 5, 4, 0, 2, 5, 0, 5, 3, 1, 4, 5, 1, 5, 2, 0, 3, 4, 0, 4, 1]);
   const roofFlat = roof.toNonIndexed(); roofFlat.computeVertexNormals();
   const col = new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0);
+  const disc = new THREE.CylinderGeometry(0.5, 0.5, 1, 40).translate(0, 0.5, 0);           // round plinth, arena
+  const dome = new THREE.SphereGeometry(0.5, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);     // y 0 … 0.5
+  const pyramid = new THREE.CylinderGeometry(0, 0.5 * Math.SQRT2, 1, 4, 1).rotateY(Math.PI / 4).translate(0, 0.5, 0);
+  const apse = new THREE.CylinderGeometry(0.5, 0.5, 1, 16, 1, false, 0, Math.PI).translate(0, 0.5, 0);
   const mats = Object.fromEntries(Object.entries(MODEL_COL).map(([k, c]) => [k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, side: THREE.DoubleSide })]));
-  return { box, roof: roofFlat, col, mats };
+  return { box, roof: roofFlat, col, disc, dome, pyramid, apse, mats };
 }
 // Deterministic pseudo-random numbers from the place id, so a town looks the same each time.
 function seeded(n) { let x = (n * 2654435761) >>> 0 || 1; return () => ((x ^= x << 13, x ^= x >>> 17, x ^= x << 5) >>> 0) / 4294967296; }
@@ -2687,10 +2696,158 @@ const SITE_BUILD = {
     return { h: 9, r: 22 };
   },
 };
+// Boxes along an ellipse (semi-axes a, b at the box centres) between angles t0 and t1: the tiers of an
+// amphitheatre or a theatre, the curved end of a circus.
+function ellipseRing(g, a, b, w, h, mat, t0 = 0, t1 = Math.PI * 2, n = 40, y = 0) {
+  for (let k = 0; k < n; k++) {
+    const ta = t0 + (t1 - t0) * k / n, tb = t0 + (t1 - t0) * (k + 1) / n;
+    const [xa, za, xb, zb] = [a * Math.cos(ta), b * Math.sin(ta), a * Math.cos(tb), b * Math.sin(tb)];
+    part(g, "box", mat, [w, h, Math.hypot(xb - xa, zb - za) + 0.4], [(xa + xb) / 2, y, (za + zb) / 2], -Math.atan2(zb - za, xb - xa) + Math.PI / 2);
+  }
+}
+// Dark arched openings on the outside of an elliptical wall (semi-axes a, b at the openings), one per segment,
+// in storeys [y, height].
+function arches(g, a, b, n, storeys, t0 = 0, t1 = Math.PI * 2) {
+  for (let k = 0; k < n; k++) {
+    const ta = t0 + (t1 - t0) * k / n, tb = t0 + (t1 - t0) * (k + 1) / n, tm = (ta + tb) / 2;
+    const len = Math.hypot(a * (Math.cos(tb) - Math.cos(ta)), b * (Math.sin(tb) - Math.sin(ta)));
+    const rot = -Math.atan2(b * Math.cos(tm), -a * Math.sin(tm)) + Math.PI / 2;
+    for (const [y, h] of storeys) part(g, "box", "void", [0.3, h, len * 0.5], [a * Math.cos(tm), y, b * Math.sin(tm)], rot);
+  }
+}
+// A row of piers carrying a deck or channel (bridge, aqueduct) along x; the piers reach 40 m below the top so that
+// they meet the ground in a valley (they are hidden where the ground is higher).
+function arcade(g, len, top, step, pier, mat, deck) {
+  for (let x = -len / 2; x <= len / 2 + 0.1; x += step) part(g, "box", mat, [pier, top + 40, pier + 1], [x, -40, 0]);
+  part(g, "box", mat, [len + pier, deck[0], deck[1]], [0, top - deck[0], 0]);
+}
+Object.assign(SITE_BUILD, {
+  // The seats rise in steps from the arena to a low outer wall with two storeys of arches, so that the bowl shows
+  // from a little above and the arcades from the ground (real ones reach 20–30 m: lowered to be read as a bowl).
+  amphitheatre(g) {
+    part(g, "disc", "sand", [60, 0.5, 42]);
+    part(g, "disc", "wall2", [62, 1.6, 44]);                                                    // podium round the arena
+    for (let k = 0; k < 6; k++) ellipseRing(g, 32.5 + 3 * k, 23.5 + 3 * k, 3.2, 1.6 + 1.2 * k, k % 2 ? "stone" : "pave", 0, Math.PI * 2, 48);
+    ellipseRing(g, 51.5, 42.5, 2.6, 9.5, "wall2", 0, Math.PI * 2, 64);
+    arches(g, 52.9, 43.9, 64, [[1, 3.4], [5.4, 2.8]]);
+    return { h: 9.5, r: 54, plinth: "disc", rx: 54, rz: 45 };
+  },
+  // Seats in steps on a half circle facing the stage, rising to an arcaded outer wall, and a stage building well
+  // below the top seats (real ones stood as high as the cavea), so that the steps show from the stage side too.
+  theatre(g) {
+    part(g, "disc", "pave", [26, 0.5, 26]);                                                     // orchestra
+    for (let k = 0; k < 7; k++) ellipseRing(g, 15 + 4 * k, 15 + 4 * k, 4.2, 1.5 + 1.6 * k, k % 2 ? "stone" : "pave", Math.PI, Math.PI * 2, 20 + 3 * k);
+    ellipseRing(g, 44, 44, 2.4, 12.5, "wall2", Math.PI, Math.PI * 2, 40);
+    arches(g, 45.3, 45.3, 40, [[1, 3.6], [5.6, 3], [9.2, 2.4]], Math.PI, Math.PI * 2);
+    part(g, "box", "marble", [52, 1.4, 7], [0, 0, 4]);                                          // stage
+    part(g, "box", "wall2", [62, 5.5, 4], [0, 0, 10]);                                          // scaenae frons
+    for (let x = -24; x <= 24; x += 4) part(g, "col", "marble", [0.8, 3.8, 0.8], [x, 1.4, 7.6]);
+    part(g, "box", "marble", [52, 0.6, 1.6], [0, 5.2, 7.6]);
+    return { h: 12.5, r: 46, plinth: "disc", rx: 46, rz: 46 };
+  },
+  circus(g) {
+    const L = 360, W = 70;
+    for (const z of [-W / 2, W / 2]) part(g, "box", "stone", [L, 7, 10], [0, 0, z]);
+    ellipseRing(g, W / 2, W / 2, 10, 7, "stone", -Math.PI / 2, Math.PI / 2, 16); g.children.slice(-16).forEach(c => c.position.x += L / 2);
+    part(g, "box", "sand", [L + W / 2, 0.4, W - 10], [W / 4, 0, 0]);
+    part(g, "box", "marble", [L * 0.6, 1.5, 4]);                                                // spina
+    part(g, "box", "wall2", [14, 9, W + 14], [-L / 2 - 4, 0, 0]);                               // starting gates
+    return { h: 9, r: 0 };
+  },
+  arch(g) {
+    for (const x of [-5.5, 5.5]) part(g, "box", "marble", [4.5, 10, 5], [x, 0, 0]);
+    part(g, "box", "marble", [15.5, 4.5, 5.4], [0, 10, 0]);
+    return { h: 14.5, r: 8 };
+  },
+  bath(g) {
+    part(g, "box", "wall", [44, 13, 22]);                                                       // frigidarium hall
+    part(g, "roof", "roof", [45, 4, 23], [0, 13, 0]);
+    part(g, "box", "wall", [18, 10, 18], [0, 0, 20]);                                           // caldarium
+    part(g, "dome", "marble", [17, 14, 17], [0, 10, 20]);
+    for (const x of [-16, 16]) { part(g, "box", "wall2", [11, 8, 11], [x, 0, 17]); part(g, "dome", "marble", [10, 8, 10], [x, 8, 17]); }
+    for (const [x, z, w, d] of [[0, -27, 50, 1.2], [-25, -19, 1.2, 16], [25, -19, 1.2, 16]]) part(g, "box", "stone", [w, 3, d], [x, 0, z]);
+    part(g, "box", "pave", [48, 0.3, 15], [0, 0, -19]);                                         // palaestra
+    return { h: 18, r: 28 };
+  },
+  forum(g) {
+    part(g, "box", "pave", [70, 0.6, 44]);
+    for (const z of [-19, 19]) {
+      for (let x = -28; x <= 28; x += 4) part(g, "col", "marble", [1, 7, 1], [x, 0.6, z]);
+      part(g, "box", "wall2", [62, 7.6, 2], [0, 0, z + Math.sign(z) * 4]);
+      part(g, "box", "roof", [62, 0.8, 7], [0, 7.6, z + Math.sign(z) * 2]);
+    }
+    const t = new THREE.Group(); t.position.set(-30, 0, 0); t.rotation.y = 0; t.scale.setScalar(0.8); g.add(t); templeModel(t);
+    part(g, "box", "wall", [10, 12, 40], [40, 0, 0]); part(g, "roof", "roof", [41, 4, 11], [40, 12, 0], Math.PI / 2);  // basilica
+    return { h: 16, r: 46 };
+  },
+  bridge(g) { arcade(g, 64, 9, 13, 3.5, "stone", [2.2, 7]); return { h: 9, r: 32, plinth: null }; },
+  aqueduct(g) {
+    arcade(g, 300, 16, 7, 2.2, "stone", [2.6, 2.8]);
+    return { h: 16, r: 150, plinth: null };
+  },
+  cistern(g) {
+    part(g, "box", "stone", [32, 3, 22]);
+    for (let z = -8; z <= 8; z += 4) part(g, "roof", "pave", [32, 1.6, 4.2], [0, 3, z]);
+    return { h: 5, r: 17 };
+  },
+  church(g) {
+    part(g, "box", "wall", [32, 12, 12]); part(g, "roof", "roof", [33, 3.5, 13], [0, 12, 0]);   // nave, apse east (+x)
+    for (const z of [-9, 9]) { part(g, "box", "wall2", [32, 7, 6], [0, 0, z]); part(g, "box", "roof2", [32.6, 0.8, 6.6], [0, 7, z]); }
+    part(g, "apse", "wall", [12, 10, 12], [16, 0, 0], Math.PI / 2);
+    return { h: 15.5, r: 20 };
+  },
+  tomb(g) {
+    part(g, "box", "stone", [8, 4, 8]); part(g, "box", "marble", [5.5, 7, 5.5], [0, 4, 0]);
+    for (const [x, z] of [[-2.8, -2.8], [2.8, -2.8], [-2.8, 2.8], [2.8, 2.8]]) part(g, "col", "marble", [0.7, 7, 0.7], [x, 4, z]);
+    part(g, "pyramid", "stone", [6.5, 5, 6.5], [0, 11, 0]);
+    return { h: 16, r: 5 };
+  },
+  cemetery(g, rnd) {
+    for (let k = 0; k < 28; k++) part(g, "box", "stele", [0.7, 1.2 + rnd() * 0.8, 0.25], [(rnd() - 0.5) * 36, 0, (rnd() - 0.5) * 26], rnd() * 0.3);
+    for (let k = 0; k < 3; k++) { const x = (rnd() - 0.5) * 30, z = (rnd() - 0.5) * 20; part(g, "box", "stone", [3, 2.5, 3], [x, 0, z]); part(g, "pyramid", "stone", [3.6, 2, 3.6], [x, 2.5, z]); }
+    return { h: 5, r: 19 };
+  },
+});
+// Facing: bridges along the nearest road and arches across it (the road passes through), aqueducts towards the nearest town or village (the water's goal),
+// churches with the apse to the east; otherwise a turn fixed by the place id. Bearing β → rotation 90° − β.
+const SITE_FIXED_FACING = { church: 90 };
+function siteBearing(kind, ll, rnd) {
+  if (kind in SITE_FIXED_FACING) return SITE_FIXED_FACING[kind];
+  if ((kind === "bridge" || kind === "arch") && roadsFC) {
+    let best = Infinity, br = 0;
+    const kx = 111320 * Math.cos(ll[1] * Math.PI / 180);
+    for (const f of roadsFC.features) {
+      const g = f.geometry;
+      for (const line of g.type === "LineString" ? [g.coordinates] : g.coordinates)
+        for (let i = 1; i < line.length; i++) {
+          const [a, b] = [line[i - 1], line[i]];
+          if (Math.abs(a[1] - ll[1]) > 0.05 || Math.abs(a[0] - ll[0]) > 0.06) continue;
+          const ax = (a[0] - ll[0]) * kx, ay = (a[1] - ll[1]) * 110950, dx = (b[0] - a[0]) * kx, dy = (b[1] - a[1]) * 110950;
+          const t = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(ax + t * dx, ay + t * dy);
+          if (d < best) { best = d; br = Math.atan2(dx, dy) * 180 / Math.PI; }
+        }
+    }
+    if (best < 2000) return kind === "arch" ? br + 90 : br;
+  }
+  if (kind === "aqueduct") {
+    let best = Infinity, br = null;
+    for (const f of places) {
+      if (f.properties.category !== "settlement") continue;
+      const d = distM(ll, f.geometry.coordinates);
+      if (d > 300 && d < best && d < 30000) { best = d; br = geoTo(ll, f.geometry.coordinates)[1]; }
+    }
+    if (br != null) return br;
+  }
+  return rnd() * 360;
+}
 function buildSite(m) {
   const kind = modelKind(m.p), g = new THREE.Group(), rnd = seeded(m.id + 7);
-  const { h, r } = SITE_BUILD[kind](g, rnd);
-  return { id: m.id, kind, ll: m.ll, g, h, r, base: null, placed: false };
+  const { h, r, plinth = "box", rx, rz } = SITE_BUILD[kind](g, rnd);
+  const turn = (90 - siteBearing(kind, m.ll, rnd)) * Math.PI / 180;
+  // The turn goes on an inner group, so that the plinth and the corner samples stay in map axes.
+  const outer = new THREE.Group(); g.rotation.y = turn; outer.add(g);
+  if (kind === "circus") for (const ch of g.children) ch.userData.own = true;   // 400 m long: each part on its ground
+  return { id: m.id, kind, ll: m.ll, g: outer, inner: g, h, r, plinth, rx: rx ?? r, rz: rz ?? r, turn, base: null, placed: false };
 }
 // Ground under a model: compact models stand on the highest of their centre and four corners, with an earth
 // plinth down to the lowest (modern terrain on a slope); in towns each house and wall segment has its own.
@@ -2701,18 +2858,31 @@ function placeSite(o, origin) {
   const kx = 111320 * Math.cos(o.ll[1] * Math.PI / 180), at = (dx, dz) => [o.ll[0] + dx / kx, o.ll[1] - dz / 110950];
   o.g.position.set((mc.x - origin.mc.x) / sc, 0, (mc.y - origin.mc.y) / sc);
   if (o.r) {
-    const hs = [[0, 0], [-o.r, -o.r], [o.r, -o.r], [-o.r, o.r], [o.r, o.r]].map(([x, z]) => elev(at(x, z)));
+    // Samples at the centre and the ends of the model's axes (turned), and at the corners of its square.
+    const c = Math.cos(o.turn), sn = Math.sin(o.turn), rx = o.rx, rz = o.rz;
+    const pts = [[0, 0], [rx * c, -rx * sn], [-rx * c, rx * sn], [rz * sn, rz * c], [-rz * sn, -rz * c],
+      [-o.r, -o.r], [o.r, -o.r], [-o.r, o.r], [o.r, o.r]].map(([x, z]) => [x * 0.95, z * 0.95]);
+    const hs = pts.map(([x, z]) => elev(at(x, z)));
     if (hs.some(v => v == null)) return false;
     o.base = Math.max(...hs, 0);
     const low = Math.min(...hs);
-    if (!o.plinth) { o.plinth = new THREE.Mesh(siteKit.box, siteKit.mats.ground); o.g.add(o.plinth); }
-    o.plinth.visible = o.base - low > 0.5;
-    o.plinth.scale.set(2 * o.r + 2, o.base - low + 1, 2 * o.r + 2); o.plinth.position.y = low - o.base - 1;
+    if (o.plinth) {
+      if (!o.plinthMesh) {
+        o.plinthMesh = new THREE.Mesh(siteKit[o.plinth], siteKit.mats.ground);
+        (o.plinth === "disc" ? o.inner : o.g).add(o.plinthMesh);
+      }
+      const m = o.plinthMesh, round = o.plinth === "disc";
+      m.visible = o.base - low > 0.5;
+      m.scale.set(round ? 2 * o.rx + 2 : 2 * o.r + 2, o.base - low + 1, round ? 2 * o.rz + 2 : 2 * o.r + 2); m.position.y = low - o.base - 1;
+    }
   } else {
     const c = elev(o.ll); if (c == null) return false;
     o.base = Math.max(c, 0);
-    for (const ch of o.g.children) if (ch.userData.own) {
-      const e = elev(at(ch.position.x, ch.position.z));
+    const cs = Math.cos(o.turn), sn = Math.sin(o.turn);
+    for (const ch of o.inner.children) if (ch.userData.own) {
+      // child position in the turned inner group → map axes
+      const x = ch.position.x * cs + ch.position.z * sn, z = -ch.position.x * sn + ch.position.z * cs;
+      const e = elev(at(x, z));
       ch.position.y = (e == null ? o.base : Math.max(e, 0)) - o.base - 0.3;
     }
   }
