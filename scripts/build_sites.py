@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OSM_MATCH_M = 40
 
 FR_WIKI = "fr.wikipedia « Oudna » (2025)"
+FRW = lambda t: f"fr.wikipedia « {t} » (2026)"
 EN_WIKI = "en.wikipedia “Uthina”"
 
 SITES = {
@@ -158,10 +159,187 @@ SITES = {
              "src": ["Wikidata Q42600240, Q42600738, Q42600655, Q42600209"]},
         ],
     },
+    "carthago": {
+        "pleiades": "314921",
+        "title": "Carthago",
+        "title_ja": "カルタゴ",
+        "center": [10.3260, 36.8530], "zoom": 14.6,
+        "box": [36.834, 10.298, 36.868, 10.342],
+        "radius_km": 2.6,
+        "wikidata": ["Q6343", "Q52284968"],
+        "lire_place": "Carthago",
+        "intro": ("チュニス湾に突き出た岬の上の都市。前9世紀末（伝承では前814年）にテュロスのフェニキア人が建てたカルト・ハダシュト（「新しい町」）が起源で、"
+                  "地中海西部の海上交易を握ったが、前146年にローマに滅ぼされた。ユリウス・カエサルが廃墟の上に植民市（Colonia Iulia Carthago）を建て、"
+                  "アウグストゥスの時代からアフリカ・プロコンスラリス州の州都として、ローマ領アフリカで最大の都市になった。"
+                  "439年にヴァンダル人の王国の都となり、ビザンツ帝国の支配を経て698年にアラブ軍に占領された。"
+                  "遺跡は1979年から世界遺産。いまは高級住宅地と大統領官邸の間に、ローマ時代の遺構を中心に、ポエニ時代の遺構が点在する。"),
+        "intro_src": [FRW("Carthage"), FRW("Byrsa")],
+        "osm_match": False,   # OSM ruins here carry names: outlines are given explicitly
+        # OSM outlines of parks or enclosures that duplicate a monument, and modern buildings: not drawn as remains
+        "osm_skip": ["way/26335647", "way/93164193", "way/131384749", "way/131384756", "way/131384746", "way/26336926",
+                     "way/26319180", "way/1234356995", "way/537502711"],
+        "buildings": [
+            {"id": "byrsa", "name": "ビュルサの丘（フォルム）", "la": "Byrsa / Forum", "kind": "public",
+             "wikidata": "Q1018648", "osm": "way/28974393",
+             "desc": ("町でいちばん高い丘（57m）。ポエニ時代の城塞の場所とされ、前146年のカルタゴ最後の抵抗の場となった。"
+                      "ローマはアウグストゥスの時代から頂上を削り、擁壁と「ブーレのアーチ」と呼ばれる基礎で約1万3千m²の平らな広場を造り、"
+                      "植民市のフォルムを置いた。北と南に柱廊、東にバシリカ（裁判所）があり、規模はローマのアウグストゥスのフォルムの3倍に当たる。"
+                      "いま見えるローマの遺構は擁壁のアプスやバシリカの跡など僅かで、19世紀に建てられた旧サン・ルイ大聖堂とカルタゴ国立博物館がある。"),
+             "src": [FRW("Byrsa")]},
+            {"id": "hannibal", "name": "ハンニバル地区", "kind": "quarter",
+             "wikidata": "Q16175298",
+             "desc": ("ビュルサの丘の南斜面で掘り出された、前2世紀のポエニ時代の住宅地。第二次ポエニ戦争の後、スフェス（最高職）となったハンニバルの"
+                      "事業と結びつけてこう呼ばれる。ローマのフォルム造成のときに埋められたため残った。"),
+             "src": [FRW("Byrsa")]},
+            {"id": "antonine-baths", "name": "アントニヌス浴場", "la": "Thermae Antoninianae", "kind": "baths",
+             "wikidata": "Q3523842", "osm": "way/131384753", "date": "145–162年",
+             "desc": ("海岸に沿って300m以上続く、ローマ領アフリカで最大の公共浴場。アントニヌス・ピウス帝の時代に、大火で空いた住宅地の跡に建てられた。"
+                      "北から温浴室・微温浴室・冷浴室（1,000m²を超え、四隅に浴槽、径1.45mの花崗岩の柱8本で支えられた）・長さ49mのプールが一列に並んだ。"
+                      "上の階は何世紀も石切場にされて失われ、残るのは地下階の大部分。1985年に冷浴室の柱が1本（高さ12.5m、60トン）立て直され、"
+                      "失われた天井が29m以上の高さだったことがわかる。アントニヌス・ピウス、二人のファウスティナ、ゲタ、コンスタンティウス2世の頭像が出た。"),
+             "src": [FRW("Thermes d'Antonin")], "findspot": r"Antoninus-Thermen"},
+            {"id": "dermech", "name": "デルメシュ第1バシリカ", "kind": "church",
+             "wikidata": "Q141285001",
+             "desc": ("アントニヌス浴場の遺跡公園の中の教会で、カルタゴで最もよく残る教会の一つ。前5世紀まで使われたポエニの墓地の上に建つ。"
+                      "北と西にキリスト教徒の墓地があり、ゴークレールが100以上の墓を掘った。"),
+             "src": [FRW("Basilique de Dermech I")]},
+            {"id": "asterius", "name": "アステリウスの礼拝堂", "kind": "church",
+             "wikidata": "Q89482378", "date": "5–6世紀",
+             "desc": ("モザイクで飾られた小さな地下の礼拝堂。典礼と埋葬の両方に使われたと考えられる。もとはサント・モニクの丘（サイダ）にあったが、"
+                      "1950年代の発掘の後、モザイクを守るためにアントニヌス浴場の遺跡公園に移された。"),
+             "src": [FRW("Chapelle d'Astérius")]},
+            {"id": "necropolis", "name": "ポエニの墓地（デルメシュ）", "kind": "necropolis",
+             "osm": "way/131384747",
+             "desc": ("アントニヌス浴場の遺跡公園の中のポエニ時代の墓地。前5世紀まで使われ、のちにデルメシュの教会が上に建てられた。"
+                      "（輪郭は OpenStreetMap の « Punic Necropolises »）"),
+             "src": [FRW("Basilique de Dermech I")]},
+            {"id": "bordj-djedid", "name": "ボルジュ・ジェディドの貯水槽", "kind": "water",
+             "osm": "way/131384752",
+             "desc": ("アントニヌス浴場の上の丘にある貯水槽。長さ約150m、幅39mで、2万5千〜3万m³を蓄えた。"
+                      "ザグアンの水道が注ぐラ・マルガの貯水槽から地下の管で水を引き、急な斜面を利用して浴場に送った。"),
+             "src": [FRW("Thermes d'Antonin")]},
+            {"id": "theatre", "name": "劇場", "la": "Theatrum", "kind": "spectacle",
+             "wikidata": "Q18008299", "osm": "way/93164511", "date": "2世紀",
+             "desc": ("オデオンの丘の斜面を利用し、ヴォールトの上に客席を載せた劇場。テルトゥリアヌスやアプレイウスが大理石の客席や舞台の列柱の豪華さを書き残す。"
+                      "4世紀の修理を記す碑文の断片が出た。1904年に掘り出され、いまの客席はほとんどが1967年からのカルタゴ国際フェスティバルのための復元。"
+                      "神々や人物の像が多く出て（「劇場のアポロン」など）、バルド博物館にある。"),
+             "src": [FRW("Colline de l'odéon et parc des villas romaines de Carthage")]},
+            {"id": "odeon", "name": "オデオン（音楽堂）", "la": "Odeum", "kind": "spectacle",
+             "wikidata": "Q20101358", "osm": "way/131384748", "date": "3世紀",
+             "desc": ("劇場の向かいに建つ屋根付きの音楽堂。斜面に頼らず全体を地上に組み、半円形の通路で客を通した。バラ色と緑の大理石とコリント式の柱頭で飾られていた。"
+                      "残るのは土台だけで、1900–1901年と1994–1999年に発掘された。テルトゥリアヌスは、建設のときに墓が見つかったことを伝えている。"),
+             "src": [FRW("Colline de l'odéon et parc des villas romaines de Carthage")]},
+            {"id": "villas", "name": "ローマのヴィッラ（住宅街）", "kind": "house",
+             "wikidata": "Q2983443", "osm": ["way/131384755", "way/131384757", "way/131384758"], "date": "2世紀",
+             "desc": ("2世紀の大火の後に整備された高級住宅街。35×141mの街区が直交する道で区切られ、斜面に段をつけて家が並ぶ。"
+                      "道に面した下の階に店、上の階に住まいがあった。いまは遺跡公園として公開され、近くで見つかった「馬のモザイク」もここに移されている。"),
+             "src": [FRW("Colline de l'odéon et parc des villas romaines de Carthage")]},
+            {"id": "voliere", "name": "鳥小屋のヴィッラ", "la": "Villa de la Volière", "kind": "house",
+             "wikidata": "Q67195010",
+             "desc": ("カルタゴで最もよく残るローマの邸宅で、1960年代に修復された。バラ色の大理石の柱の柱廊に囲まれた中庭の庭園に、"
+                      "木の葉の間に鳥を描いた「鳥小屋」のモザイクがあり、名の由来となった。北側に応接の間や家の祭壇、上の斜面に浴室と倉庫があった。"),
+             "src": [FRW("Colline de l'odéon et parc des villas romaines de Carthage")]},
+            {"id": "monument-circulaire", "name": "円形の建物", "kind": "ruin",
+             "osm": "way/26336830",
+             "desc": ("ユネスコの国際調査で発掘された「方形の基壇の上の円堂」。キリスト教時代のものともされ、霊廟と考える研究者もいる。"
+                      "近くでアスクレピオスへの大きな奉献碑が見つかり、ポエニのエシュムンの神殿がこのあたりにあったと推測されている。"),
+             "src": [FRW("Colline de l'odéon et parc des villas romaines de Carthage")]},
+            {"id": "colonnes", "name": "列柱の建物", "kind": "public",
+             "wikidata": "Q3579117", "osm": "way/26335785",
+             "desc": ("ユノの丘にある、二本ずつ組になったコリント式の柱の並ぶ建物。床はモザイク。用途は分かっておらず、市民のバシリカとする説と、"
+                      "文献に見えるガルギリウスの浴場の運動場（パラエストラ）とする説がある。2世紀前半の建物を4世紀に改修したものとされる。"
+                      "1921–1922年に掘り出され、1926年に柱が立て直された。下の斜面の「馬の家」から「馬のモザイク」が出た。"),
+             "src": [FRW("Édifice à colonnes de Carthage"), FRW("Mosaïque des chevaux de Carthage")]},
+            {"id": "damous", "name": "ダムス・エル・カリタのバシリカ", "kind": "church",
+             "wikidata": "Q2887146", "osm": ["way/659013865", "relation/2123890"],
+             "desc": ("カルタゴで知られる最大のキリスト教の建物群で、カルタゴで最初に見つかったキリスト教の遺跡。"
+                      "最初は65×45mで9つの身廊を持つ巨大な教会で、洗礼堂や修道院とみられる建物、殉教者の記念堂、地下墓、"
+                      "解釈の分かれる地下の円堂（南西の輪郭）が付属した。聖人の墓への巡礼地だったと考えられる。"
+                      "19世紀末からデラットル神父が掘ったが、発掘は完了せず、記録も乏しい。"),
+             "src": [FRW("Basilique de Damous El Karita")]},
+            {"id": "cyprien", "name": "聖キプリアヌスのバシリカ", "kind": "church",
+             "wikidata": "Q2887144", "osm": "way/26337237",
+             "desc": ("ボルジュ・ジェディドの台地の海を見下ろす崖の上に建つ教会。258年に殉教したカルタゴ司教キプリアヌスに捧げられた教会とされる。"
+                      "全長81m、幅35.55m、7つの身廊の大きな建物で、4世紀末の前身の上に建ち、7世紀まで使われた。1915年にデラットル神父が発見した。"),
+             "src": [FRW("Basilique de Saint-Cyprien")]},
+            {"id": "majorum", "name": "マヨルム・バシリカ", "kind": "church",
+             "wikidata": "Q2886891", "osm": "way/131384745", "date": "4世紀初め",
+             "desc": ("1世紀から異教徒の墓地だった場所に建てられた、7つの身廊と13の柱間の教会。聖ペルペトゥアとフェリキタスの名を記す殉教者の碑文が出て、"
+                      "殉教者たちがここに葬られたことを裏づける。アウグスティヌスがここで説教した。ヴァンダル時代にはアリウス派に使われた。"
+                      "1906–1908年に発掘されたが、いまは荒れている。"),
+             "src": [FRW("Basilique Majorum")]},
+            {"id": "bir-ftouha", "name": "ビル・フトゥーハのバシリカ", "kind": "church",
+             "osm": "way/131384744",
+             "desc": "町の北西の外れの教会の遺跡（輪郭は OpenStreetMap の « Basilique Bir Ftouha »）。円の組紐に鳥を描いたモザイクがここから出ている（下の出土物）。",
+             "src": ["OpenStreetMap", "Wikidata Q138496150"],
+             "finds": {"Q138496150": "遺跡（Wikidata の名称による）"}},
+            {"id": "malga", "name": "ラ・マルガの貯水槽", "kind": "water",
+             "wikidata": "Q2974432", "osm": "way/89090415",
+             "desc": ("ローマ時代の貯水槽でも最大級で、最もよく残るものの一つ。127×102mの範囲に、長さ102m・幅7.4m・高さ7mのヴォールト天井の槽が15本並び、"
+                      "5万〜6万m³を蓄えた。はじめは雨水をためたが、131年からザグアンの水道の支線の水を受け、アントニヌス浴場などに送った。"
+                      "中世から20世紀まで住まいや家畜小屋に使われた。"),
+             "src": [FRW("Citernes de La Malga")], "findspot": r"Großen? Zisternen"},
+            {"id": "aqueduct", "name": "ザグアンの水道", "kind": "water",
+             "osm": ["way/588971269", "way/588971270", "way/658891268", "way/658898211", "way/658898212", "way/658898213",
+                     "way/658898214", "way/658898215", "way/658898220", "way/658898225", "way/658898230", "way/658898235",
+                     "way/658898239", "way/658898244", "way/658898248", "way/658898249", "way/658898250", "way/658898251",
+                     "way/658898252", "way/658898253", "way/658898254", "way/658898255", "way/658898256", "way/658898257",
+                     "way/658898258", "way/658898259", "way/658898260"],
+             "date": "2世紀（120–131年ごろ）",
+             "desc": ("南へ直線で56km離れたザグアン山地の泉からカルタゴに水を引いた水道。ハドリアヌス帝が建設を決めた。地下と地上のアーチを組み合わせ、"
+                      "一つの支線がラ・マルガの貯水槽に注いだ。19世紀に修復され、1861年からふたたびチュニスに水を送った。"
+                      "（ここに示すのは OpenStreetMap にある町の中の区間）"),
+             "src": [FRW("Aqueduc de Zaghouan"), FRW("Citernes de La Malga")]},
+            {"id": "amphitheatre", "name": "円形闘技場", "la": "Amphitheatrum", "kind": "spectacle",
+             "wikidata": "Q2844404", "osm": "way/26336599", "date": "1世紀末〜2世紀初め",
+             "desc": ("ビュルサの丘の西の平地に建てられた闘技場。アレナは64.66×36.70m、外形は120×93mで、3世紀に156×128mに拡張され、約3万人を収容した。"
+                      "133–139年の碑文が使用を伝え、6世紀初めのヴァンダル時代にも使われていた。11世紀のバクリーは「カルタゴで最も驚くべき建物」と書いたが、"
+                      "その後石材を取られて地面まで崩され、いまはアレナだけが残る。1887年に殉教者ペルペトゥアとフェリキタスを記念する十字架が立てられた。"),
+             "src": [FRW("Amphithéâtre de Carthage")], "findspot": r"Amphitheater"},
+            {"id": "circus", "name": "戦車競技場（キルクス）", "la": "Circus", "kind": "spectacle",
+             "wikidata": "Q2974258",
+             "desc": ("町の外れの戦車競技場。いまは地面のくぼみとしてしか見えず、道路が横切る。3世紀の司教キプリアヌスはその人気を嘆いた。"
+                      "439年10月19日、住民が競技場にいる間にヴァンダル人が町を奇襲して占領した。輪郭の記録がないため、Wikidata の位置を点で示す。"),
+             "src": [FRW("Cirque de Carthage")]},
+            {"id": "magon", "name": "マゴン地区", "kind": "quarter",
+             "wikidata": "Q962131", "osm": "way/26335456",
+             "desc": ("海岸沿いのポエニ時代の町の一角で、ドイツ隊（ラコープ）が発掘した。前5世紀からビザンツ時代まで使われた。"
+                      "はじめは質素な家と海沿いの城壁があり、城壁には海への門が開いていたが、前2世紀に門が閉じられ、井戸と貯水槽を備えた家々が建てられた。"
+                      "いまは小さな遺跡公園と展示室になっている。"),
+             "src": [FRW("Quartier Magon")]},
+            {"id": "didon", "name": "ディドン地区", "kind": "quarter",
+             "wikidata": "Q56304411",
+             "desc": "1980年代から発掘されたポエニ時代の町の一角。遺跡公園として公開され、小さな展示室がある。",
+             "src": [FRW("Quartier Didon")]},
+            {"id": "bir-messaouda", "name": "ビル・メスウダ", "kind": "quarter",
+             "wikidata": "Q65944715", "osm": "way/93164404",
+             "desc": "ビュルサの丘の東の発掘地（輪郭は OpenStreetMap の « Bir Massouda »）。",
+             "src": ["OpenStreetMap", "Wikidata"]},
+            {"id": "ports", "name": "ポエニの港（円形港の中島）", "kind": "port",
+             "wikidata": "Q2743152", "osm": "way/131384794", "date": "前2世紀（最後の姿）",
+             "desc": ("サランボ地区の二つの潟（円形と長方形）が、ポエニ時代の港の跡。ユネスコの国際調査で、前2世紀のものと確かめられた。"
+                      "円形の港（約8ha）は軍港で、中島（アミラウテの島）に提督の館があったと考えられる。中島に約30、周りに135〜140の船台が見つかり、"
+                      "160〜170隻の軍船を収めることができた。長方形の港は商港。中島の小さな博物館に復元模型がある。"),
+             "src": [FRW("Ports puniques de Carthage")], "findspot": r"Îlot de l'Amirauté"},
+            {"id": "tophet", "name": "トフェト（タニトの聖域）", "kind": "necropolis",
+             "wikidata": "Q3108571", "osm": "way/131384754",
+             "desc": ("港の近くの、女神タニトとバアル・ハモンの聖域で、同時に墓地でもあった場所。約6,000m²に2万の骨壺が層をなして埋められ、"
+                      "前8世紀から前146年まで約6世紀にわたって使われた。骨壺には3歳までの幼児の骨と小動物の骨が入っていた。"
+                      "子どもを生贄にしたのか、早く死んだ子を葬ったのかは、いまも議論が続いている。"),
+             "src": [FRW("Tophet de Carthage")], "findspot": r"Tanitheiligtum"},
+        ],
+        "unlocated": [
+            {"name": "スコルピアヌスの浴場", "desc": "EDH の出土地の記録にある浴場（Thermen des Scorpianus）。位置は分からない。",
+             "src": ["EDH"], "findspot": r"Scorpianus"},
+            {"name": "クッバ・ベント・エル・レイ", "desc": "EDH の出土地の記録にある遺構（Koubba bent-el-Rey）。4世紀の層から転用材として出た。",
+             "src": ["EDH"], "findspot": r"Koubba"},
+        ],
+    },
 }
 
 KIND_JA = {"temple": "神殿", "spectacle": "見世物の施設", "baths": "浴場", "house": "邸宅", "water": "水道・貯水",
-           "bridge": "橋", "ruin": "遺構"}
+           "bridge": "橋", "ruin": "遺構", "public": "広場・公共建築", "church": "教会", "port": "港",
+           "quarter": "街区", "necropolis": "墓地・聖域"}
 INSCR_TYPE_JA = {
     "honorific inscription": "顕彰碑", "building/dedicatory inscription": "建築・奉献碑", "votive inscription": "奉納碑",
     "identification inscription": "名を記した銘", "owner/artist inscription": "所有者・製作者の銘",
@@ -192,6 +370,8 @@ def osm_shapes(osm):
     for e in osm["elements"]:
         if e["type"] == "way" and e.get("geometry") and e["geometry"][0] == e["geometry"][-1]:
             out[f"way/{e['id']}"] = {"outer": ring_of(e["geometry"]), "inner": [], "tags": e.get("tags", {})}
+        elif e["type"] == "way" and e.get("geometry"):   # open ways (aqueducts): drawn only when a building names them
+            out[f"way/{e['id']}"] = {"line": ring_of(e["geometry"]), "tags": e.get("tags", {})}
         elif e["type"] == "relation":
             outer = [ring_of(m["geometry"]) for m in e.get("members", []) if m.get("role") == "outer" and m.get("geometry")]
             inner = [ring_of(m["geometry"]) for m in e.get("members", []) if m.get("role") == "inner" and m.get("geometry")]
@@ -299,16 +479,31 @@ def build(key, site):
             lon, lat = map(float, re.findall(r"[-\d.]+", w["coord"]))
             pt = [lon, lat]
         key_osm = b.get("osm")
-        if not key_osm and pt:
+        if not key_osm and pt and site.get("osm_match", True):
             for k, s in shapes.items():
-                if k not in used and (inside(pt, s["outer"]) or dist_m(centroid(s["outer"]), pt) < OSM_MATCH_M):
+                if k not in used and "outer" in s and (inside(pt, s["outer"]) or dist_m(centroid(s["outer"]), pt) < OSM_MATCH_M):
                     key_osm = k
                     break
-        shape = shapes.get(key_osm)
-        if shape:
-            used.add(key_osm)
-            geom = {"type": "Polygon", "coordinates": [shape["outer"]] + shape["inner"]}
-            label = centroid(shape["outer"])
+        keys = [key_osm] if isinstance(key_osm, str) else (key_osm or [])
+        parts = [shapes[k] for k in keys if k in shapes]
+        if keys and len(parts) < len(keys):
+            raise SystemExit(f"{key}/{b['id']}: OSM {set(keys) - set(shapes)} not in osm.json")
+        shape = bool(parts)
+        if parts:
+            used.update(keys)
+            polys = [[p["outer"]] + p["inner"] for p in parts if "outer" in p]
+            lines = [p["line"] for p in parts if "line" in p]
+            if polys and lines:   # a closed way among the lines (a loop of the aqueduct): draw it as a line too
+                lines += [r[0] for r in polys]
+                polys = []
+            if polys:
+                geom = {"type": "Polygon", "coordinates": polys[0]} if len(polys) == 1 else {"type": "MultiPolygon", "coordinates": polys}
+                big = max(polys, key=lambda r: len(r[0]))
+                label = pt if pt and any(inside(pt, r[0]) for r in polys) else centroid(big[0])
+            else:
+                geom = {"type": "MultiLineString", "coordinates": lines}
+                allpts = [c for l in lines for c in l]
+                label = min(allpts, key=lambda c: dist_m(c, site["center"]))
         elif pt:
             geom, label = {"type": "Point", "coordinates": pt}, pt
         else:
@@ -317,11 +512,11 @@ def build(key, site):
                       "properties": {"b": b["id"], "kind": b["kind"], "name": b["name"]}})
         buildings.append({**{k: v for k, v in b.items() if k not in ("findspot", "finds", "osm")},
                           "kind_ja": KIND_JA[b["kind"]], "label": [round(label[0], 6), round(label[1], 6)],
-                          "outline": ("OSM " + key_osm) if shape else None,
+                          "outline": (("OSM " + "・".join(keys)) if len(keys) <= 3 else f"OSM の{len(keys)}本の線（{keys[0]} ほか）") if shape else None,
                           "img": commons_file(w.get("img")), "wd_label": w.get("frLabel") or w.get("itemLabel"),
                           "inscriptions": [], "finds": []})
     for k, s in shapes.items():
-        if k in used:
+        if k in used or k in site.get("osm_skip", []) or "outer" not in s:
             continue
         feats.append({"type": "Feature", "id": len(feats), "geometry": {"type": "Polygon", "coordinates": [s["outer"]] + s["inner"]},
                       "properties": {"b": None, "kind": "unknown", "name": "", "osm": k}})
@@ -337,6 +532,7 @@ def build(key, site):
 
     # finds: Wikidata, placed on a building where SITES says so
     by_find = {q: (b, where) for b, r in zip(buildings, site["buildings"]) for q, where in r.get("finds", {}).items()}
+    by_place = {b["wikidata"]: b for b in buildings if b.get("wikidata")}   # P189 is the building itself
     city_finds, seen = [], set()
     for f in wd["finds"]:
         q = f["item"].rsplit("/", 1)[1]
@@ -348,7 +544,12 @@ def build(key, site):
                 "date": f.get("inception", "")[:5].lstrip("+0") or None, "img": commons_file(f.get("img")),
                 "where": "Wikidata P189: " + wdp.get(f["found"].rsplit("/", 1)[1], {}).get("itemLabel", f["found"].rsplit("/", 1)[1])}
         b, where = by_find.get(q, (None, None))
-        if b:
+        fq = f["found"].rsplit("/", 1)[1]
+        if not b and fq in by_place:
+            b, where = by_place[fq], "Wikidata P189"
+            item["where"] = "出土地：" + b["name"] + "（Wikidata P189）"
+            b["finds"].append(item)
+        elif b:
             item["where"] = f"{b['name']}の{where}"
             b["finds"].append(item)
         else:

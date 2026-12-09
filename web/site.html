@@ -78,13 +78,19 @@
 const KIND = {
   temple: ["神殿", "#c0574a"], spectacle: ["見世物の施設", "#d9873a"], baths: ["浴場", "#4f8fb8"],
   house: ["邸宅", "#8f9a52"], water: ["水道・貯水", "#5fb3b0"], bridge: ["橋", "#a08f74"], ruin: ["遺構", "#b59f7c"],
+  public: ["広場・公共建築", "#b0705a"], church: ["教会", "#8a6aa8"], port: ["港", "#3f7fa6"],
+  quarter: ["街区", "#a7a061"], necropolis: ["墓地・聖域", "#6f5b7a"],
   unknown: ["名称未同定の遺構（OSM）", "#7d725f"],
 };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const yr = y => y < 0 ? `前${-y}年` : `${y}年`;
 const when = (a, b) => a == null ? "年代不明" : a === b ? yr(a) : `${yr(a)}–${b < 0 ? -b : b}年`;
 // EDH findspots are in German: the usual words in Japanese, the original kept in the tooltip.
-const FS_JA = [[/Amphitheater/g, "円形闘技場"], [/Kapitol/g, "カピトリウム"], [/Podium/g, "ポディウム（最前列の壁）"], [/Brüstung/g, "欄干"],
+const FS_JA = [[/Antoninus-Thermen/g, "アントニヌス浴場"], [/Tanitheiligtum/g, "タニトの聖域（トフェト）"],
+  [/nordwestlich der Großen Zisternen/g, "大貯水槽の北西"], [/Große Zisternen, nordwestlich von/g, "大貯水槽の北西"],
+  [/Bahnhof/g, "駅"], [/Wohnquartier/g, "住宅地"], [/Haus/g, "家"], [/Mauer/g, "壁"], [/Saal, vor Baptisterium/g, "洗礼堂の前の広間"],
+  [/Schicht des 4\. Jh\.s/g, "4世紀の層"], [/Gymnasium/g, "高校"], [/sog\. Thermen des Scorpianus/g, "いわゆるスコルピアヌスの浴場"],
+  [/Amphitheater/g, "円形闘技場"], [/Kapitol/g, "カピトリウム"], [/Podium/g, "ポディウム（最前列の壁）"], [/Brüstung/g, "欄干"],
   [/Forum/g, "広場"], [/Zisterne/g, "貯水槽"], [/Thermen/g, "浴場"], [/, bei/g, "の近く"], [/sekundär verwendet/g, "転用"]];
 const fsJa = s => FS_JA.reduce((t, [re, ja]) => t.replace(re, ja), s).replace(/, /g, "・");
 const thumb = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${f}?width=${w}`;
@@ -160,7 +166,7 @@ function showBuilding(id) {
     <span class="kind"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.kind_ja)}${b.la ? ` · <i>${esc(b.la)}</i>` : ""}${b.date ? ` · ${esc(b.date)}` : ""}</span>
     ${b.img ? `<div class="photo"><a href="${filePage(b.img)}" target="_blank" rel="noopener"><img src="${thumb(b.img, 640)}" alt=""></a><a href="${filePage(b.img)}" target="_blank" rel="noopener">写真：Wikimedia Commons（作者・ライセンスはリンク先）↗</a></div>` : ""}
     <p>${esc(b.desc)}</p>
-    <div class="src">出典：${b.src.map(esc).join("、")} · <a style="color:var(--accent)" href="https://www.wikidata.org/wiki/${b.wikidata}" target="_blank" rel="noopener">Wikidata ${b.wikidata} ↗</a>${b.wd_label ? `（${esc(b.wd_label)}）` : ""}</div>
+    <div class="src">出典：${b.src.map(esc).join("、")}${b.wikidata ? ` · <a style="color:var(--accent)" href="https://www.wikidata.org/wiki/${b.wikidata}" target="_blank" rel="noopener">Wikidata ${b.wikidata} ↗</a>${b.wd_label ? `（${esc(b.wd_label)}）` : ""}` : ""}</div>
     <div class="src">形：${b.outline ? esc(b.outline) + " の遺構の図形" : "輪郭の記録なし（Wikidata の位置）"}</div>
     ${overlayHtml((S.overlays || []).filter(o => o.building === b.id))}
     <h2>この建物で出た碑文（${b.inscriptions.length}件）</h2>
@@ -169,10 +175,19 @@ function showBuilding(id) {
     ${findsHtml(b.finds)}`;
   document.getElementById("body").scrollTop = 0;
   document.getElementById("ov").onclick = overview;
-  const ll = b.label;
-  map.easeTo({ center: ll, zoom: Math.max(map.getZoom(), 17), duration: 900 });
+  const bb = boundsOf(S.features.features.filter(f => f.properties.b === id));
+  const big = bb.getNorthEast().distanceTo(bb.getSouthWest()) > 150;
+  if (big) map.fitBounds(bb, { padding: 60, maxZoom: 18, duration: 900 });
+  else map.easeTo({ center: b.label, zoom: Math.max(map.getZoom(), 17), duration: 900 });
 }
 
+// Bounds of features of any geometry type (points, outlines, multi-part outlines, lines).
+function boundsOf(features) {
+  const bb = new maplibregl.LngLatBounds();
+  const add = c => typeof c[0] === "number" ? bb.extend(c) : c.forEach(add);
+  features.forEach(f => add(f.geometry.coordinates));
+  return bb;
+}
 function setSelected(id) {
   for (const f of S.features.features) if (f.properties.b) map.setFeatureState({ source: "b", id: f.id }, { sel: f.properties.b === id });
 }
@@ -196,11 +211,14 @@ async function main() {
       },
       layers: [
         { id: "bg", type: "background", paint: { "background-color": "#d8c7a4" } },
-        { id: "relief", type: "color-relief", source: "dem", paint: { "color-relief-color": ["interpolate", ["linear"], ["elevation"], 40, "#cdbd96", 80, "#d9c9a3", 120, "#e6d8b5", 160, "#efe4c8"] } },
+        { id: "relief", type: "color-relief", source: "dem", paint: { "color-relief-color": ["interpolate", ["linear"], ["elevation"], -1, "#9db7c2", 2.5, "#c9b892", 20, "#cdbd96", 80, "#d9c9a3", 120, "#e6d8b5", 160, "#efe4c8"] } },
         { id: "hill", type: "hillshade", source: "dem", paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#5c4a33", "hillshade-highlight-color": "#fffaf0" } },
-        { id: "fill", type: "fill", source: "b", filter: ["==", ["geometry-type"], "Polygon"],
+        { id: "fill", type: "fill", source: "b", filter: ["match", ["geometry-type"], ["Polygon", "MultiPolygon"], true, false],
           paint: { "fill-color": color, "fill-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 0.85, ["==", ["get", "kind"], "unknown"], 0.35, 0.6] } },
-        { id: "edge", type: "line", source: "b", filter: ["==", ["geometry-type"], "Polygon"],
+        { id: "line", type: "line", source: "b", filter: ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false],
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": color, "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 6, 4] } },
+        { id: "edge", type: "line", source: "b", filter: ["match", ["geometry-type"], ["Polygon", "MultiPolygon"], true, false],
           paint: { "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#1b1712", "#3d3022"], "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 2.5, 1],
             "line-dasharray": ["case", ["==", ["get", "kind"], "unknown"], ["literal", [3, 2]], ["literal", [1, 0]]] } },
         { id: "pt", type: "circle", source: "b", filter: ["==", ["geometry-type"], "Point"],
@@ -214,7 +232,7 @@ async function main() {
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
-  for (const l of ["fill", "pt", "lab"]) {
+  for (const l of ["fill", "line", "pt", "lab"]) {
     map.on("click", l, e => { const b = e.features[0].properties.b; if (b) showBuilding(b); });
     map.on("mouseenter", l, e => { map.getCanvas().style.cursor = e.features[0].properties.b ? "pointer" : ""; });
     map.on("mouseleave", l, () => { map.getCanvas().style.cursor = ""; });
@@ -226,9 +244,8 @@ async function main() {
   });
   map.on("mouseleave", "fill", () => pop.remove());
   // Frame every building and remain at first.
-  const bb = new maplibregl.LngLatBounds();
-  for (const f of S.features.features) (f.geometry.type === "Point" ? [[f.geometry.coordinates]] : f.geometry.coordinates).flat().forEach(c => bb.extend(c));
-  map.fitBounds(bb, { padding: 50, duration: 0 });
+  // (lines such as an aqueduct run out of the city: framed on the buildings without them)
+  map.fitBounds(boundsOf(S.features.features.filter(f => !f.geometry.type.includes("Line"))), { padding: 50, duration: 0 });
   map.on("load", () => {
     for (const o of S.overlays || []) {
       map.addSource("ov-" + o.id, { type: "image", url: `data/sites/${o.file}`, coordinates: o.corners });

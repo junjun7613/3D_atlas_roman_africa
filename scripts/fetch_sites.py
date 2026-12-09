@@ -8,7 +8,7 @@
 
 The build reads only these files, so the detail maps do not depend on the services being up.
 
-Run: python3 scripts/fetch_sites.py [site ...]
+Run: python3 scripts/fetch_sites.py [site ...] [--keep-osm]
 """
 import json
 import sys
@@ -69,12 +69,16 @@ def wikidata(site):
 
 
 def main():
-    for key in sys.argv[1:] or SITES:
+    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    for key in [a for a in sys.argv[1:] if not a.startswith("--")] or SITES:
         site = SITES[key]
         out = ROOT / "raw" / "sites" / key
         out.mkdir(parents=True, exist_ok=True)
-        osm = overpass(site["box"])
-        (out / "osm.json").write_text(json.dumps(osm, ensure_ascii=False))
+        if "--keep-osm" in flags and (out / "osm.json").exists():   # e.g. when only Wikidata failed
+            osm = json.loads((out / "osm.json").read_text())
+        else:
+            osm = overpass(site["box"])
+            (out / "osm.json").write_text(json.dumps(osm, ensure_ascii=False))
         wd = wikidata(site)
         (out / "wikidata.json").write_text(json.dumps(wd, ensure_ascii=False, indent=1))
         print(f"{key}: OSM {len(osm['elements'])} elements, Wikidata {len(wd['places'])} places, {len(wd['finds'])} finds")
