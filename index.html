@@ -92,7 +92,9 @@
   #voyage iframe { border: 0; width: 100%; flex: 1; min-height: 0; display: block; background: #1b1712; }
   #detail button.look { margin: 2px 0 10px; width: 100%; background: #3a2e1c; color: var(--text); border: 1px solid var(--accent);
     border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
-  #detail button.look:hover { background: #4a3a22; }
+  #detail button.look:hover, #detail a.look:hover { background: #4a3a22; }
+  #detail a.look.site { display: block; margin: 0 0 10px; background: #3a2e1c; color: var(--text); border: 1px solid var(--accent); border-radius: 6px;
+    padding: 6px 10px; font-size: 13px; text-align: center; text-decoration: none; }
   /* Look-around mode: compass strip on top, controls at the bottom. */
   body.looking aside { display: none; }
   body.looking #map canvas { cursor: grab; }
@@ -764,6 +766,9 @@ map.on("load", async () => {
   map.addSource("roads", { type: "geojson", data: rd });
   map.addSource("bounds", { type: "geojson", data: bd });
   map.addSource("places", { type: "geojson", data: pl });
+  // ?place=<Pleiades id> (the detail maps link back with it): open that place's panel once the map is ready.
+  const want = new URLSearchParams(location.search).get("place");
+  if (want) { const f = places.find(f => String(f.properties.id) === want); if (f) map.once("idle", () => select(f.id, 13)); }
 
   map.addSource("palaeo", { type: "geojson", data: pa });
   palaeoFC = pa;
@@ -1160,6 +1165,8 @@ function showRoad(p) {
 }
 
 let selected = null;
+// Places with a city detail map (site.html, data/sites/<key>.json from scripts/build_sites.py), by Pleiades id.
+const SITE_PAGES = { "315247": "uthina" };
 function select(id, zoom) {
   highlightRegion(null);
   if (selected !== null) map.setFeatureState({ source: "places", id: selected }, { selected: false });
@@ -1184,6 +1191,7 @@ function select(id, zoom) {
     ${p.description ? `<p>${esc(p.description)}</p>` : ""}
     ${textsHtml(textsByPlace.get(String(p.id)))}
     <button class="look" data-look="${id}">◎ この場所から周囲を見渡す</button>
+    ${SITE_PAGES[p.id] ? `<a class="look site" href="site.html?site=${SITE_PAGES[p.id]}">▦ 詳細マップへ（建物・碑文・出土物）</a>` : ""}
     <div class="tripset"><button data-trip="from" data-id="${id}">旅の出発地にする</button><button data-trip="to" data-id="${id}">目的地にする</button></div>
     <a class="pl" href="https://pleiades.stoa.org/places/${p.id}" target="_blank" rel="noopener">Pleiades ${p.id} で典拠を見る ↗</a>
     <p style="font-size:11px;color:var(--muted)">Pleiades 編集者: ${esc(p.authors)}</p>`;
