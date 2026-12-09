@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>詳細マップ · Africa Proconsularis 3D Atlas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.20.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.20.0/dist/maplibre-gl.js"></script>
+<style>
+  :root {
+    --bg: #1b1712; --panel: rgba(32, 27, 21, 0.95); --line: #4a3f31;
+    --text: #efe6d6; --muted: #b3a58e; --accent: #d9a441;
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+  #map { position: absolute; inset: 0 400px 0 0; }
+  aside { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; background: var(--panel); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; }
+  header { padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+  header a.back { color: var(--accent); font-size: 12px; text-decoration: none; }
+  header a.back:hover { text-decoration: underline; }
+  h1 { font: 600 20px/1.25 "Palatino", "Georgia", serif; margin: 6px 0 0; }
+  h1 small { display: block; font: 12px/1.5 "Hiragino Sans", system-ui, sans-serif; color: var(--muted); margin-top: 2px; }
+  #body { overflow-y: auto; padding: 4px 18px 20px; flex: 1; }
+  h2 { font-size: 11px; letter-spacing: .1em; color: var(--muted); margin: 18px 0 6px; font-weight: 600; }
+  h3 { font: 600 18px/1.3 "Palatino", "Georgia", serif; margin: 12px 0 2px; }
+  p { font-size: 13px; line-height: 1.7; margin: 6px 0; }
+  .src { font-size: 11px; color: var(--muted); }
+  .kind { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .sw { width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,.4); flex: none; }
+  ul.blist { list-style: none; padding: 0; margin: 0; }
+  ul.blist li { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 5px; cursor: pointer; font-size: 13.5px; }
+  ul.blist li:hover { background: #2e261c; }
+  ul.blist li .n { margin-left: auto; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .pill { display: inline-block; padding: 0 6px; border-radius: 8px; background: #3a2e1c; color: var(--accent); font-size: 11px; margin-left: 4px; }
+  .back2 { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 10px 0 0; font-size: 12.5px; }
+  .photo { margin: 10px 0 4px; }
+  .photo img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #120f0b; display: block; }
+  .photo a { font-size: 11px; color: var(--muted); }
+  .item { border-top: 1px solid var(--line); padding: 8px 0; font-size: 12.5px; }
+  .item .when { color: var(--accent); font-weight: 600; }
+  .item .meta { color: var(--muted); font-size: 11.5px; margin-left: 6px; }
+  .item .txt { font-family: "Palatino", "Georgia", serif; font-size: 13px; line-height: 1.55; margin: 4px 0; overflow-wrap: anywhere; }
+  .item a { color: var(--accent); font-size: 11.5px; margin-right: 8px; }
+  .find { display: grid; grid-template-columns: 96px 1fr; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; font-size: 12.5px; }
+  .find img { width: 96px; height: 72px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); background: #120f0b; }
+  .find b { display: block; font-size: 13px; }
+  .find a { color: var(--accent); font-size: 11.5px; margin-right: 8px; }
+  .find .meta { color: var(--muted); font-size: 11.5px; }
+  .note { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; }
+  .ovrow { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; cursor: pointer; }
+  .ovrow input[type=range] { flex: 1; accent-color: var(--accent); }
+  .legend2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 11.5px; margin: 6px 0; color: var(--text); }
+  .legend2 b { display: inline-block; min-width: 26px; color: var(--accent); font-family: "Palatino", serif; }
+  footer { border-top: 1px solid var(--line); padding: 8px 18px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .maplibregl-popup-content { background: var(--panel); color: var(--text); font-size: 12.5px; padding: 6px 10px; border: 1px solid var(--line); }
+  .maplibregl-popup-tip { display: none; }
+  @media (max-width: 800px) { #map { inset: 0 0 45% 0; } aside { top: 55%; width: 100%; border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<aside>
+  <header>
+    <a class="back" id="back" href="index.html">← アトラスに戻る</a>
+    <h1 id="title">詳細マップ<small></small></h1>
+  </header>
+  <div id="body"></div>
+  <footer id="foot"></footer>
+</aside>
+<script>
+// City detail map: buildings (outline from OSM where one is mapped, else a point), each with its description,
+// the inscriptions found in it (EDH findspot) and the finds whose place of discovery is recorded (Wikidata).
+// Data: data/sites/<site>.json, built by scripts/build_sites.py.
+const KIND = {
+  temple: ["神殿", "#c0574a"], spectacle: ["見世物の施設", "#d9873a"], baths: ["浴場", "#4f8fb8"],
+  house: ["邸宅", "#8f9a52"], water: ["水道・貯水", "#5fb3b0"], bridge: ["橋", "#a08f74"], ruin: ["遺構", "#b59f7c"],
+  unknown: ["名称未同定の遺構（OSM）", "#7d725f"],
+};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const yr = y => y < 0 ? `前${-y}年` : `${y}年`;
+const when = (a, b) => a == null ? "年代不明" : a === b ? yr(a) : `${yr(a)}–${b < 0 ? -b : b}年`;
+// EDH findspots are in German: the usual words in Japanese, the original kept in the tooltip.
+const FS_JA = [[/Amphitheater/g, "円形闘技場"], [/Kapitol/g, "カピトリウム"], [/Podium/g, "ポディウム（最前列の壁）"], [/Brüstung/g, "欄干"],
+  [/Forum/g, "広場"], [/Zisterne/g, "貯水槽"], [/Thermen/g, "浴場"], [/, bei/g, "の近く"], [/sekundär verwendet/g, "転用"]];
+const fsJa = s => FS_JA.reduce((t, [re, ja]) => t.replace(re, ja), s).replace(/, /g, "・");
+const thumb = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${f}?width=${w}`;
+const filePage = f => `https://commons.wikimedia.org/wiki/File:${f}`;
+
+const key = new URLSearchParams(location.search).get("site") || "uthina";
+let S = null, map = null, hover = null;
+
+function inscrHtml(list) {
+  if (!list.length) return `<p class="note">記録のある碑文はありません。</p>`;
+  return list.map(i => `<div class="item"><span class="when">${when(i.nb, i.na)}</span><span class="meta">${esc(i.type || "種類不明")}${i.findspot ? ` · 出土：<span title="EDH: ${esc(i.findspot)}">${esc(fsJa(i.findspot))}</span>` : ""}</span>
+    <div class="txt">${esc(i.text) || "<span class='note'>（本文はリンク先）</span>"}</div>
+    ${i.edh ? `<a href="https://edh.ub.uni-heidelberg.de/edh/inschrift/${encodeURIComponent(i.edh)}" target="_blank" rel="noopener">EDH ${esc(i.edh)} ↗</a>` : ""}${i.edcs ? `<a href="https://db.edcs.eu/epigr/epi_url.php?s_sprache=en&p_edcs_id=${encodeURIComponent(i.edcs)}" target="_blank" rel="noopener">${esc(i.edcs)} ↗</a>` : ""}</div>`).join("");
+}
+function findsHtml(list) {
+  if (!list.length) return `<p class="note">出土場所が記録された出土物は見つかっていません（Wikidata）。</p>`;
+  return list.map(f => `<div class="find">${f.img ? `<a href="${filePage(f.img)}" target="_blank" rel="noopener"><img loading="lazy" src="${thumb(f.img, 200)}" alt=""></a>` : "<div></div>"}
+    <div><b>${esc(f.fr || f.name)}</b><span class="meta">${esc(f.type || "")}${f.date ? ` · ${esc(f.date)}年ごろ` : ""}</span>
+    <div class="meta">${esc(f.collection || "")}${f.inv ? ` · ${esc(f.inv)}` : ""}</div>
+    <div class="meta">${esc(f.where)}</div>
+    <a href="https://www.wikidata.org/wiki/${f.wikidata}" target="_blank" rel="noopener">Wikidata ${f.wikidata} ↗</a>${f.img ? `<a href="${filePage(f.img)}" target="_blank" rel="noopener">画像（ライセンスはリンク先）↗</a>` : ""}</div></div>`).join("");
+}
+const count = b => `${b.inscriptions.length ? `碑文${b.inscriptions.length}` : ""}${b.inscriptions.length && b.finds.length ? " · " : ""}${b.finds.length ? `出土物${b.finds.length}` : ""}`;
+
+function overview() {
+  setSelected(null);
+  const n = S.buildings.reduce((a, b) => a + b.inscriptions.length, 0) + S.unlocated.reduce((a, u) => a + u.inscriptions.length, 0);
+  document.getElementById("body").innerHTML = `
+    <p>${esc(S.intro)}</p><div class="src">出典：${S.intro_src.map(esc).join("、")}</div>
+    ${overlayHtml()}
+    <h2>建物と遺構</h2>
+    <ul class="blist">${S.buildings.map(b => `<li data-b="${b.id}"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.name)}${b.outline ? "" : `<span class="pill">位置のみ</span>`}<span class="n">${count(b)}</span></li>`).join("")}</ul>
+    <div class="legend">${Object.entries(KIND).map(([k, [ja, c]]) => `<span class="kind"><span class="sw" style="background:${c}"></span>${ja}</span>`).join("")}</div>
+    <p class="note">輪郭は OpenStreetMap の遺構の図形（名前の付いていないもの）を、Wikidata の文化財の位置で同定したもの。測量図ではない。灰色は何の建物か同定できていない遺構。「位置のみ」は輪郭の記録がなく、登録された位置を点で示す。</p>
+    <h2>位置の記録がない建物</h2>
+    ${S.unlocated.map(u => `<div class="item"><b>${esc(u.name)}</b>${u.inscriptions.length ? `<span class="pill">碑文${u.inscriptions.length}</span>` : ""}<p style="margin:3px 0">${esc(u.desc)}</p><div class="src">出典：${u.src.map(esc).join("、")}</div>${u.inscriptions.length ? inscrHtml(u.inscriptions) : ""}</div>`).join("")}
+    <h2>出土場所の記録がない碑文（${S.inscriptions.length}件 / 年代のある碑文 計${n + S.inscriptions.length}件）</h2>
+    ${inscrHtml(S.inscriptions)}
+    <p class="note">LIRE（年代のある碑文）に含まれるものだけ。年代のない碑文は EDCS で「Uthina」を検索すると見られる。</p>
+    <h2>建物のわからない出土物</h2>
+    ${findsHtml(S.finds)}`;
+  document.getElementById("body").scrollTop = 0;
+}
+
+// Old plans laid over the map (image source with fitted corners); state kept across the panels.
+const ov = { on: {}, opacity: 0.85 };
+function overlayHtml(list = S.overlays || []) {
+  if (!list.length) return "";
+  return `<h2>古い平面図を重ねる</h2>` + list.map(o => `
+    <label class="ovrow"><input type="checkbox" data-ov="${o.id}" ${ov.on[o.id] ? "checked" : ""}> ${esc(o.title)}</label>
+    <div class="ovbody" ${ov.on[o.id] ? "" : "hidden"}>
+      <label class="ovrow">濃さ <input type="range" min="0.2" max="1" step="0.05" value="${ov.opacity}" data-op="${o.id}"></label>
+      ${o.legend.length ? `<div class="legend2">${o.legend.map(([k, t]) => `<div><b>${esc(k)}</b>${esc(t)}</div>`).join("")}</div>` : ""}
+      <p class="note">${esc(o.cite)}。スキャン：${esc(o.scan)}。紙の白を透明にして重ねている。位置合わせ：${esc(o.how)}
+      ${o.residual_m ? `基準点のずれ ${Object.values(o.residual_m).join("・")} m、縮尺 ${o.m_per_px} m/画素（図の目盛りでは ${o.scale_bar_m_per_px.toFixed(3)}）。` : ""}</p>
+    </div>`).join("");
+}
+function setOverlay(id, on) {
+  ov.on[id] = on;
+  map.setLayoutProperty("ov-" + id, "visibility", on ? "visible" : "none");
+  const o = S.overlays.find(o => o.id === id);
+  if (on && o.building) {   // a building's own plan: go to it
+    const bb = new maplibregl.LngLatBounds(); o.corners.forEach(c => bb.extend(c));
+    map.fitBounds(bb, { padding: 40, maxZoom: 20, duration: 900 });
+  }
+}
+function showBuilding(id) {
+  const b = S.buildings.find(x => x.id === id); if (!b) return;
+  setSelected(id);
+  document.getElementById("body").innerHTML = `
+    <button class="back2" id="ov">← ${esc(S.title_ja)}の概要</button>
+    <h3>${esc(b.name)}</h3>
+    <span class="kind"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.kind_ja)}${b.la ? ` · <i>${esc(b.la)}</i>` : ""}${b.date ? ` · ${esc(b.date)}` : ""}</span>
+    ${b.img ? `<div class="photo"><a href="${filePage(b.img)}" target="_blank" rel="noopener"><img src="${thumb(b.img, 640)}" alt=""></a><a href="${filePage(b.img)}" target="_blank" rel="noopener">写真：Wikimedia Commons（作者・ライセンスはリンク先）↗</a></div>` : ""}
+    <p>${esc(b.desc)}</p>
+    <div class="src">出典：${b.src.map(esc).join("、")} · <a style="color:var(--accent)" href="https://www.wikidata.org/wiki/${b.wikidata}" target="_blank" rel="noopener">Wikidata ${b.wikidata} ↗</a>${b.wd_label ? `（${esc(b.wd_label)}）` : ""}</div>
+    <div class="src">形：${b.outline ? esc(b.outline) + " の遺構の図形" : "輪郭の記録なし（Wikidata の位置）"}</div>
+    ${overlayHtml((S.overlays || []).filter(o => o.building === b.id))}
+    <h2>この建物で出た碑文（${b.inscriptions.length}件）</h2>
+    ${b.inscriptions.length ? `<p class="note">EDH の出土場所の記録で、この建物と結び付けたもの。</p>` : ""}${inscrHtml(b.inscriptions)}
+    <h2>出土物（${b.finds.length}件）</h2>
+    ${findsHtml(b.finds)}`;
+  document.getElementById("body").scrollTop = 0;
+  document.getElementById("ov").onclick = overview;
+  const ll = b.label;
+  map.easeTo({ center: ll, zoom: Math.max(map.getZoom(), 17), duration: 900 });
+}
+
+function setSelected(id) {
+  for (const f of S.features.features) if (f.properties.b) map.setFeatureState({ source: "b", id: f.id }, { sel: f.properties.b === id });
+}
+
+async function main() {
+  S = await (await fetch(`data/sites/${key}.json`)).json();
+  document.title = `${S.title} · 詳細マップ`;
+  document.getElementById("title").innerHTML = `${esc(S.title)}<small>${esc(S.title_ja)} · 建物・碑文・出土物</small>`;
+  document.getElementById("back").href = `index.html?place=${S.pleiades}`;
+  document.getElementById("foot").innerHTML = S.sources.map(esc).join("<br>") + "<br>地形：Mapzen Terrain Tiles（AWS Open Data）";
+  const labels = { type: "FeatureCollection", features: S.buildings.map(b => ({ type: "Feature", geometry: { type: "Point", coordinates: b.label }, properties: { b: b.id, name: b.name, kind: b.kind, n: count(b) } })) };
+  const color = ["match", ["get", "kind"], ...Object.entries(KIND).flatMap(([k, [, c]]) => [k, c]), "#999"];
+  map = new maplibregl.Map({
+    container: "map", center: S.center, zoom: S.zoom, maxZoom: 21, minZoom: 13, attributionControl: false,
+    style: {
+      version: 8, glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
+      sources: {
+        dem: { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 15, tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"] },
+        b: { type: "geojson", data: S.features },
+        l: { type: "geojson", data: labels },
+      },
+      layers: [
+        { id: "bg", type: "background", paint: { "background-color": "#d8c7a4" } },
+        { id: "relief", type: "color-relief", source: "dem", paint: { "color-relief-color": ["interpolate", ["linear"], ["elevation"], 40, "#cdbd96", 80, "#d9c9a3", 120, "#e6d8b5", 160, "#efe4c8"] } },
+        { id: "hill", type: "hillshade", source: "dem", paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#5c4a33", "hillshade-highlight-color": "#fffaf0" } },
+        { id: "fill", type: "fill", source: "b", filter: ["==", ["geometry-type"], "Polygon"],
+          paint: { "fill-color": color, "fill-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 0.85, ["==", ["get", "kind"], "unknown"], 0.35, 0.6] } },
+        { id: "edge", type: "line", source: "b", filter: ["==", ["geometry-type"], "Polygon"],
+          paint: { "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#1b1712", "#3d3022"], "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 2.5, 1],
+            "line-dasharray": ["case", ["==", ["get", "kind"], "unknown"], ["literal", [3, 2]], ["literal", [1, 0]]] } },
+        { id: "pt", type: "circle", source: "b", filter: ["==", ["geometry-type"], "Point"],
+          paint: { "circle-color": color, "circle-radius": ["case", ["boolean", ["feature-state", "sel"], false], 10, 7], "circle-stroke-color": "#1b1712", "circle-stroke-width": 1.5 } },
+        { id: "lab", type: "symbol", source: "l",
+          layout: { "text-field": ["format", ["get", "name"], {}, ["case", ["!=", ["get", "n"], ""], ["concat", "\n", ["get", "n"]], ""], { "font-scale": 0.78 }],
+            "text-font": ["Open Sans Semibold"], "text-size": 13, "text-offset": [0, 0], "text-allow-overlap": false, "text-variable-anchor": ["center", "top", "bottom"], "text-radial-offset": 0.9 },
+          paint: { "text-color": "#1b1712", "text-halo-color": "rgba(255,250,236,.9)", "text-halo-width": 1.6 } },
+      ],
+    },
+  });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
+  map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+  for (const l of ["fill", "pt", "lab"]) {
+    map.on("click", l, e => { const b = e.features[0].properties.b; if (b) showBuilding(b); });
+    map.on("mouseenter", l, e => { map.getCanvas().style.cursor = e.features[0].properties.b ? "pointer" : ""; });
+    map.on("mouseleave", l, () => { map.getCanvas().style.cursor = ""; });
+  }
+  const pop = new maplibregl.Popup({ closeButton: false, offset: 8 });
+  map.on("mousemove", "fill", e => {
+    const p = e.features[0].properties;
+    if (p.kind === "unknown") pop.setLngLat(e.lngLat).setHTML(`名称未同定の遺構<br><span style="color:var(--muted)">${esc(p.osm)}</span>`).addTo(map); else pop.remove();
+  });
+  map.on("mouseleave", "fill", () => pop.remove());
+  // Frame every building and remain at first.
+  const bb = new maplibregl.LngLatBounds();
+  for (const f of S.features.features) (f.geometry.type === "Point" ? [[f.geometry.coordinates]] : f.geometry.coordinates).flat().forEach(c => bb.extend(c));
+  map.fitBounds(bb, { padding: 50, duration: 0 });
+  map.on("load", () => {
+    for (const o of S.overlays || []) {
+      map.addSource("ov-" + o.id, { type: "image", url: `data/sites/${o.file}`, coordinates: o.corners });
+      map.addLayer({ id: "ov-" + o.id, type: "raster", source: "ov-" + o.id, layout: { visibility: "none" },
+        paint: { "raster-opacity": ov.opacity, "raster-fade-duration": 0 } }, "lab");
+    }
+    overview(); const h = location.hash.slice(1); if (h) showBuilding(h);
+  });
+  document.getElementById("body").addEventListener("click", e => { const li = e.target.closest("li[data-b]"); if (li) showBuilding(li.dataset.b); });
+  document.getElementById("body").addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.ov) { setOverlay(t.dataset.ov, t.checked); t.closest("label").nextElementSibling.hidden = !t.checked; }
+  });
+  document.getElementById("body").addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.op) { ov.opacity = +t.value; map.setPaintProperty("ov-" + t.dataset.op, "raster-opacity", ov.opacity); }
+  });
+}
+main();
+</script>
+</body>
+</html>
