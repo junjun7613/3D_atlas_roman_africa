@@ -1166,7 +1166,7 @@ function showRoad(p) {
 
 let selected = null;
 // Places with a city detail map (site.html, data/sites/<key>.json from scripts/build_sites.py), by Pleiades id.
-const SITE_PAGES = { "315247": "uthina" };
+const SITE_PAGES = { "315247": "uthina", "314921": "carthago" };
 function select(id, zoom) {
   highlightRegion(null);
   if (selected !== null) map.setFeatureState({ source: "places", id: selected }, { selected: false });
