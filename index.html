@@ -770,12 +770,17 @@ map.on("load", async () => {
   await EDIT.init();
   applyPlaceOps(pl, await EDIT.ops("places"));
   EDIT.widget(document.getElementById("edit-login"));
-  if (EDIT.editor) document.getElementById("edit-login").insertAdjacentHTML("beforeend", ` · <a href="#" data-add-place>＋ 地点を追加</a>`);
+  if (EDIT.editor) document.getElementById("edit-login").insertAdjacentHTML("beforeend", ` · <a href="#" data-add-place>＋ 地点を追加</a> · <a href="#" data-add-ms>＋ 里程標を追加</a>`);
   pl.features.forEach((f, i) => { f.id = i; });
   milestones = ms.features;
   texts = await fetch("data/texts.json").then(r => r.json()).catch(() => texts);
   regionsFC = await fetch("data/regions.geojson").then(r => r.json()).catch(() => regionsFC);
   inscriptions = (await fetch("data/inscriptions.geojson").then(r => r.json()).catch(() => ({ features: [] }))).features;
+  // expert additions: classical passages, milestones, inscriptions, finds (data/edits/, edit.js)
+  {
+    const [tOps, mOps, iOps, fOps] = await Promise.all(["texts", "milestones", "inscriptions", "finds"].map(f => EDIT.ops(f)));
+    applyTextOps(tOps); applyMilestoneOps(mOps); applyInscrOps(iOps); applyFindOps(fOps);
+  }
   for (const t of texts.passages) for (const id of t.places) {
     if (!textsByPlace.has(id)) textsByPlace.set(id, []);
     textsByPlace.get(id).push(t);
@@ -1048,7 +1053,7 @@ function buildControls() {
   results.addEventListener("click", e => { const li = e.target.closest("li[data-id]"); if (li) select(+li.dataset.id); });
   document.querySelector("#detail .close").addEventListener("click", () => select(null));
   document.getElementById("detail").addEventListener("click", e => {
-    const b = e.target.closest("button.look"); if (b) enterLook(+b.dataset.look);
+    const b = e.target.closest("button.look[data-look]"); if (b) enterLook(+b.dataset.look);
     const t = e.target.closest("button[data-trip]"); if (t) setTripEnd(t.dataset.trip, +t.dataset.id);
   });
   initLook();
@@ -1137,8 +1142,9 @@ function textsHtml(list) {
   return `<h4 class="tx">古典文献（${list.length}）</h4>` + list.map(t => `<div class="tx-item">
     <div class="tx-h"><b>${esc(t.title)}</b><i>${esc(t.theme)}</i><span>${esc(t.work)} ${esc(t.cite)}</span></div>
     <p>${esc(t.summary)}</p>${t.note ? `<p class="tx-note">注: ${esc(t.note)}</p>` : ""}
-    <details><summary>原文（${t.author === "strabo" ? "ギリシア語" : "ラテン語"}、Perseus）</summary><div class="tx-o">${esc(t.original)}</div></details>
-    <div class="ms-l"><a href="${esc(t.humanitext)}" target="_blank" rel="noopener">Humanitext で読む（日本語訳は AI による下訳）↗</a><a href="${esc(t.scaife)}" target="_blank" rel="noopener">Perseus ↗</a></div>
+    ${t.original ? `<details><summary>原文${t.op ? "" : `（${t.author === "strabo" ? "ギリシア語" : "ラテン語"}、Perseus）`}</summary><div class="tx-o">${esc(t.original)}</div></details>` : ""}
+    ${t.humanitext ? `<div class="ms-l"><a href="${esc(t.humanitext)}" target="_blank" rel="noopener">Humanitext で読む（日本語訳は AI による下訳）↗</a><a href="${esc(t.scaife)}" target="_blank" rel="noopener">Perseus ↗</a></div>` : ""}
+    ${EDIT.credit(t.edits)}
   </div>`).join("") + `<p style="font-size:11px;color:var(--muted)">要約はアトラス用に原文から作成したもので、翻訳ではありません。</p>`;
 }
 function showAnchorTexts(k) {
@@ -1177,13 +1183,13 @@ function showMilestones(i) {
   select(null);
   const f = milestones[i], p = f.properties, [lon, lat] = f.geometry.coordinates;
   const items = p.items.map(it => `<li><div class="ms-h"><b>${msYears(it.nb, it.na)}</b>${msMile(it)}</div>
-    <div class="ms-t">${esc(it.text)}</div><div class="ms-l">${msLinks(it)}</div></li>`).join("");
+    <div class="ms-t">${esc(it.text)}</div><div class="ms-l">${msLinks(it)}</div>${EDIT.credit(it.edits)}</li>`).join("");
   document.getElementById("detail-body").innerHTML = `
     <h3>里程標${p.n > 1 ? ` ${p.n}基` : ""}</h3>
     <div style="font-size:12px;color:var(--muted)">${esc(p.place) || "出土地点"}${p.ancient ? `（${esc(p.ancient)}）` : ""}</div>
     <dl>
       <dt>年代</dt><dd>${msYears(p.nb, p.na)}</dd>
-      <dt>道路から</dt><dd>${p.road < 1000 ? `${p.road} m` : `${(p.road / 1000).toFixed(1)} km`}（Itiner-e の最寄りの道）</dd>
+      <dt>道路から</dt><dd>${p.road == null ? "—" : p.road < 1000 ? `${p.road} m` : `${(p.road / 1000).toFixed(1)} km`}（Itiner-e の最寄りの道）</dd>
       <dt>座標</dt><dd>${lat.toFixed(4)}, ${lon.toFixed(4)}</dd>
     </dl>
     <ol class="ms">${items}</ol>
@@ -1268,7 +1274,9 @@ function select(id, zoom) {
     </dl>
     ${p.description ? `<p>${esc(p.description)}</p>` : ""}
     ${EDIT.credit(placeEdits.get(String(p.id)))}
-    ${EDIT.editor ? `<button class="edit-btn" data-edit-place="${id}">✎ 編集</button>` : ""}
+    ${EDIT.editor ? `<button class="edit-btn" data-edit-place="${id}">✎ 編集</button><button class="edit-btn" data-add-inscr="${id}">＋ 碑文</button><button class="edit-btn" data-add-find="${id}">＋ 出土物</button><button class="edit-btn" data-add-text="${id}">＋ 古典文献</button>` : ""}
+    ${(() => { const k = inscrNear(places[id].geometry.coordinates); return k < 0 ? "" : `<button class="look" data-inscr="${k}">▤ この地点の建築・奉献の碑文（${inscriptions[k].properties.n}件）</button>`; })()}
+    ${placeFindsHtml(placeFinds.get(String(p.id)))}
     ${textsHtml(textsByPlace.get(String(p.id)))}
     <button class="look" data-look="${id}">◎ この場所から周囲を見渡す</button>
     ${SITE_PAGES[p.id] ? `<a class="look site" href="site.html?site=${SITE_PAGES[p.id]}">▦ 詳細マップへ（建物・碑文・出土物）</a>` : ""}
@@ -1320,7 +1328,7 @@ function editPlace(id) {
   const values = f ? { ...Object.fromEntries(PLACE_FIELDS.map(k => [k, p[k] ?? ""])), coord: f.geometry.coordinates } : { category: "settlement" };
   document.getElementById("detail").style.display = "block";
   EDIT.form(document.getElementById("detail-body"), {
-    title: f ? `${p.title} を編集` : "地点を追加", fields: placeForm(), values, pickPoint,
+    title: f ? `${p.title} を編集` : "地点を追加", fields: placeForm(), values, pickPoint, sendAll: !f,
     onCancel: () => (f ? select(id) : select(null)),
     onSubmit: async ch => {
       const { src, note, ...set } = ch;
@@ -1330,8 +1338,119 @@ function editPlace(id) {
     },
   });
 }
+// Expert additions beyond the places (data/edits/<file>.json): text.add (a classical passage, on its places),
+// milestone.add and inscr.add (joined to the findspot within MS_JOIN_M / EP_JOIN_M, else a findspot of their own,
+// named after the nearest place), find.add (a find, listed on its place's panel).
+const MS_JOIN_M = 150, EP_JOIN_M = 1500, placeFinds = new Map();
+const nearestTitle = ll => { let best = 5000, t = ""; for (const f of places) { const d = distM(ll, f.geometry.coordinates); if (d < best) { best = d; t = f.properties.title; } } return t; };
+const inscrNear = ll => { let best = EP_JOIN_M, k = -1; inscriptions.forEach((f, i) => { const d = distM(ll, f.geometry.coordinates); if (d < best) { best = d; k = i; } }); return k; };
+function applyTextOps(ops) {
+  for (const op of ops) if (op.kind === "text.add") {
+    const s = op.set;
+    texts.passages.push({ id: op.id, author: "other", cite: s.cite || "", work: s.work || "", theme: s.theme || "", title: s.title || "", summary: s.summary || "",
+      note: s.textnote || "", places: (s.places || []).map(String), anchor: null, original: s.original || "", op: op.id, edits: [op] });
+  }
+}
+function applyMilestoneOps(ops) {
+  for (const op of ops) if (op.kind === "milestone.add") {
+    const s = op.set, it = { edcs: s.edcs || null, edh: s.edh || null, nb: s.nb ?? null, na: s.na ?? s.nb ?? null, mile: s.mile ?? null, mileHow: null,
+      caput: s.caput || null, text: s.text, op: op.id, edits: [op] };
+    let f = milestones.find(f => distM(f.geometry.coordinates, s.coord) < MS_JOIN_M);
+    if (!f) { f = { type: "Feature", geometry: { type: "Point", coordinates: s.coord }, properties: { n: 0, place: s.place || nearestTitle(s.coord), ancient: s.ancient || "", nb: null, na: null, road: null, items: [] } }; milestones.push(f); }
+    const p = f.properties; p.items.push(it); p.n++;
+    if (it.nb != null) { p.nb = p.nb == null ? it.nb : Math.min(p.nb, it.nb); p.na = p.na == null ? it.na : Math.max(p.na, it.na); }
+  }
+}
+function applyInscrOps(ops) {
+  for (const op of ops) if (op.kind === "inscr.add") {
+    const s = op.set, g = s.gods || [], e = s.emperors || [], w = s.buildings || [];
+    const it = { edcs: s.edcs || null, edh: s.edh || null, nb: s.nb, na: s.na ?? s.nb, head: s.head, by: s.by || [], text: s.text, op: op.id, edits: [op],
+      kinds: [...(g.length ? ["god"] : []), ...(e.length ? ["emperor"] : []), ...(w.length ? ["build"] : [])],
+      ...(g.length ? { g } : {}), ...(e.length ? { er: "to", e } : { e: [] }), ...(w.length ? { wa: "build", w } : {}) };
+    const k = inscrNear(s.coord);
+    const f = k >= 0 ? inscriptions[k] : (inscriptions.push({ type: "Feature", geometry: { type: "Point", coordinates: s.coord },
+      properties: { n: 0, label: nearestTitle(s.coord) || "（地点名なし）", place: "", items: [] } }), inscriptions[inscriptions.length - 1]);
+    f.properties.items.push(it); f.properties.items.sort((a, b) => a.nb - b.nb); f.properties.n++;
+  }
+}
+function applyFindOps(ops) {
+  for (const op of ops) if (op.kind === "find.add") {
+    const k = String(op.place);
+    if (!placeFinds.has(k)) placeFinds.set(k, []);
+    placeFinds.get(k).push({ ...op.set, op: op.id, edits: [op] });
+  }
+}
+function placeFindsHtml(list) {
+  if (!list?.length) return "";
+  return `<h4 class="tx">出土物（${list.length}）</h4>` + list.map(f => `<div class="tx-item"><div class="tx-h"><b>${esc(f.name)}</b><i>${esc(f.type || "")}</i>
+    <span>${f.date != null ? fmtYear(f.date) + "ごろ" : ""}</span></div>
+    ${f.collection ? `<p class="tx-note">所蔵：${esc(f.collection)}</p>` : ""}${f.desc ? `<p>${esc(f.desc)}</p>` : ""}
+    <div class="ms-l">${f.wikidata ? `<a href="https://www.wikidata.org/wiki/${encodeURIComponent(f.wikidata)}" target="_blank" rel="noopener">Wikidata ${esc(f.wikidata)} ↗</a>` : ""}${f.img ? `<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.img)}" target="_blank" rel="noopener">画像 ↗</a>` : ""}</div>
+    ${EDIT.credit(f.edits)}</div>`).join("");
+}
+// The forms of the additions; each sends one operation and reloads on the place (or the milestone's spot).
+function addForm(title, file, kind, fields, values, extra, back) {
+  document.getElementById("detail").style.display = "block";
+  EDIT.form(document.getElementById("detail-body"), {
+    title, fields, values, pickPoint, onCancel: back, sendAll: true,
+    onSubmit: async ch => {
+      const { src, note, ...set } = ch;
+      await EDIT.propose(file, { kind, ...extra, set, src, ...(note ? { note } : {}) });
+      const pid = extra.place || values._place;
+      location.href = pid ? `index.html?place=${encodeURIComponent(pid)}` : "index.html";
+    },
+  });
+}
+const NUM_HINT = "整数の年、紀元前は負";
+function addInscr(id) {
+  const f = places[id], pid = String(f.properties.id);
+  addForm(`${f.properties.title} に碑文を追加`, "inscriptions", "inscr.add", [
+    { k: "head", label: "見出し（日本語）", type: "text", req: true, hint: "例：ユピテルに奉献、浴場の修復" },
+    { k: "text", label: "本文（校訂、/ は改行）", type: "textarea", req: true },
+    { k: "nb", label: "年代の始まり", type: "number", req: true, hint: NUM_HINT }, { k: "na", label: "年代の終わり", type: "number", hint: NUM_HINT },
+    { k: "gods", label: "奉献された神（1行に1つ）", type: "list" }, { k: "emperors", label: "奉献・顕彰された皇帝（1行に1つ）", type: "list" },
+    { k: "buildings", label: "建設・修復された建物（1行に1つ）", type: "list" }, { k: "by", label: "寄進者・費用など（1行に1つ）", type: "list" },
+    { k: "edcs", label: "EDCS 番号", type: "text", hint: "例：EDCS-12345678" }, { k: "edh", label: "EDH 番号", type: "text", hint: "例：HD012345" },
+    { k: "coord", label: "出土地点", type: "point", req: true },
+  ], { coord: f.geometry.coordinates, _place: pid }, {}, () => select(id));
+}
+function addPlaceFind(id) {
+  const f = places[id], pid = String(f.properties.id);
+  addForm(`${f.properties.title} に出土物を追加`, "finds", "find.add", [
+    { k: "name", label: "名前", type: "text", req: true }, { k: "type", label: "種類", type: "text", hint: "例：モザイク、彫像、貨幣" },
+    { k: "date", label: "年代", type: "number", hint: NUM_HINT }, { k: "collection", label: "所蔵（博物館・番号）", type: "text" },
+    { k: "desc", label: "説明", type: "textarea" },
+    { k: "wikidata", label: "Wikidata（あれば）", type: "text", hint: "例：Q90490705" }, { k: "img", label: "Wikimedia Commons の画像ファイル名（あれば）", type: "text" },
+  ], {}, { place: pid }, () => select(id));
+}
+function addText(id) {
+  const f = places[id], pid = String(f.properties.id);
+  addForm(`${f.properties.title} に古典文献を追加`, "texts", "text.add", [
+    { k: "work", label: "著者と作品", type: "text", req: true, hint: "例：プトレマイオス『地理学』" },
+    { k: "cite", label: "箇所", type: "text", req: true, hint: "例：Ptol. Geog. 4.3.29" },
+    { k: "title", label: "見出し", type: "text", req: true }, { k: "theme", label: "主題", type: "text", hint: "例：地誌、産物、戦争" },
+    { k: "summary", label: "要約（日本語）", type: "textarea", req: true },
+    { k: "original", label: "原文", type: "textarea" }, { k: "textnote", label: "注（読者向け）", type: "text" },
+    { k: "places", label: "関係する地点（Pleiades ID、1行に1つ）", type: "list", req: true },
+  ], { places: [pid], _place: pid }, {}, () => select(id));
+}
+function addMilestone() {
+  addForm("里程標を追加", "milestones", "milestone.add", [
+    { k: "coord", label: "出土地点", type: "point", req: true },
+    { k: "place", label: "現在の地名", type: "text" }, { k: "ancient", label: "古代の地名", type: "text" },
+    { k: "text", label: "本文（校訂、/ は改行）", type: "textarea", req: true },
+    { k: "nb", label: "年代の始まり", type: "number", hint: NUM_HINT }, { k: "na", label: "年代の終わり", type: "number", hint: NUM_HINT },
+    { k: "mile", label: "マイル数", type: "number" },
+    { k: "caput", label: "起点", type: "select", options: [["", "（記載なし）"], ...Object.entries(CAPUT_JA)] },
+    { k: "edcs", label: "EDCS 番号", type: "text" }, { k: "edh", label: "EDH 番号", type: "text" },
+  ], {}, {}, () => select(null));
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-edit-place]"); if (b) editPlace(+b.dataset.editPlace);
+  const t = e.target.closest("[data-add-inscr],[data-add-find],[data-add-text]");
+  if (t) { const d = t.dataset; d.addInscr != null ? addInscr(+d.addInscr) : d.addFind != null ? addPlaceFind(+d.addFind) : addText(+d.addText); }
+  if (e.target.closest("[data-add-ms]")) { e.preventDefault(); addMilestone(); }
+  const ins = e.target.closest("[data-inscr]"); if (ins) showInscriptions(+ins.dataset.inscr, null);
   if (e.target.closest("[data-add-place]")) { e.preventDefault(); editPlace(null); }
 });
 
@@ -2259,7 +2378,7 @@ function epItemHtml(it, year) {
   return `<div class="ep-h"><b>${esc(it.head)}</b><span>${msYears(it.nb, it.na)}${year == null ? "" : `（${epWhen(it, year)}）`}</span></div>` +
     (it.by.length || cost ? `<div class="ep-by">${esc([...it.by, cost].filter(Boolean).join("・"))}</div>` : "") +
     (it.src ? `<div class="ep-src">建物・寄進・費用の読み取り: SPARQL エンドポイントの寄進の記述（AI 抽出・未校閲）</div>` : "") +
-    `<div class="ms-t">${esc(it.text)}</div><div class="ms-l">${msLinks(it)}</div>`;
+    `<div class="ms-t">${esc(it.text)}</div><div class="ms-l">${msLinks(it)}</div>${EDIT.credit(it.edits)}`;
 }
 // Keys an inscription is counted under: "e:" dedicated to (or for) an emperor or a woman of his house,
 // "g:" to a god, "w:" building work, "x:" gifts of money, food, oil or shows, "o:" none of these; with the

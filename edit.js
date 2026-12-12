@@ -52,8 +52,8 @@ const EDIT = {
   },
   // A form: fields [{ k, label, type: text|textarea|number|select|list|point, options: [[value, label]], req, hint }],
   // values; onSubmit(values) → a promise. A point field asks for a click on the map (pickPoint). The source (典拠)
-  // and the note on the edit are always asked.
-  form(el, { title, fields, values = {}, onSubmit, onCancel, pickPoint }) {
+  // and the note on the edit are always asked. sendAll (additions): every filled field is sent, prefilled or not.
+  form(el, { title, fields, values = {}, onSubmit, onCancel, pickPoint, sendAll = false }) {
     const all = [...fields, { k: "src", label: "典拠（文献・調査など）", type: "text", req: true, hint: "例：Poinssot 1958, p. 12; 2019年の現地調査" },
       { k: "note", label: "注記（変更の理由など、任意）", type: "textarea" }];
     const val = f => values[f.k] ?? (f.type === "list" ? [] : "");
@@ -89,8 +89,8 @@ const EDIT = {
         } else out[f.k] = raw;
       }
       // fields left as they were are not sent (an edit says only what it changes); src and note always
-      const changed = Object.fromEntries(Object.entries(out).filter(([k, v]) => k === "src" || k === "note" || JSON.stringify(v) !== JSON.stringify(values[k])));
-      if (Object.keys(changed).every(k => k === "src" || k === "note")) { msg.textContent = "変更がありません"; return; }
+      const changed = sendAll ? out : Object.fromEntries(Object.entries(out).filter(([k, v]) => k === "src" || k === "note" || JSON.stringify(v) !== JSON.stringify(values[k])));
+      if (!sendAll && Object.keys(changed).every(k => k === "src" || k === "note")) { msg.textContent = "変更がありません"; return; }
       fm.querySelector("[type=submit]").disabled = true; msg.textContent = "送っています…";
       try { await onSubmit(changed); msg.textContent = "送りました。"; }
       catch (err) { msg.textContent = `送れませんでした：${err.message}`; fm.querySelector("[type=submit]").disabled = false; }

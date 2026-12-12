@@ -218,7 +218,7 @@ const splitCh = ch => { const { src, note, ...set } = ch; return [set, { src, ..
 function editBuilding(id) {
   const b = id ? S.buildings.find(x => x.id === id) : null;
   EDIT.form(editTo(), {
-    title: b ? `${b.name} を編集` : "建物を追加", pickPoint,
+    title: b ? `${b.name} を編集` : "建物を追加", pickPoint, sendAll: !b,
     fields: [
       { k: "name", label: "名前（日本語）", type: "text", req: true },
       { k: "la", label: "ラテン語名など", type: "text" },
@@ -243,7 +243,7 @@ function editBuilding(id) {
 function addItem(what, bid) {
   const inscr = what === "inscr";
   EDIT.form(editTo(), {
-    title: inscr ? "碑文を追加" : "出土物を追加", pickPoint,
+    title: inscr ? "碑文を追加" : "出土物を追加", pickPoint, sendAll: true,
     fields: inscr ? [
       { k: "text", label: "本文（翻刻）", type: "textarea", req: true },
       { k: "nb", label: "年代の始まり（年）", type: "number" }, { k: "na", label: "年代の終わり（年）", type: "number" },
@@ -267,7 +267,7 @@ function linkItem(what, k) {
   EDIT.form(editTo(), {
     title: what === "inscr" ? `碑文 ${k.replace(/^\w+:/, "")} を建物に結び付ける` : `出土物 ${k} を建物に結び付ける`, pickPoint,
     fields: [{ k: "b", label: "建物", type: "select", options: bOptions(false) }],
-    values: {}, onCancel: overview,
+    values: {}, onCancel: overview, sendAll: true,
     onSubmit: async ch => {
       const [set, meta] = splitCh(ch), b = set.b || S.buildings[0].id;
       await sendOp({ kind: `${what}.link`, ...(what === "inscr" ? { key: k } : { wikidata: k }), b, ...meta }, b);
