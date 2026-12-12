@@ -16,6 +16,8 @@ Run: uv run --with pandas --with pyarrow python scripts/build_sites.py
 import json
 import math
 import re
+import struct
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +28,184 @@ FRW = lambda t: f"fr.wikipedia « {t} » (2026)"
 EN_WIKI = "en.wikipedia “Uthina”"
 
 SITES = {
+    "thugga": {
+        "pleiades": "315223",
+        "title": "Thugga",
+        "title_ja": "トゥッガ（ドゥッガ）",
+        "center": [9.2188, 36.4232], "zoom": 15.6,
+        "box": [36.4150, 9.2080, 36.4300, 9.2290],
+        "radius_km": 1.0,
+        "wikidata": ["Q32378"],
+        "lire_place": "Thugga",
+        "osm_match": False,
+        "osm_skip": ["way/204663468", "way/204663411", "way/204663413", "way/96369500", "way/204663407", "way/204663477", "way/204663434"],
+        # "from": the year a building is shown from in look mode (its date above, a reign's first year, a century's
+        # first quarter); buildings without stand with the Roman town.
+        # Camps 1995's plan after Poinssot, read off in scripts/data/thugga_plan.json and fitted to OSM (plan_fit)
+        "plan": "thugga_plan.json",
+        # the Thugga Survey's sites round the town (web/data/thugga_survey.geojson, scripts/build_thugga_survey.py)
+        "survey": {"file": "thugga_survey.geojson", "near_m": 1500,
+                   "cite": "Rus Africum – Thugga Survey（トレント大学・チュニジア国立遺産研究所、監修 M. de Vos Raaijmakers・R. Attoui）, https://rusafricum.org/en/thuggasurvey/, CC BY-SA 4.0"},
+        "plan_cite": "Plan de Dougga à l'époque romaine, d'après Cl. Poinssot (G. Camps, « Dougga », Encyclopédie berbère 16, 1995, doi:10.4000/encyclopedieberbere.2210)",
+        "intro": ("テブルスク（チュニジア北西部、ベジャ県）の近く、ハレド川の平野を見下ろす台地の斜面の町。ヌミディア名 TBGG で、前6世紀にさかのぼるとされ、"
+                  "ユネスコは「おそらく」ヌミディア王国の最初の都としている。前2世紀のアタバンの霊廟や、マシニッサの聖域が残る。"
+                  "205年にセプティミウス・セウェルスのもとで自治市（ムニキピウム）、"
+                  "261年にガリエヌスのもとで植民市になった。人口は多くて5,000人ほど。フォルムのまわりに神殿が集まり、劇場（3,500席）・浴場・貯水槽・凱旋門が残る。"
+                  "ビザンツ時代にフォルムの上に小さな砦が築かれた。保存の良さから1997年に世界遺産（75ha）。"),
+        "intro_src": [FRW("Dougga"), "G. Camps « Dougga », Encyclopédie berbère 16 (1995)"],
+        "buildings": [
+            {"id": "capitol", "from": 166, "name": "カピトリウム", "la": "Capitolium", "kind": "temple", "plan_no": "7",
+             "wikidata": "Q11680511", "osm": "way/96369465", "date": "166–167年ごろ",
+             "desc": "ユピテル・ユノ・ミネルウァのカピトリウムの三神の神殿。マルクス・アウレリウスとルキウス・ウェルスの安泰を祈る奉献があり、166–167年ごろに完成したとみられる。",
+             "src": [FRW("Dougga")]},
+            {"id": "forum", "name": "フォルム（広場）", "la": "Forum", "kind": "public", "plan_no": "8",
+             "wikidata": "Q555365", "osm": "way/96369446",
+             "desc": ("924m²の小さな広場で、保存の状態はまちまち。ビザンツ時代の砦がその多くを壊した。"
+                      "カピトリウムの裏にマシニッサの聖域がある。"),
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "rose", "name": "風配図の広場", "la": "Place de la Rose des vents", "kind": "public", "plan_no": "4",
+             "wikidata": "Q42608381",
+             "desc": "舗石に風の向きの名が刻まれていることからの名。メルクリウスの神殿に面し、トガを着た人の像がある。",
+             "src": [FRW("Dougga")]},
+            {"id": "mercury", "name": "メルクリウスの神殿", "kind": "temple", "plan_no": "5",
+             "wikidata": "Q35322666", "osm": "way/204663427",
+             "desc": "テッルスにも捧げられた、三つの神室をもつ神殿。1904–1908年に発掘・補強された。",
+             "src": [FRW("Dougga")]},
+            {"id": "macellum", "from": 50, "name": "市場（マケッルム）", "la": "Macellum", "kind": "public", "plan_no": "6",
+             "wikidata": "Q33994128", "osm": "way/204663422", "date": "1世紀半ば",
+             "desc": "35.5×28m の柱廊に囲まれた市場。1世紀半ばのもので、1918–1919年に発掘された。ビザンツの砦のために大部分が壊された。",
+             "src": [FRW("Dougga")]},
+            {"id": "tellus", "name": "テッルスの神殿", "kind": "temple", "plan_no": "12",
+             "wikidata": "Q35322622", "osm": "way/204663430",
+             "desc": "OpenStreetMap・Wikidata の名前による神殿（fr.wikipedia の記事には単独の項目がない）。",
+             "src": ["OpenStreetMap", "Wikidata"]},
+            {"id": "lacheb", "from": 164, "name": "ダル・ラシェブ", "la": "Dar Lacheb", "kind": "temple", "plan_no": "11",
+             "wikidata": "Q11916611", "osm": "way/96369429", "date": "164–166年",
+             "desc": "カピトリウムと同じ頃（164–166年）の、50mほど離れた建物。何の建物かははっきりせず、アスクレピオスの聖域とする説と神殿とする説（プワンソ）がある。",
+             "src": [FRW("Dougga")]},
+            {"id": "piete", "from": 117, "name": "アウグストゥスの敬虔の神殿", "la": "Pietas Augusta", "kind": "temple",
+             "wikidata": "Q33996482", "osm": "way/204663423", "date": "ハドリアヌス帝の時代",
+             "desc": "ハドリアヌス帝の時代に、カイウス・ポンペイウス・ナハニウスの寄進で建てられた。1631年にトマ・ダルコスが同定した。",
+             "src": [FRW("Dougga")]},
+            {"id": "caelestis", "from": 222, "name": "ユノ・カエレスティスの神殿", "la": "Templum Caelestis", "kind": "temple", "plan_no": "10",
+             "wikidata": "Q5397577", "osm": "way/96369380", "date": "222–235年",
+             "desc": ("セウェルス・アレクサンデル帝の時代（222–235年）に、クィントゥス・ガビニウス・ルフス・フェリクスが費用を出して建てた（銀像2体とあわせて3万5千セステルティウス）。"
+                      "図では半円形の囲いの中に立つ。神室は失われている。"),
+             "src": [FRW("Dougga"), "Camps 1995"], "findspot": r"Caelestis"},
+            {"id": "saturn", "from": 195, "name": "サトゥルヌスの神殿", "kind": "temple", "plan_no": "26",
+             "wikidata": "Q11951246", "osm": "way/96369519", "date": "セプティミウス・セウェルス帝の時代",
+             "desc": ("町の北東の端、崖の上の神殿。ルキウス・オクタウィウス・ウィクトル・ロスキアヌスの遺贈（少なくとも15万セステルティウス）で建てられ、"
+                      "より古いバアル・ハモンの聖域の上にある。"),
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "minerva", "from": 90, "name": "ミネルウァの神殿（I・II）", "kind": "temple", "plan_no": "32",
+             "wikidata": "Q9085741", "osm": ["way/96369463", "way/204663428"],
+             "desc": "1世紀末の第1の神殿（町の保護者の寄進）と、アントニヌス・ピウス帝の時代に女神官ユリア・パウラ・ラエナティアナが建てた第2の神殿。アイン・ミゼブの貯水槽の近く。",
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "pluto", "name": "プルトンの神殿（とされる）", "kind": "temple", "plan_no": "23",
+             "wikidata": "Q9085753", "osm": "way/96369434",
+             "desc": "セプティミウス・セウェルスの凱旋門の近く。中庭で見つかった胸像1体によるだけで、帰属は「とても不確か」とされる。",
+             "src": [FRW("Dougga")]},
+            {"id": "neptune", "name": "ネプトゥヌスの神殿と地下室", "kind": "temple", "plan_no": "27",
+             "osm": "way/204663429",
+             "desc": "OpenStreetMap の名前による（fr.wikipedia の記事にはネプトゥヌスの神殿の項目がない）。",
+             "src": ["OpenStreetMap"]},
+            {"id": "victoires", "from": 214, "name": "カラカッラの勝利の神殿", "kind": "temple",
+             "osm": "way/204663431", "date": "214年",
+             "desc": "214年、カラカッラとユリア・ドムナの安泰のために、ガビニア・ヘルミオナの遺言による10万セステルティウスで建てられた。4世紀末に教会に変えられた。",
+             "src": [FRW("Dougga")]},
+            {"id": "liber", "name": "リベル・パテルの神殿", "kind": "temple",
+             "osm": "relation/2746913",
+             "desc": "リベル・パテルの神殿。付属の「講堂」は入信者の儀礼の場だったとされる（OSM の名はフルギフェルとリベル・パテルの神殿）。",
+             "src": [FRW("Dougga"), "OpenStreetMap"]},
+            {"id": "concorde", "name": "コンコルディアの神殿", "kind": "temple",
+             "osm": "way/204663424",
+             "desc": "OpenStreetMap の名前による。", "src": ["OpenStreetMap"]},
+            {"id": "fortune", "name": "フォルトゥナの神殿", "kind": "temple",
+             "osm": "way/204663425",
+             "desc": "OpenStreetMap の名前による。", "src": ["OpenStreetMap"]},
+            {"id": "theatre", "from": 168, "name": "劇場", "la": "Theatrum", "kind": "spectacle", "plan_no": "2",
+             "wikidata": "Q2291068", "osm": "way/96369578", "date": "168–169年",
+             "desc": "168年か169年に、プブリウス・マルキウス・クアドラトゥスが建てた。3,500席。",
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "licinian", "from": 200, "name": "リキニウス浴場（アントニヌス浴場）", "kind": "baths", "plan_no": "15",
+             "wikidata": "Q9086160", "osm": "way/204663410", "date": "3世紀",
+             "desc": "3世紀の大浴場。長くガリエヌス帝の時代のリキニウス浴場と呼ばれてきたが、カラカッラの時代とする説もある。",
+             "src": [FRW("Dougga")]},
+            {"id": "cyclops", "from": 200, "name": "キュクロプスの浴場", "kind": "baths", "plan_no": "19",
+             "wikidata": "Q3625044", "osm": "way/96369393", "date": "3世紀",
+             "desc": "床のキュクロプスのモザイク（バルド博物館）から3世紀のものとされる。",
+             "src": [FRW("Dougga")], "finds": {"Q90490705": "床（キュクロプスのモザイク）"}},
+            {"id": "aindoura", "from": 180, "name": "アイン・ドゥーラの浴場", "kind": "baths", "plan_no": "39",
+             "wikidata": "Q9086155", "osm": ["way/96369554", "way/1083793327"], "date": "2世紀末〜3世紀初め",
+             "desc": "モザイクの様式から2世紀末か3世紀初めのもので、4世紀にモザイクが改修された。",
+             "src": [FRW("Dougga")]},
+            {"id": "mizeb", "name": "アイン・ミゼブの貯水槽", "kind": "water", "plan_no": "33",
+             "wikidata": "Q33996682", "osm": "way/96369481",
+             "desc": "8つのヴォールトの貯水室、約9,000m³。ミネルウァの神殿の近く。",
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "hammam", "from": 180, "name": "アイン・エル・ハンマームの貯水槽", "kind": "water", "plan_no": "35",
+             "wikidata": "Q33996717", "osm": "way/96369553",
+             "desc": "6つの貯水槽、約6,000m³。コンモドゥス帝の時代の水道で水を引き、4世紀の第4四半期に修復された。カエレスティスの神殿の近く。",
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "doura-cisterns", "name": "アイン・ドゥーラの貯水槽", "kind": "water",
+             "wikidata": "Q35322549", "osm": "way/96369540",
+             "desc": "アイン・ドゥーラの浴場の上の貯水槽（Wikidata・OSM）。", "src": ["Wikidata", "OpenStreetMap"]},
+            {"id": "arch-sept", "from": 205, "name": "セプティミウス・セウェルスの凱旋門", "kind": "public", "plan_no": "22",
+             "wikidata": "Q2091585", "osm": "way/96369415", "date": "205年",
+             "desc": "町が自治市になった205年に建てられた。傷みが激しい。町の南東、リビア・ポエニの霊廟の近く。",
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "arch-alex", "from": 222, "name": "セウェルス・アレクサンデルの凱旋門", "kind": "public", "plan_no": "36",
+             "wikidata": "Q2024734", "osm": "way/204663408", "date": "222–235年",
+             "desc": "幅4mのアーチ。",
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "mausoleum", "from": -200, "name": "アタバンの霊廟（リビア・ポエニの霊廟）", "kind": "necropolis",
+             "wikidata": "Q1146714", "osm": "way/96369459", "date": "前2世紀",
+             "desc": ("高さ約21mの霊廟。イエプマタトとパルの子アタバンに捧げられたとされる。"
+                      "1842年に壊され、1908–1910年にルイ・プワンソが組み直した。二言語の碑文は大英博物館にある。"),
+             "src": [FRW("Dougga"), "Camps 1995"], "finds": {"Q17014680": "二言語の碑文"}},
+            {"id": "victoria", "from": 380, "name": "ウィクトリアの教会", "kind": "church", "plan_no": "28",
+             "wikidata": "Q33996528", "osm": "way/96369470", "date": "4世紀末〜5世紀初め",
+             "desc": "異教の墓地の中の小さな殉教者の教会。",
+             "src": [FRW("Dougga"), "Camps 1995"]},
+            {"id": "circus", "from": 225, "name": "戦車競技場（キルクス）", "la": "Circus", "kind": "spectacle",
+             "wikidata": "Q42609133", "osm": "way/204663414", "date": "225年",
+             "desc": "214年にガビニウス家が土地を寄進し、225年に造営官の費用で造られた。長さ393m、中央分離帯190m。北の丘の上（Wikidata）。",
+             "src": [FRW("Dougga")]},
+            {"id": "trifolium", "name": "トリフォリウムの家", "kind": "house", "plan_no": "18",
+             "wikidata": "Q9090018", "osm": "way/204663418",
+             "desc": "これまでに発掘された中で最大の個人の邸宅。三葉形の部屋はおそらく食堂（トリクリニウム）。",
+             "src": [FRW("Dougga")]},
+            {"id": "ulysses", "name": "ディオニュソスとユリシーズの家", "kind": "house",
+             "osm": "way/204663416",
+             "desc": "ユリシーズとセイレーンのモザイク（260–268年ごろ、バルド博物館）が出た家。fr.wikipedia では「ユリシーズと海賊の家」と呼ばれ、同じ列柱の中庭から「ネプトゥヌスと海賊」のモザイクも出た。",
+             "src": [FRW("Dougga")], "finds": {"Q52525018": "列柱の中庭"}},
+            {"id": "omnia", "name": "「オムニア・ティビ・フェリキア」の家", "kind": "house",
+             "osm": "way/204663415",
+             "desc": "家の名は「すべてがあなたに幸いあれ」の銘のモザイクのメダリオン（バルド博物館）による（fr.wikipedia はメダリオンの出土場所を記していない）。",
+             "src": [FRW("Dougga"), "OpenStreetMap"]},
+            {"id": "venus", "name": "ウェヌスの家", "kind": "house", "osm": "way/204663419",
+             "desc": "「ウェヌスの家」と呼ばれる家で、モザイクの床がその場に残る。", "src": [FRW("Dougga")]},
+            {"id": "seasons", "name": "四季の家", "kind": "house", "plan_no": "24",
+             "wikidata": "Q34825998", "osm": "way/204663420",
+             "desc": "セプティミウス・セウェルスの凱旋門の北西の家と、その隣の聖域（Wikidata）。", "src": ["Wikidata", "OpenStreetMap"]},
+            {"id": "gorgon", "name": "ゴルゴンの家", "kind": "house", "osm": "way/204663417",
+             "desc": "OpenStreetMap の名前による。", "src": ["OpenStreetMap"]},
+            {"id": "latrines", "name": "公衆便所", "kind": "public", "osm": "way/204663421",
+             "desc": "OpenStreetMap の名前による（キュクロプスの浴場の近く）。", "src": ["OpenStreetMap"]},
+            # read off Poinssot's plan (Camps 1995), fitted to OSM: scripts/data/thugga_plan.json
+            {"id": "enceinte", "name": "後期の市壁", "kind": "defense", "plan_no": "17・29", "plan_geom": "wall",
+             "desc": ("フォルムの北西の角から北へ登り、北の崖に沿って東へ回り、サトゥルヌスの神殿の脇から劇場へ下る市壁（図の17、塔29）。"
+                      "Camps によれば一部でヌミディアの城壁の線をなぞる。fr.wikipedia では、"
+                      "かつて「ヌミディアの城壁」とされたものも後期古代の防備とみなされている。"),
+             "src": ["Camps 1995", FRW("Dougga"), "プワンソの図（Camps 1995）からの書き起こし"]},
+            {"id": "quarters", "name": "斜線の区域（住宅地区など）", "kind": "quarter", "plan_geom": "quarters",
+             "desc": ("プワンソの図で斜線を引かれた区域。フォルムとリキニウス浴場の間、劇場の西、四季の家、アイン・ドゥーラなど。"
+                      "図に凡例がないため、何を表すかは推定（発掘された住宅地区などとみられる）。斜線の密度と向きから自動で抜き出した範囲。"),
+             "src": ["プワンソの図（Camps 1995）からの書き起こし"]},
+        ],
+        "unlocated": [],
+    },
+
     "uthina": {
         "pleiades": "315247",
         "title": "Uthina",
@@ -168,6 +348,33 @@ SITES = {
         "radius_km": 2.6,
         "wikidata": ["Q6343", "Q52284968"],
         "lire_place": "Carthago",
+        "drc": "drc",   # raw/sites/carthago/drc: the Digital Roman Carthage layers (see DRC below)
+        # the structures of Digital Roman Carthage that are (parts or phases of) a building of the list: name regex
+        "drc_match": {
+            "byrsa": r"^(Foundation pillars|Foundational apses|Byrsa platform edge|Apses, |Portico|Porticos|Porticoes|Temple$|Antonine basilica|"
+                     r"Building, possible basilica|Staircase areas|Arch$|Large building|\"Vandal Palace\"|Byzantine Complex)",
+            "antonine-baths": r"^(Baths of Antoninus|Byzantine Baths)",
+            "dermech": r"^Dermech (I |Basilica|IV)",
+            "asterius": r"^Chapel of Asterius",
+            "bordj-djedid": r"^Bordj Djedid Cisterns",
+            "theatre": r"^theatre - ",
+            "odeon": r"^Odeon",
+            "villas": r"^House of the (Rotonda|Basilica|Cryptoporticus)",
+            "voliere": r"^House of the Aviary",
+            "monument-circulaire": r"^Circular Monument",
+            "colonnes": r"^Monument of Columns",
+            "damous": r"^Damous-el-Karita",
+            "cyprien": r"^Basilica of \"Saint Cyprian\"",
+            "majorum": r"^Basilica Maiorum",
+            "malga": r"^La Malga cisterns, large",
+            "aqueduct": r"^(Zaghouan Aqueduct|aqueduct branch|castellum aquae)",
+            "amphitheatre": r"^amphitheater - ",
+            "magon": r"^(insula homes and workshops|insulae - late Roman additions)",
+            "didon": r"Rue Ibn Chabaat",
+            "bir-messaouda": r"^(insula house I|Bir Messaouda Basilica)",
+            "ports": r"(Amirauté|Ilot d'Amirauté|Circular Harbor)",
+            "tophet": r"(Temple of Saturn\?|temple of Venus\?|temple of Caelestis\?)",
+        },
         "intro": ("チュニス湾に突き出た岬の上の都市。前9世紀末（伝承では前814年）にテュロスのフェニキア人が建てたカルト・ハダシュト（「新しい町」）が起源で、"
                   "地中海西部の海上交易を握ったが、前146年にローマに滅ぼされた。ユリウス・カエサルが廃墟の上に植民市（Colonia Iulia Carthago）を建て、"
                   "アウグストゥスの時代からアフリカ・プロコンスラリス州の州都として、ローマ領アフリカで最大の都市になった。"
@@ -338,7 +545,7 @@ SITES = {
 }
 
 KIND_JA = {"temple": "神殿", "spectacle": "見世物の施設", "baths": "浴場", "house": "邸宅", "water": "水道・貯水",
-           "bridge": "橋", "ruin": "遺構", "public": "広場・公共建築", "church": "教会", "port": "港",
+           "bridge": "橋", "defense": "城壁・防衛", "ruin": "遺構", "public": "広場・公共建築", "church": "教会", "port": "港",
            "quarter": "街区", "necropolis": "墓地・聖域"}
 INSCR_TYPE_JA = {
     "honorific inscription": "顕彰碑", "building/dedicatory inscription": "建築・奉献碑", "votive inscription": "奉納碑",
@@ -464,6 +671,145 @@ def fit_overlay(o):
             "residual_m": {c[0]: r for c, r in zip(o["control"], res)}}
 
 
+def plan_fit(site, shapes):
+    """A plan read off in its pixels (scripts/data/<site["plan"]>): a similarity fit, plan px → lon/lat, on the
+    centroids of the OSM outlines of its control buildings. Returns (px → [lon, lat], plan, residuals in m)."""
+    import numpy as np
+    plan = json.loads((ROOT / "scripts" / "data" / site["plan"]).read_text())
+    lon0, lat0 = site["center"]
+    kx, ky = 111320 * math.cos(math.radians(lat0)), 110950
+    P = np.array([complex(x, -y) for _, _, (x, y) in plan["control"]])
+    R = np.array([(lambda c: complex((c[0] - lon0) * kx, (c[1] - lat0) * ky))(centroid(shapes[k]["outer"])) for _, k, _ in plan["control"]])
+    (a, b), *_ = np.linalg.lstsq(np.vstack([P, np.ones(len(P))]).T, R, rcond=None)
+    ll = lambda x, y: (lambda z: [round(lon0 + z.real / kx, 6), round(lat0 + z.imag / ky, 6)])(a * complex(x, -y) + b)
+    return ll, plan, {c[0]: round(abs(r)) for c, r in zip(plan["control"], R - (a * P + b))}
+
+
+# --- Digital Roman Carthage (Chris Saladin, Rowan University): the layers of its Roman city map, as shapefiles
+# (Web Mercator) in zips from DRUM, https://hdl.handle.net/11299/265201, put in raw/sites/carthago/drc by hand.
+# Each structure says, century by century from the 2nd BCE to the 7th CE, whether it stood (yes / maybe / no);
+# the text fields are cut at 254 characters by the shapefile format.
+DRC_CITE = ("Saladin, Christopher. (2024). Digital Roman Carthage - Version I. Retrieved from the Data Repository "
+            "for the University of Minnesota (DRUM), https://hdl.handle.net/11299/265201.")   # as DRUM gives it
+DRC_C = ["-2", "-1", "1", "2", "3", "4", "5", "6", "7"]   # the centuries of the century code, in order
+DRC_LAYERS = [
+    # id, zip, shapefile, title, centuries' fields (in DRC_C order, None where the layer has none), fields
+    ("insula", "DRC_V1_street_grid", "Street_Grid_-_Insulae", "推定の街区（インスラ）", None,
+     {"src": "Source"}),
+    ("wall", "DRC_V1_Theodosian_Wall", "Theodosian_Wall", "テオドシウスの城壁（425年ごろ）", None,
+     {"ev": "evidence", "src": "source"}),
+    ("infra", "DRC_V1_infrastructure", "Infrastructure", "港と基礎（インフラ）",
+     ["second_cen", "first_cent", "first_ce_1", "second_CE", "third_CE", "fourth_CE", "fifth_CE", "sixth_CE", "seventh_CE"],
+     {"name": "Name", "period": "Period", "desc": "Descriptio", "basis": "Dating_Bas", "src": "Source"}),
+    ("water", "DRC_V1_waterworks", "Roman_Waterworks", "水道・貯水槽",
+     [None, "first_cent", "first_ce_1", "second_cen", "third_cent", "fourth_cen", "fifth_cent", "sixth_cent", "seventh_ce"],
+     {"name": "structure", "type": "type", "district": "district", "period": "period", "dates": "dates", "desc": "descriptio",
+      "exc": "excavation", "src": "source", "notes": "notes", "basis": "basis_of_d", "att": "Attachment"}),
+    ("bldg", "DRC_V1_excavated building schematics", "Roman_building_schematics", "発掘された建物の平面",
+     ["second_cen", "first_cent", "first_ce_1", "second_c_1", "third_cent", "fourth_cen", "fifth_cent", "sixth_cent", "seventh_ce"],
+     {"name": "building_n", "type": "type", "fn": "Function_", "district": "district", "dates": "dates", "period": "period",
+      "desc": "descriptio", "src": "source", "exc": "excavation", "ev": "evidence_s", "notes": "notes", "att": "attachment"}),
+    ("conj", "DRC_V1_Roman_structures_with_limited_evidence", "Conjectured_Structures", "証拠の乏しい建物（推定の位置）",
+     ["second_BCE", None, "first_CE", "second_CE", "third_CE", "fourth_CE", "fifth_CE", "sixth_CE", "seventh_CE"],
+     {"name": "Name", "fn": "Type", "district": "District", "period": "Period", "desc": "Descriptio", "basis": "Basis", "src": "Source"}),
+]
+# the kind of a building, from the first word of its function: the colours of site.html's KIND
+DRC_FN = [("relig", "temple"), ("temple", "temple"), ("funer", "necropolis"), ("domestic", "house"), ("villa", "house"),
+          ("commercial", "port"), ("monument", "public"), ("civic", "public"), ("forum", "public"), ("hyg", "baths"),
+          ("entertain", "spectacle"), ("defens", "defense"), ("military", "defense"), ("infra", "water")]
+
+
+def read_dbf(b):
+    n, hl, rl = struct.unpack("<4xIHH", b[:12])
+    fields, o = [], 32
+    while b[o] != 0x0D:
+        fields.append((b[o:o + 11].split(b"\0")[0].decode(), b[o + 16]))
+        o += 32
+    recs = []
+    for i in range(n):
+        r, o, d = b[hl + i * rl:hl + (i + 1) * rl], 1, {}
+        for name, ln in fields:
+            d[name] = r[o:o + ln].decode("utf-8", "replace").replace("\x08", "").strip()
+            o += ln
+        recs.append(d)
+    return recs
+
+
+def merc_ll(x, y):
+    return [round(math.degrees(x / 6378137), 6), round(math.degrees(2 * math.atan(math.exp(y / 6378137)) - math.pi / 2), 6)]
+
+
+def read_shp(b):
+    """The shapes of a polyline or polygon shapefile: a list of parts (lon/lat rings) per record, None for a null shape."""
+    o, out = 100, []
+    while o < len(b):
+        cl = struct.unpack(">i", b[o + 4:o + 8])[0]
+        rec, o = b[o + 8:o + 8 + cl * 2], o + 8 + cl * 2
+        if struct.unpack("<i", rec[:4])[0] == 0:
+            out.append(None)
+            continue
+        nparts, npts = struct.unpack("<ii", rec[36:44])
+        starts = list(struct.unpack(f"<{nparts}i", rec[44:44 + 4 * nparts])) + [npts]
+        q = 44 + 4 * nparts
+        pts = [merc_ll(*struct.unpack("<dd", rec[q + 16 * k:q + 16 * k + 16])) for k in range(npts)]
+        parts = []
+        for a, z in zip(starts, starts[1:]):
+            p = [c for i, c in enumerate(pts[a:z]) if i == 0 or c != pts[a + i - 1]]
+            if len(p) >= 2:
+                parts.append(p)
+        out.append(parts)
+    return out
+
+
+def ring_area(r):
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])) / 2
+
+
+def drc_layers(site_raw):
+    feats, counts = [], {}
+    for lid, zname, shp, title, cfields, fields in DRC_LAYERS:
+        with zipfile.ZipFile(site_raw / f"{zname}.zip") as z:
+            recs = read_dbf(z.read(f"{shp}.dbf"))
+            shapes = read_shp(z.read(f"{shp}.shp"))
+        n = 0
+        for rec, parts in zip(recs, shapes):
+            if not parts:
+                continue
+            if lid == "insula":   # polygons: clockwise rings are outer, the others holes of the outer before them
+                polys = []
+                for p in parts:
+                    if ring_area(p) < 0 or not polys:
+                        polys.append([p])
+                    else:
+                        polys[-1].append(p)
+                geom = {"type": "Polygon", "coordinates": polys[0]} if len(polys) == 1 else {"type": "MultiPolygon", "coordinates": polys}
+            else:
+                geom = {"type": "LineString", "coordinates": parts[0]} if len(parts) == 1 else {"type": "MultiLineString", "coordinates": parts}
+            p = {"L": lid}
+            for k, f in fields.items():
+                v = rec.get(f, "")
+                if v and v.upper() != "NA":
+                    p[k] = v + ("…" if len(v) >= 254 else "")
+            if cfields:
+                code = {"yes": "y", "maybe": "m", "no": "n"}
+                p["c"] = "".join(code.get(rec.get(f, "").lower(), "?") if f else "?" for f in cfields)
+            elif lid == "wall":
+                p["c"] = "nnnnnnyyy"   # built about 425 CE
+            else:
+                p["c"] = "nyyyyyyyy"   # the colony's grid, laid out under Augustus
+            if lid == "insula" and rec.get("centuriati") == "no":
+                p["off"] = 1   # off the regular grid (the blocks at its edges)
+            fn = (p.get("fn") or p.get("type") or "").lower()
+            if lid == "infra":   # the harbour works, and the substructures of the forum on Byrsa
+                fn = "civic" if re.search(r"Byrsa|apse|pillar", p.get("name", ""), re.I) else "commercial"
+            p["kind"] = {"wall": "defense", "water": "water"}.get(lid) or next(
+                (k for w, k in DRC_FN if fn.startswith(w)), "unknown")
+            feats.append({"type": "Feature", "id": len(feats), "geometry": geom, "properties": p})
+            n += 1
+        counts[lid] = n
+    return {"type": "FeatureCollection", "features": feats}, counts
+
+
 def build(key, site):
     raw = ROOT / "raw" / "sites" / key
     osm = json.loads((raw / "osm.json").read_text())
@@ -472,8 +818,24 @@ def build(key, site):
     wdp = {p["item"].rsplit("/", 1)[1]: p for p in wd["places"]}
     used = set()
     feats, buildings = [], []
+    if site.get("plan"):
+        pll, plan, res = plan_fit(site, shapes)
+        print(f"{key}: plan fitted to OSM, residuals (m) {res}")
+        close = lambda r: [pll(*q) for q in r] + [pll(*r[0])]
+        plan_geom = {"wall": {"type": "MultiLineString", "coordinates": [[pll(*q) for q in l] for l in plan["wall"]]},
+                     "quarters": {"type": "MultiPolygon", "coordinates": [[close(r)] for r in plan["quarters"] + plan.get("manual", [])]}}
     for b in site["buildings"]:
         w = wdp.get(b.get("wikidata"), {})
+        if b.get("plan_geom"):
+            geom = plan_geom[b["plan_geom"]]
+            pts = [c for part in geom["coordinates"] for c in (part if geom["type"] == "MultiLineString" else part[0])]
+            label = min(pts, key=lambda c: dist_m(c, site["center"]))
+            feats.append({"type": "Feature", "id": len(feats), "geometry": geom,
+                          "properties": {"b": b["id"], "kind": b["kind"], "name": b["name"]}})
+            buildings.append({**{k: v for k, v in b.items() if k not in ("findspot", "finds", "osm", "plan_geom")},
+                              "kind_ja": KIND_JA[b["kind"]], "label": label, "outline": "プワンソの図からの書き起こし",
+                              "img": None, "wd_label": None, "inscriptions": [], "finds": []})
+            continue
         pt = None
         if w.get("coord"):
             lon, lat = map(float, re.findall(r"[-\d.]+", w["coord"]))
@@ -557,18 +919,46 @@ def build(key, site):
 
     out = {"key": key, "pleiades": site["pleiades"], "title": site["title"], "title_ja": site["title_ja"],
            "center": site["center"], "zoom": site["zoom"], "intro": site["intro"], "intro_src": site["intro_src"],
-           "buildings": buildings, "unlocated": unloc,
+           "buildings": buildings, "unlocated": unloc, **({"survey": site["survey"]} if site.get("survey") else {}),
            "overlays": [{**{k: v for k, v in o.items() if k not in ("frame", "page_png", "place", "control")},
                          **(place_overlay(o) if "place" in o else fit_overlay(o))} for o in site.get("overlays", [])], "inscriptions": city_inscr, "finds": city_finds,
            "features": {"type": "FeatureCollection", "features": feats},
            "sources": ["建物の輪郭：© OpenStreetMap contributors（ODbL）", "建物と出土物の記録：Wikidata（CC0）",
                        "碑文：LIRE v3.0（CC BY 4.0, doi:10.5281/zenodo.8431452）、本文は EDCS / EDH",
                        "説明：" + "、".join(site["intro_src"])]
-                      + [f"古い平面図：{o['cite']}（スキャン：{o['scan']}）" for o in site.get("overlays", [])]}
+                      + [f"古い平面図：{o['cite']}（スキャン：{o['scan']}）" for o in site.get("overlays", [])]
+                      + ([f"ローマ時代の都市図：{DRC_CITE}"] if site.get("drc") else [])
+                      + ([f"周辺の遺跡：{site['survey']['cite']}"] if site.get("survey") else [])
+                      + ([f"市壁と区域の位置：{site['plan_cite']} を OpenStreetMap に合わせて書き起こし（図そのものは載せていない）"] if site.get("plan") else [])}
     dst = ROOT / "web" / "data" / "sites"
     dst.mkdir(parents=True, exist_ok=True)
     for o in site.get("overlays", []):
         overlay_image(key, o)
+    if site.get("drc"):   # in a file of its own, loaded with the page
+        fc, counts = drc_layers(raw / site["drc"])
+        # structures that belong to a building of the list: tied both ways; a building with no outline of its own
+        # takes their plan as its shape
+        matched = {}
+        for bid, rx in site.get("drc_match", {}).items():
+            b = next(x for x in buildings if x["id"] == bid)
+            fs = [f for f in fc["features"] if f["properties"]["L"] in ("bldg", "conj", "water", "infra")
+                  and re.search(rx, f["properties"].get("name", "")) and "b" not in f["properties"]]
+            if not fs:
+                raise SystemExit(f"{key}/{bid}: drc_match {rx!r} matches nothing")
+            for f in fs:
+                f["properties"]["b"] = bid
+            b["drc"] = [f["id"] for f in fs]
+            matched[bid] = len(fs)
+            if not b["outline"]:
+                lines = [l for f in fs for l in ([f["geometry"]["coordinates"]] if f["geometry"]["type"] == "LineString" else f["geometry"]["coordinates"])]
+                feat = next(f for f in feats if f["properties"]["b"] == bid)
+                feat["geometry"] = {"type": "MultiLineString", "coordinates": lines}
+                b["outline"] = "Digital Roman Carthage の平面"
+        print(f"{key}: Digital Roman Carthage structures tied to buildings {matched}")
+        (dst / f"{key}_drc.json").write_text(json.dumps(fc, ensure_ascii=False, separators=(",", ":")))
+        out["drc"] = {"file": f"{key}_drc.json", "cite": DRC_CITE, "centuries": DRC_C,
+                      "layers": [{"id": l[0], "title": l[3], "n": counts[l[0]]} for l in DRC_LAYERS]}
+        print(f"{key}: Digital Roman Carthage {counts}")
     (dst / f"{key}.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     n_in = sum(len(b["inscriptions"]) for b in buildings) + sum(len(u["inscriptions"]) for u in unloc)
     print(f"{key}: {len(buildings)} buildings ({sum(1 for b in buildings if b['outline'])} with OSM outlines), "

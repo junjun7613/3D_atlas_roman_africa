@@ -1,0 +1,10 @@
+# Edit service of the atlas: see worker/README.md. Secrets (GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_TOKEN,
+# SESSION_SECRET) are set with `npx wrangler secret put <NAME>`, never written here.
+name = "atlas-edit"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+REPO = "junjun7613/3D_atlas_roman_africa"
+ALLOWED_ORIGINS = "https://junjun7613.github.io,http://localhost:8766"
+EDIT_BRANCH = "edits"

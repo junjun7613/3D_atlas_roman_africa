@@ -9,3 +9,7 @@ film/data/dem_cache/
 film/promo/voice/
 film/promo/voice_en/
 __pycache__/
+# Edit service: wrangler's local state and dependencies
+worker/.wrangler/
+worker/node_modules/
+worker/.dev.vars
