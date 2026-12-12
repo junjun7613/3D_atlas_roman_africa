@@ -55,6 +55,17 @@
   .ovrow input[type=range] { flex: 1; accent-color: var(--accent); }
   .legend2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 11.5px; margin: 6px 0; color: var(--text); }
   .legend2 b { display: inline-block; min-width: 26px; color: var(--accent); font-family: "Palatino", serif; }
+  .cents { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; }
+  .cents button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; font-size: 12px; cursor: pointer; }
+  .cents button.on { border-color: var(--accent); color: var(--accent); }
+  .cbar { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; margin: 8px 0 2px; font-size: 10.5px; text-align: center; color: var(--muted); }
+  .cbar span { height: 9px; border-radius: 2px; background: #2a231a; border: 1px solid var(--line); display: block; margin-bottom: 2px; }
+  .cbar .y { background: var(--accent); border-color: var(--accent); }
+  .cbar .m { background: repeating-linear-gradient(135deg, var(--accent) 0 3px, transparent 3px 6px); border-color: #8a6a2c; }
+  .cbar .q { background: #4a4234; }
+  dl.f { display: grid; grid-template-columns: 74px 1fr; gap: 4px 10px; font-size: 12.5px; margin: 8px 0; }
+  dl.f dt { color: var(--muted); } dl.f dd { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+  .en { font-family: "Palatino", "Georgia", serif; font-size: 13.5px; line-height: 1.6; }
   footer { border-top: 1px solid var(--line); padding: 8px 18px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
   .maplibregl-popup-content { background: var(--panel); color: var(--text); font-size: 12.5px; padding: 6px 10px; border: 1px solid var(--line); }
   .maplibregl-popup-tip { display: none; }
@@ -67,10 +78,12 @@
   <header>
     <a class="back" id="back" href="index.html">← アトラスに戻る</a>
     <h1 id="title">詳細マップ<small></small></h1>
+    <div class="edit-login" id="edit-login"></div>
   </header>
   <div id="body"></div>
   <footer id="foot"></footer>
 </aside>
+<script src="edit.js"></script>
 <script>
 // City detail map: buildings (outline from OSM where one is mapped, else a point), each with its description,
 // the inscriptions found in it (EDH findspot) and the finds whose place of discovery is recorded (Wikidata).
@@ -80,6 +93,7 @@ const KIND = {
   house: ["邸宅", "#8f9a52"], water: ["水道・貯水", "#5fb3b0"], bridge: ["橋", "#a08f74"], ruin: ["遺構", "#b59f7c"],
   public: ["広場・公共建築", "#b0705a"], church: ["教会", "#8a6aa8"], port: ["港", "#3f7fa6"],
   quarter: ["街区", "#a7a061"], necropolis: ["墓地・聖域", "#6f5b7a"],
+  defense: ["城壁・防衛", "#6b5a45"],
   unknown: ["名称未同定の遺構（OSM）", "#7d725f"],
 };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -99,19 +113,25 @@ const filePage = f => `https://commons.wikimedia.org/wiki/File:${f}`;
 const key = new URLSearchParams(location.search).get("site") || "uthina";
 let S = null, map = null, hover = null;
 
-function inscrHtml(list) {
+const inscrKey = i => i.edcs ? `edcs:${i.edcs}` : i.edh ? `edh:${i.edh}` : `op:${i.op}`;
+// link: a button to tie the item to a building (editors, on the lists not tied yet)
+const linkBtn = (what, k) => EDIT.editor && S.buildings.length ? `<button class="edit-btn" data-link-${what}="${esc(k)}">建物に結び付ける</button>` : "";
+function inscrHtml(list, link = false) {
   if (!list.length) return `<p class="note">記録のある碑文はありません。</p>`;
   return list.map(i => `<div class="item"><span class="when">${when(i.nb, i.na)}</span><span class="meta">${esc(i.type || "種類不明")}${i.findspot ? ` · 出土：<span title="EDH: ${esc(i.findspot)}">${esc(fsJa(i.findspot))}</span>` : ""}</span>
     <div class="txt">${esc(i.text) || "<span class='note'>（本文はリンク先）</span>"}</div>
-    ${i.edh ? `<a href="https://edh.ub.uni-heidelberg.de/edh/inschrift/${encodeURIComponent(i.edh)}" target="_blank" rel="noopener">EDH ${esc(i.edh)} ↗</a>` : ""}${i.edcs ? `<a href="https://db.edcs.eu/epigr/epi_url.php?s_sprache=en&p_edcs_id=${encodeURIComponent(i.edcs)}" target="_blank" rel="noopener">${esc(i.edcs)} ↗</a>` : ""}</div>`).join("");
+    ${i.edh ? `<a href="https://edh.ub.uni-heidelberg.de/edh/inschrift/${encodeURIComponent(i.edh)}" target="_blank" rel="noopener">EDH ${esc(i.edh)} ↗</a>` : ""}${i.edcs ? `<a href="https://db.edcs.eu/epigr/epi_url.php?s_sprache=en&p_edcs_id=${encodeURIComponent(i.edcs)}" target="_blank" rel="noopener">${esc(i.edcs)} ↗</a>` : ""}
+    ${EDIT.credit(i.edits)}${link ? linkBtn("inscr", inscrKey(i)) : ""}</div>`).join("");
 }
-function findsHtml(list) {
+function findsHtml(list, link = false) {
   if (!list.length) return `<p class="note">出土場所が記録された出土物は見つかっていません（Wikidata）。</p>`;
   return list.map(f => `<div class="find">${f.img ? `<a href="${filePage(f.img)}" target="_blank" rel="noopener"><img loading="lazy" src="${thumb(f.img, 200)}" alt=""></a>` : "<div></div>"}
     <div><b>${esc(f.fr || f.name)}</b><span class="meta">${esc(f.type || "")}${f.date ? ` · ${esc(f.date)}年ごろ` : ""}</span>
     <div class="meta">${esc(f.collection || "")}${f.inv ? ` · ${esc(f.inv)}` : ""}</div>
     <div class="meta">${esc(f.where)}</div>
-    <a href="https://www.wikidata.org/wiki/${f.wikidata}" target="_blank" rel="noopener">Wikidata ${f.wikidata} ↗</a>${f.img ? `<a href="${filePage(f.img)}" target="_blank" rel="noopener">画像（ライセンスはリンク先）↗</a>` : ""}</div></div>`).join("");
+    ${f.desc && f.op ? `<div class="meta">${esc(f.desc)}</div>` : ""}
+    ${f.wikidata ? `<a href="https://www.wikidata.org/wiki/${f.wikidata}" target="_blank" rel="noopener">Wikidata ${f.wikidata} ↗</a>` : ""}${f.img ? `<a href="${filePage(f.img)}" target="_blank" rel="noopener">画像（ライセンスはリンク先）↗</a>` : ""}
+    ${EDIT.credit(f.edits)}${link && f.wikidata ? linkBtn("find", f.wikidata) : ""}</div></div>`).join("");
 }
 const count = b => `${b.inscriptions.length ? `碑文${b.inscriptions.length}` : ""}${b.inscriptions.length && b.finds.length ? " · " : ""}${b.finds.length ? `出土物${b.finds.length}` : ""}`;
 
@@ -121,18 +141,276 @@ function overview() {
   document.getElementById("body").innerHTML = `
     <p>${esc(S.intro)}</p><div class="src">出典：${S.intro_src.map(esc).join("、")}</div>
     ${overlayHtml()}
+    ${drcHtml()}
+    ${rusHtml()}
     <h2>建物と遺構</h2>
+    ${EDIT.editor ? `<button class="edit-btn" data-add-building>＋ 建物を追加</button><button class="edit-btn" data-add-inscr="">＋ 碑文を追加</button><button class="edit-btn" data-add-find="">＋ 出土物を追加</button>` : ""}
     <ul class="blist">${S.buildings.map(b => `<li data-b="${b.id}"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.name)}${b.outline ? "" : `<span class="pill">位置のみ</span>`}<span class="n">${count(b)}</span></li>`).join("")}</ul>
     <div class="legend">${Object.entries(KIND).map(([k, [ja, c]]) => `<span class="kind"><span class="sw" style="background:${c}"></span>${ja}</span>`).join("")}</div>
     <p class="note">輪郭は OpenStreetMap の遺構の図形（名前の付いていないもの）を、Wikidata の文化財の位置で同定したもの。測量図ではない。灰色は何の建物か同定できていない遺構。「位置のみ」は輪郭の記録がなく、登録された位置を点で示す。</p>
     <h2>位置の記録がない建物</h2>
     ${S.unlocated.map(u => `<div class="item"><b>${esc(u.name)}</b>${u.inscriptions.length ? `<span class="pill">碑文${u.inscriptions.length}</span>` : ""}<p style="margin:3px 0">${esc(u.desc)}</p><div class="src">出典：${u.src.map(esc).join("、")}</div>${u.inscriptions.length ? inscrHtml(u.inscriptions) : ""}</div>`).join("")}
     <h2>出土場所の記録がない碑文（${S.inscriptions.length}件 / 年代のある碑文 計${n + S.inscriptions.length}件）</h2>
-    ${inscrHtml(S.inscriptions)}
-    <p class="note">LIRE（年代のある碑文）に含まれるものだけ。年代のない碑文は EDCS で「Uthina」を検索すると見られる。</p>
+    ${inscrHtml(S.inscriptions, true)}
+    <p class="note">LIRE（年代のある碑文）に含まれるものだけ。年代のない碑文は EDCS で「${esc(S.title)}」を検索すると見られる。</p>
     <h2>建物のわからない出土物</h2>
-    ${findsHtml(S.finds)}`;
+    ${findsHtml(S.finds, true)}`;
   document.getElementById("body").scrollTop = 0;
+}
+
+// --- Expert edits of this city (data/edits/site-<key>.json, edit.js), replayed over the built data before the map
+// is made: building.set / building.add (fields, position), inscr.link / find.link (an inscription or find of the
+// city-wide lists tied to a building), inscr.add / find.add (one not in LIRE or Wikidata). Each thing keeps its
+// operations (edits) for its panel.
+const SITE_FIELDS = ["name", "la", "kind", "date", "from", "desc", "src", "plan_no"];
+function applySiteOps(ops) {
+  const feats = S.features.features;
+  const pointOf = (bid, ll) => {
+    const f = feats.find(f => f.properties.b === bid && f.geometry.type === "Point");
+    if (f) f.geometry.coordinates = ll;
+    else if (!feats.some(f => f.properties.b === bid)) feats.push({ type: "Feature", id: feats.length, geometry: { type: "Point", coordinates: ll }, properties: { b: bid, kind: "ruin", name: "" } });
+  };
+  const lists = () => [S.inscriptions, ...S.buildings.map(b => b.inscriptions), ...S.unlocated.map(u => u.inscriptions)];
+  const target = bid => S.buildings.find(b => b.id === bid);
+  for (const op of ops) {
+    const set = op.set || {};
+    if (op.kind === "building.add" && !target(op.b) && set.point)
+      S.buildings.push({ id: op.b, name: "", kind: "ruin", desc: "", src: [op.src], label: set.point, outline: null, img: null, inscriptions: [], finds: [], op: op.id });
+    if (op.kind.startsWith("building.")) {
+      const b = target(op.b); if (!b) continue;
+      for (const k of SITE_FIELDS) if (k in set) b[k] = set[k];
+      b.kind_ja = KIND[b.kind]?.[0] || b.kind;
+      if (set.point) { b.label = set.point; pointOf(b.id, set.point); }
+      for (const f of feats) if (f.properties.b === b.id) { f.properties.kind = b.kind; f.properties.name = b.name; }
+      (b.edits ??= []).push(op);
+    } else if (op.kind === "inscr.link") {
+      for (const l of lists()) {
+        const i = l.findIndex(x => inscrKey(x) === op.key);
+        if (i < 0) continue;
+        const [it] = l.splice(i, 1); (it.edits ??= []).push(op);
+        (target(op.b)?.inscriptions || S.inscriptions).push(it);
+        break;
+      }
+    } else if (op.kind === "inscr.add") {
+      (target(op.b)?.inscriptions || S.inscriptions).push({ nb: set.nb ?? null, na: set.na ?? set.nb ?? null, type: set.type || null,
+        text: set.text || "", findspot: null, op: op.id, edits: [op] });
+    } else if (op.kind === "find.link") {
+      for (const l of [S.finds, ...S.buildings.map(b => b.finds)]) {
+        const i = l.findIndex(x => x.wikidata === op.wikidata);
+        if (i < 0) continue;
+        const [it] = l.splice(i, 1), b = target(op.b); (it.edits ??= []).push(op);
+        if (b) { it.where = `出土地：${b.name}（専門家による）`; b.finds.push(it); } else S.finds.push(it);
+        break;
+      }
+    } else if (op.kind === "find.add") {
+      const b = target(op.b);
+      (b?.finds || S.finds).push({ name: set.name, type: set.type || "", date: set.date ?? null, collection: set.collection || "", desc: set.desc || "",
+        where: b ? `出土地：${b.name}` : "出土場所：記録なし", op: op.id, edits: [op] });
+    }
+  }
+}
+// The next click on the map gives a position (for an edit form) instead of selecting.
+function pickPoint(cb) { pickPoint.cb = cb; map.getCanvas().style.cursor = "crosshair"; }
+const bOptions = (none = true) => [...(none ? [["", "（建物なし・都市全体）"]] : []), ...S.buildings.map(b => [b.id, b.name])];
+const editTo = (el = document.getElementById("body")) => (el.scrollTop = 0, el);
+async function sendOp(op, back) { await EDIT.propose(`site-${key}`, op); location.hash = back || ""; location.reload(); }
+const splitCh = ch => { const { src, note, ...set } = ch; return [set, { src, ...(note ? { note } : {}) }]; };
+function editBuilding(id) {
+  const b = id ? S.buildings.find(x => x.id === id) : null;
+  EDIT.form(editTo(), {
+    title: b ? `${b.name} を編集` : "建物を追加", pickPoint,
+    fields: [
+      { k: "name", label: "名前（日本語）", type: "text", req: true },
+      { k: "la", label: "ラテン語名など", type: "text" },
+      { k: "kind", label: "種類", type: "select", options: Object.entries(KIND).filter(([k]) => k !== "unknown").map(([k, [ja]]) => [k, ja]) },
+      { k: "date", label: "年代（表示用の文）", type: "text", hint: "例：2世紀後半、166–167年" },
+      { k: "from", label: "見渡しモードで建つ年（整数、紀元前は負）", type: "number" },
+      { k: "desc", label: "説明", type: "textarea" },
+      { k: "sources", label: "説明の出典", type: "list" },
+      ...(b?.plan_no != null || S.plan_cite ? [{ k: "plan_no", label: "図の番号", type: "text" }] : []),
+      { k: "point", label: b?.outline ? "名札の位置（輪郭はそのまま）" : "位置", type: "point", req: !b },
+    ],
+    values: b ? { name: b.name, la: b.la || "", kind: b.kind, date: b.date || "", from: b.from ?? "", desc: b.desc || "", sources: b.src || [], plan_no: b.plan_no || "", point: b.label } : { kind: "ruin" },
+    onCancel: () => (b ? showBuilding(b.id) : overview()),
+    onSubmit: async ch => {
+      const [set, meta] = splitCh(ch);
+      if (set.sources) { set.src = set.sources; delete set.sources; }
+      const bid = b ? b.id : `x-${Date.now().toString(36)}`;
+      await sendOp({ kind: b ? "building.set" : "building.add", b: bid, set, ...meta }, bid);
+    },
+  });
+}
+function addItem(what, bid) {
+  const inscr = what === "inscr";
+  EDIT.form(editTo(), {
+    title: inscr ? "碑文を追加" : "出土物を追加", pickPoint,
+    fields: inscr ? [
+      { k: "text", label: "本文（翻刻）", type: "textarea", req: true },
+      { k: "nb", label: "年代の始まり（年）", type: "number" }, { k: "na", label: "年代の終わり（年）", type: "number" },
+      { k: "type", label: "種類", type: "text", hint: "例：奉献碑文、墓碑" },
+      { k: "b", label: "出土した建物", type: "select", options: bOptions() },
+    ] : [
+      { k: "name", label: "名前", type: "text", req: true }, { k: "type", label: "種類", type: "text", hint: "例：モザイク、彫像" },
+      { k: "date", label: "年代（年）", type: "number" }, { k: "collection", label: "所蔵（博物館・番号）", type: "text" },
+      { k: "desc", label: "説明", type: "textarea" },
+      { k: "b", label: "出土した建物", type: "select", options: bOptions() },
+    ],
+    values: { b: bid || "" },
+    onCancel: () => (bid ? showBuilding(bid) : overview()),
+    onSubmit: async ch => {
+      const [set, meta] = splitCh(ch), b = set.b ?? bid ?? ""; delete set.b;
+      await sendOp({ kind: inscr ? "inscr.add" : "find.add", b, set, ...meta }, b);
+    },
+  });
+}
+function linkItem(what, k) {
+  EDIT.form(editTo(), {
+    title: what === "inscr" ? `碑文 ${k.replace(/^\w+:/, "")} を建物に結び付ける` : `出土物 ${k} を建物に結び付ける`, pickPoint,
+    fields: [{ k: "b", label: "建物", type: "select", options: bOptions(false) }],
+    values: {}, onCancel: overview,
+    onSubmit: async ch => {
+      const [set, meta] = splitCh(ch), b = set.b || S.buildings[0].id;
+      await sendOp({ kind: `${what}.link`, ...(what === "inscr" ? { key: k } : { wikidata: k }), b, ...meta }, b);
+    },
+  });
+}
+
+// The Thugga Survey's sites round the town (S.survey: data/<file>, scripts/build_thugga_survey.py): coloured by
+// class; the overview lists those within near_m, nearest first; a click opens a site's periods, finds and structures.
+const RUS = { on: true, fc: null };
+const RUS_CLASS = { prod: ["農場・生産", "#b8893f"], village: ["村", "#c9a33f"], city: ["都市", "#a8862a"], water: ["水利", "#3f86a8"],
+  tomb: ["墓", "#7d5f92"], cult: ["宗教", "#c0574a"], defense: ["防衛", "#6b5a45"], road: ["道", "#a6865a"],
+  scatter: ["遺物の散布", "#7f7d5c"], cadastre: ["境界", "#8c8470"], spectacle: ["見世物", "#d07f35"], nid: ["不明", "#77736a"] };
+const RUS_PERIODS = ["先史", "リビア・ポエニ", "共和政末", "ローマ前期", "ローマ後期", "ヴァンダル", "ビザンツ", "イスラーム"];
+const RUS_LEVEL = ["—", "年代のわかる土器が多い", "土器が少ないか不確か", "構造物・碑文から推定"];
+function rusHtml() {
+  if (!S.survey || !RUS.fc) return "";
+  const near = RUS.fc.features.filter(f => f.properties.d <= S.survey.near_m).sort((a, b) => a.properties.d - b.properties.d);
+  return `<h2>周辺の遺跡（Thugga Survey）</h2>
+    <label class="kind" style="display:block;margin:4px 0"><input type="checkbox" data-rus="on" ${RUS.on ? "checked" : ""}> 地図に表示（${RUS.fc.features.length}か所）</label>
+    <ul class="blist">${near.map(f => `<li data-rusid="${f.properties.id}"><span class="sw" style="background:${RUS_CLASS[f.properties.cl][1]}"></span>${esc(f.properties.type)}${f.properties.name ? ` · ${esc(f.properties.name)}` : ""}<span class="n">${f.properties.d} m</span></li>`).join("")}</ul>
+    <p class="note">町の外の踏査（1994〜2014年、約660km²）で記録された遺跡のうち、町の中心から${(S.survey.near_m / 1000).toFixed(1)}km以内のもの（地図には全体を示す）。出典：${esc(S.survey.cite)}</p>`;
+}
+function showRus(id) {
+  const p = RUS.fc.features.find(f => f.properties.id === id).properties;
+  setSelected(null);
+  const list = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${n}`).join("、") || "記録なし";
+  document.getElementById("body").innerHTML = `
+    <button class="back2" id="ov">← ${esc(S.title_ja)}の概要</button>
+    <h3>${esc(p.type)}${p.name ? ` · ${esc(p.name)}` : ""}</h3>
+    <span class="kind"><span class="sw" style="background:${RUS_CLASS[p.cl][1]}"></span>${esc(RUS_CLASS[p.cl][0])} · Thugga Survey ${esc(p.id)}（${esc(p.en)}）${p.aq ? " · トゥッガの水道の一部" : ""}</span>
+    <dl class="f"><dt>町の中心から</dt><dd>${p.d < 1000 ? `${p.d} m` : `${(p.d / 1000).toFixed(1)} km`}</dd>
+      <dt>出土物</dt><dd>${list(p.finds)}</dd><dt>構造物</dt><dd>${list(p.structs)}</dd></dl>
+    <h2>時期（地表の遺物などによる）</h2>
+    <dl class="f">${RUS_PERIODS.map((ja, i) => `<dt>${ja}</dt><dd${+p.p[i] ? "" : ' style="opacity:.5"'}>${RUS_LEVEL[+p.p[i]]}</dd>`).join("")}</dl>
+    <p class="note">時期は踏査で集めた土器と、年代のわかる構造物・碑文によるもので、その時期ずっと使われていた証拠ではない。</p>
+    <div class="src"><a style="color:var(--accent)" href="https://rusafricum.org/en/thuggasurvey/${encodeURIComponent(p.id)}/" target="_blank" rel="noopener">調査の記録（写真・出土物の一覧）↗</a><br>出典：${esc(S.survey.cite)}</div>`;
+  document.getElementById("body").scrollTop = 0;
+  document.getElementById("ov").onclick = overview;
+  map.easeTo({ center: RUS.fc.features.find(f => f.properties.id === id).geometry.coordinates, zoom: Math.max(map.getZoom(), 15.5), duration: 900 });
+}
+async function rusLoad() {
+  RUS.fc = await (await fetch(`data/${S.survey.file}`)).json();
+  map.addSource("rus", { type: "geojson", data: RUS.fc });
+  map.addLayer({ id: "rus", type: "circle", source: "rus",
+    paint: { "circle-color": ["match", ["get", "cl"], ...Object.entries(RUS_CLASS).flatMap(([k, [, c]]) => [k, c]), "#777"],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3.5, 17, 7], "circle-stroke-color": "#fffaf0", "circle-stroke-width": 1.5 } }, "lab");
+  map.addLayer({ id: "rus-lab", type: "symbol", source: "rus", minzoom: 15.5,
+    layout: { "text-field": ["get", "type"], "text-font": ["Open Sans Semibold"], "text-size": 11, "text-anchor": "top", "text-offset": [0, 0.7] },
+    paint: { "text-color": "#3d3022", "text-halo-color": "rgba(255,250,236,.9)", "text-halo-width": 1.4 } }, "lab");
+}
+const rusApply = () => { for (const l of ["rus", "rus-lab"]) if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", RUS.on ? "visible" : "none"); };
+
+// The Roman city of Digital Roman Carthage (Saladin): the projected street grid, the plans of the excavated buildings,
+// the structures known from limited evidence, the harbour works, the waterworks and the Theodosian wall, each with the
+// centuries it stood in (y yes, m maybe, n no, ? not stated; DRC_C: 2nd BCE … 7th CE). Shown by century: "maybe" and
+// "not stated" are drawn faint and dashed.
+const DRC = { on: { insula: true, wall: true, infra: true, water: true, bldg: true, conj: true }, cen: null, data: null };
+const CEN_JA = c => +c < 0 ? `前${-c}` : `${c}`;
+const DRC_LINES = ["wall", "infra", "water", "conj", "bldg"];
+const DRC_SITE = "https://romancarthage.rowandh.org/s/gallery/page/map";
+function drcHtml() {
+  if (!S.drc) return "";
+  const d = S.drc;
+  return `<h2>ローマ時代の都市図（Digital Roman Carthage）</h2>
+    ${d.layers.map(l => `<label class="ovrow"><input type="checkbox" data-drc="${l.id}" ${DRC.on[l.id] ? "checked" : ""}> ${esc(l.title)}<span class="n" style="margin-left:auto;color:var(--muted);font-size:11.5px">${l.n}</span></label>`).join("")}
+    <div class="ovrow" style="cursor:default">世紀</div>
+    <div class="cents"><button data-cen="" class="${DRC.cen == null ? "on" : ""}">すべて</button>${d.centuries.map((c, i) => `<button data-cen="${i}" class="${DRC.cen === i ? "on" : ""}">${CEN_JA(c)}世紀</button>`).join("")}</div>
+    <p class="note">世紀を選ぶと、その世紀にあった（実線）か、あったかもしれない・記録がない（薄い破線）ものだけを示す。
+    街区は発掘で確かめられた道路から延ばした推定の格子（Hurst &amp; Roskam 1984 による）。建物は約200年分の発掘報告の図面を現在の地図に合わせてなぞったもの。
+    原データの説明文は英語で、254文字で切れている（全文は <a style="color:var(--accent)" href="${DRC_SITE}" target="_blank" rel="noopener">Digital Roman Carthage の地図 ↗</a>）。
+    作成者は「確定的なものではなく、誤りを含みうる」としている。</p>
+    <p class="note">出典：${esc(d.cite)}</p>`;
+}
+// "maybe" or not stated in the chosen century: [shown, faint]
+const drcCode = () => ["slice", ["get", "c"], DRC.cen ?? 0, (DRC.cen ?? 0) + 1];
+function drcFilter(id) {
+  const f = ["==", ["get", "L"], id];
+  return DRC.cen == null ? f : ["all", f, ["!=", drcCode(), "n"]];
+}
+const drcFaint = () => DRC.cen == null ? false : ["!=", drcCode(), "y"];
+function drcApply() {
+  if (!DRC.data) return;
+  for (const id of ["insula", ...DRC_LINES]) {
+    const vis = DRC.on[id] ? "visible" : "none";
+    for (const l of id === "insula" ? ["drc-insula", "drc-insula-edge"] : ["drc-" + id]) {
+      map.setLayoutProperty(l, "visibility", vis);
+      map.setFilter(l, drcFilter(id));
+    }
+  }
+  for (const id of DRC_LINES) {
+    map.setPaintProperty("drc-" + id, "line-opacity", ["case", drcFaint(), 0.45, 1]);
+    map.setPaintProperty("drc-" + id, "line-dasharray", ["case", drcFaint(), ["literal", [2, 2]], ["has", "dash"], ["literal", [3, 2]], ["literal", [1, 0]]]);
+  }
+}
+async function drcLoad(color) {
+  const fc = await (await fetch(`data/sites/${S.drc.file}`)).json();
+  for (const f of fc.features) if (f.properties.L === "conj" || f.properties.L === "wall" && f.properties.ev !== "confirmed" && f.properties.ev !== "field evidence") f.properties.dash = 1;   // placed on limited evidence: dashed
+  DRC.data = fc;
+  map.addSource("drc", { type: "geojson", data: fc });
+  const w = (a, b) => ["interpolate", ["linear"], ["zoom"], 14, a, 19, b];
+  map.addLayer({ id: "drc-insula", type: "fill", source: "drc", filter: ["==", ["get", "L"], "insula"],
+    paint: { "fill-color": "#efe3c6", "fill-opacity": ["case", ["has", "off"], 0.25, 0.5] } }, "fill");
+  map.addLayer({ id: "drc-insula-edge", type: "line", source: "drc", filter: ["==", ["get", "L"], "insula"],
+    paint: { "line-color": "#8c7a5a", "line-width": w(0.3, 1.2), "line-opacity": 0.8 } }, "fill");
+  const sel = (v) => ["case", ["boolean", ["feature-state", "sel"], false], v * 2, v];   // zoom-interpolated, doubled when selected
+  const lineW = Object.fromEntries(Object.entries({ wall: [1.5, 5], infra: [1.2, 3.5], water: [1.4, 4], conj: [1, 2.5], bldg: [0.5, 1.8] })
+    .map(([k, [a, b]]) => [k, ["interpolate", ["linear"], ["zoom"], 14, sel(a), 19, sel(b)]]));
+  for (const id of DRC_LINES) map.addLayer({ id: "drc-" + id, type: "line", source: "drc", filter: ["==", ["get", "L"], id],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#1b1712", id === "bldg" ? ["match", ["get", "kind"], "unknown", "#5d5242", color] : color],
+      "line-width": lineW[id] } }, "line");
+  drcApply();
+  const h = document.getElementById("ov") && document.querySelector("#body h3") && location.hash.slice(1);
+  if (h && S.buildings.some(b => b.id === h)) showBuilding(h);
+}
+// A building's structures in Digital Roman Carthage (its parts and phases), each with its centuries.
+const drcBar = c => `<div class="cbar" style="margin:4px 0 0">${c.split("").map((x, i) => `<div><span class="${{ y: "y", m: "m", "?": "q" }[x] || ""}"></span>${CEN_JA(S.drc.centuries[i])}</div>`).join("")}</div>`;
+function drcListHtml(b) {
+  if (!b.drc?.length || !DRC.data) return "";
+  return `<h2>Digital Roman Carthage の平面（${b.drc.length}件）</h2>
+    <p class="note">発掘報告の図面をなぞった平面（地図の細い線）。名前をクリックすると説明と出典。</p>` +
+    b.drc.map(id => DRC.data.features[id]).map(f => `<div class="item" style="cursor:pointer" data-drcf="${f.id}"><b>${esc(f.properties.name)}</b>
+      <span class="meta">${esc(f.properties.dates || "")}${f.properties.ev ? ` · ${esc(f.properties.ev)}` : ""}</span>${drcBar(f.properties.c)}</div>`).join("");
+}
+function showDrc(f) {
+  const p = f.properties, d = S.drc, L = d.layers.find(l => l.id === p.L);
+  const owner = p.b && S.buildings.find(x => x.id === p.b);
+  setSelected(null);
+  map.setFeatureState({ source: "drc", id: f.id }, { sel: true }); DRC.sel = f.id;
+  const row = (k, v, cls = "") => v ? `<dt>${k}</dt><dd class="${cls}">${esc(v)}</dd>` : "";
+  document.getElementById("body").innerHTML = `
+    <button class="back2" id="ov">← ${owner ? esc(owner.name) : esc(S.title_ja) + "の概要"}</button>
+    <h3>${esc(p.name || L.title)}</h3>
+    ${owner ? `<div class="src">「${esc(owner.name)}」の一部・一時期として、建物の一覧にまとめている</div>` : ""}
+    <span class="kind"><span class="sw" style="background:${KIND[p.kind][1]}"></span>${esc(L.title)} · ${esc(KIND[p.kind][0])}</span>
+    <div class="cbar">${p.c.split("").map((x, i) => `<div><span class="${{ y: "y", m: "m", "?": "q" }[x] || ""}"></span>${CEN_JA(d.centuries[i])}</div>`).join("")}</div>
+    <div class="note">世紀ごとにあったか：塗り＝あった、斜線＝あったかもしれない、灰色＝記録なし、空＝なかった。</div>
+    <dl class="f">${row("年代", p.dates)}${row("時代", p.period)}${row("種類", p.type || p.fn)}${row("地区", p.district)}${row("確からしさ", p.ev)}
+      ${row("説明", p.desc, "en")}${row("根拠", p.basis, "en")}${row("注", p.notes, "en")}${row("発掘", p.exc)}${row("図版", p.att)}${row("出典", p.src)}</dl>
+    <p class="note">原文（英語）のまま。欄の長さで文が切れているものがある。全文と発掘図面の画像は <a style="color:var(--accent)" href="${DRC_SITE}" target="_blank" rel="noopener">Digital Roman Carthage の地図 ↗</a>。<br>出典：${esc(d.cite)}</p>`;
+  document.getElementById("body").scrollTop = 0;
+  document.getElementById("ov").onclick = owner ? () => showBuilding(owner.id) : overview;
 }
 
 // Old plans laid over the map (image source with fitted corners); state kept across the panels.
@@ -167,8 +445,12 @@ function showBuilding(id) {
     ${b.img ? `<div class="photo"><a href="${filePage(b.img)}" target="_blank" rel="noopener"><img src="${thumb(b.img, 640)}" alt=""></a><a href="${filePage(b.img)}" target="_blank" rel="noopener">写真：Wikimedia Commons（作者・ライセンスはリンク先）↗</a></div>` : ""}
     <p>${esc(b.desc)}</p>
     <div class="src">出典：${b.src.map(esc).join("、")}${b.wikidata ? ` · <a style="color:var(--accent)" href="https://www.wikidata.org/wiki/${b.wikidata}" target="_blank" rel="noopener">Wikidata ${b.wikidata} ↗</a>${b.wd_label ? `（${esc(b.wd_label)}）` : ""}` : ""}</div>
-    <div class="src">形：${b.outline ? esc(b.outline) + " の遺構の図形" : "輪郭の記録なし（Wikidata の位置）"}</div>
+    <div class="src">形：${b.outline ? esc(b.outline) + (b.outline.startsWith("OSM") ? " の遺構の図形" : "") : b.op ? "専門家が指定した位置" : "輪郭の記録なし（Wikidata の位置）"}</div>
+    ${EDIT.credit(b.edits)}
+    ${EDIT.editor ? `<button class="edit-btn" data-edit-building="${b.id}">✎ 編集</button><button class="edit-btn" data-add-inscr="${b.id}">＋ 碑文を追加</button><button class="edit-btn" data-add-find="${b.id}">＋ 出土物を追加</button>` : ""}
+    ${b.plan_no ? `<div class="src">プワンソの図（Camps 1995）の番号：${esc(b.plan_no)}</div>` : ""}
     ${overlayHtml((S.overlays || []).filter(o => o.building === b.id))}
+    ${drcListHtml(b)}
     <h2>この建物で出た碑文（${b.inscriptions.length}件）</h2>
     ${b.inscriptions.length ? `<p class="note">EDH の出土場所の記録で、この建物と結び付けたもの。</p>` : ""}${inscrHtml(b.inscriptions)}
     <h2>出土物（${b.finds.length}件）</h2>
@@ -189,11 +471,20 @@ function boundsOf(features) {
   return bb;
 }
 function setSelected(id) {
+  if (DRC.sel != null) { map.setFeatureState({ source: "drc", id: DRC.sel }, { sel: false }); DRC.sel = null; }
   for (const f of S.features.features) if (f.properties.b) map.setFeatureState({ source: "b", id: f.id }, { sel: f.properties.b === id });
+  if (DRC.data) {
+    for (const k of DRC.selB || []) map.setFeatureState({ source: "drc", id: k }, { sel: false });
+    DRC.selB = (S.buildings.find(x => x.id === id)?.drc) || [];
+    for (const k of DRC.selB) map.setFeatureState({ source: "drc", id: k }, { sel: true });
+  }
 }
 
 async function main() {
   S = await (await fetch(`data/sites/${key}.json`)).json();
+  await EDIT.init();
+  applySiteOps(await EDIT.ops(`site-${key}`));
+  EDIT.widget(document.getElementById("edit-login"));
   document.title = `${S.title} · 詳細マップ`;
   document.getElementById("title").innerHTML = `${esc(S.title)}<small>${esc(S.title_ja)} · 建物・碑文・出土物</small>`;
   document.getElementById("back").href = `index.html?place=${S.pleiades}`;
@@ -232,11 +523,16 @@ async function main() {
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
-  for (const l of ["fill", "line", "pt", "lab"]) {
-    map.on("click", l, e => { const b = e.features[0].properties.b; if (b) showBuilding(b); });
-    map.on("mouseenter", l, e => { map.getCanvas().style.cursor = e.features[0].properties.b ? "pointer" : ""; });
-    map.on("mouseleave", l, () => { map.getCanvas().style.cursor = ""; });
-  }
+  // Clicks go to the topmost building or Roman structure within a few pixels (the plans' lines are thin).
+  const pick = e => {
+    const r = 4, box = [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]];
+    const layers = ["lab", "pt", "rus", "line", "fill", "drc-bldg", "drc-conj", "drc-water", "drc-infra", "drc-wall"].filter(l => map.getLayer(l));
+    return map.queryRenderedFeatures(box, { layers }).find(f => f.properties.b || f.source === "drc" || f.source === "rus");
+  };
+  map.on("click", e => {
+    if (pickPoint.cb) { const cb = pickPoint.cb; pickPoint.cb = null; map.getCanvas().style.cursor = ""; return cb([e.lngLat.lng, e.lngLat.lat]); }
+    const f = pick(e); if (!f) return; if (f.source === "rus") showRus(f.properties.id); else if (f.source === "drc") showDrc(f); else showBuilding(f.properties.b); });
+  map.on("mousemove", e => { map.getCanvas().style.cursor = pick(e) ? "pointer" : ""; });
   const pop = new maplibregl.Popup({ closeButton: false, offset: 8 });
   map.on("mousemove", "fill", e => {
     const p = e.features[0].properties;
@@ -252,12 +548,28 @@ async function main() {
       map.addLayer({ id: "ov-" + o.id, type: "raster", source: "ov-" + o.id, layout: { visibility: "none" },
         paint: { "raster-opacity": ov.opacity, "raster-fade-duration": 0 } }, "lab");
     }
+    if (S.drc) drcLoad(color);
+    if (S.survey) rusLoad().then(() => { if (!location.hash) overview(); });
     overview(); const h = location.hash.slice(1); if (h) showBuilding(h);
   });
-  document.getElementById("body").addEventListener("click", e => { const li = e.target.closest("li[data-b]"); if (li) showBuilding(li.dataset.b); });
+  document.getElementById("body").addEventListener("click", e => {
+    const li = e.target.closest("li[data-b]"); if (li) showBuilding(li.dataset.b);
+    const ri = e.target.closest("li[data-rusid]"); if (ri) showRus(ri.dataset.rusid);
+    const ed = e.target.closest("[data-edit-building]"); if (ed) editBuilding(ed.dataset.editBuilding);
+    if (e.target.closest("[data-add-building]")) editBuilding(null);
+    const ai = e.target.closest("[data-add-inscr]"); if (ai) addItem("inscr", ai.dataset.addInscr);
+    const af = e.target.closest("[data-add-find]"); if (af) addItem("find", af.dataset.addFind);
+    const li2 = e.target.closest("[data-link-inscr]"); if (li2) linkItem("inscr", li2.dataset.linkInscr);
+    const lf = e.target.closest("[data-link-find]"); if (lf) linkItem("find", lf.dataset.linkFind);
+    const df = e.target.closest("[data-drcf]"); if (df) showDrc(DRC.data.features[+df.dataset.drcf]);
+    const cb = e.target.closest("button[data-cen]");
+    if (cb) { DRC.cen = cb.dataset.cen === "" ? null : +cb.dataset.cen; drcApply(); cb.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === cb)); }
+  });
   document.getElementById("body").addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.ov) { setOverlay(t.dataset.ov, t.checked); t.closest("label").nextElementSibling.hidden = !t.checked; }
+    if (t.dataset.drc) { DRC.on[t.dataset.drc] = t.checked; drcApply(); }
+    if (t.dataset.rus) { RUS.on = t.checked; rusApply(); }
   });
   document.getElementById("body").addEventListener("input", e => {
     const t = e.target;
