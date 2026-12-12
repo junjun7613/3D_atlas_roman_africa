@@ -9,7 +9,7 @@
 - ページは読み込みのときに `web/data/edits/` の操作を順に当てる（ビルドのデータはそのまま）。ログインした編集者には、審査中の操作も「審査中」の印つきで見える。公開されるのは、プルリクエストをマージして Pages に反映したとき。
 - 典拠（src）はすべての操作で必須。
 
-操作の種類：`place.set`・`place.add`（地点の名前・種類・種別・年代・説明・位置）、`building.set`・`building.add`（建物の名前・ラテン語名・種類・年代・見渡しモードの年・説明・出典・図の番号・位置）、`inscr.link`・`find.link`（都市全体の一覧の碑文・出土物を建物に結び付ける）、`inscr.add`・`find.add`（LIRE・Wikidata にない碑文・出土物を加える）。
+操作の種類：`place.set`・`place.add`（地点の名前・種類・種別・年代・説明・位置）、`building.set`・`building.add`（建物の名前・ラテン語名・種類・年代・見渡しモードの年・説明・出典・図の番号・位置）、`inscr.link`・`find.link`（都市全体の一覧の碑文・出土物を建物に結び付ける）、`inscr.add`・`find.add`（LIRE・Wikidata にない碑文・出土物を加える。詳細マップでは `site-<都市>.json`、アトラスでは `inscriptions.json`・`finds.json`）、`text.add`（古典文献の記述、`texts.json`）、`milestone.add`（里程標、`milestones.json`）。
 
 ## 設定（一度だけ）
 1. **GitHub OAuth App** を作る（GitHub → Settings → Developer settings → OAuth Apps → New）。

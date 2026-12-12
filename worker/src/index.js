@@ -18,8 +18,9 @@
 //   GITHUB_TOKEN     a fine-grained token on REPO only: Contents read/write, Pull requests read/write
 //   SESSION_SECRET   a long random string, to sign sessions and the sign-in state
 
-const FILE_RE = /^(places|site-[a-z0-9_]+)$/;
-const KINDS = new Set(["place.set", "place.add", "building.set", "building.add", "inscr.link", "inscr.add", "find.link", "find.add"]);
+const FILE_RE = /^(places|texts|milestones|inscriptions|finds|site-[a-z0-9_]+)$/;
+const KINDS = new Set(["place.set", "place.add", "building.set", "building.add", "inscr.link", "inscr.add", "find.link", "find.add",
+  "text.add", "milestone.add"]);
 const MAX_OP = 20000;            // bytes of one operation
 const DAY = 86400;
 
@@ -103,7 +104,7 @@ function checkOp(op) {
   if (op.kind.startsWith("building.") && !/^[a-z0-9_-]+$/i.test(String(op.b || ""))) return "building id";
   return null;
 }
-const target = op => op.place || op.b || op.key || op.wikidata || "";
+const target = op => op.place || op.b || op.key || op.wikidata || op.set?.cite || op.set?.place || "";
 
 async function propose(env, user, body) {
   const f = String(body.file || "");
