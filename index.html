@@ -163,6 +163,7 @@
   .trip-mode { display: flex; gap: 6px; margin: 4px 0 8px; }
   .trip-mode button { flex: 1; }
   .trip-mode button.on { background: var(--accent); color: #1b1712; border-color: var(--accent); }
+  .sea-band { align-items: center; } .sea-band span { font-size: 12px; color: var(--muted); flex: none; } .sea-band button { padding: 3px 4px; font-size: 11.5px; white-space: nowrap; }
   .seasons { display: inline-flex; gap: 4px; flex-wrap: wrap; }
   .seasons button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
   .seasons button.on { border-color: var(--accent); color: var(--accent); }
@@ -322,10 +323,11 @@
     <div class="trip-mode" id="trip-mode"><button data-mode="land" class="on">陸路（ローマ道路）</button><button data-mode="sea">海路（帆船）</button></div>
     <div class="trip-ends"><span>出発</span><b id="trip-from" class="none">未設定</b><span>到着</span><b id="trip-to" class="none">未設定</b></div>
     <div class="trip-when"><span>年代</span><b id="trip-year"></b><span>季節</span><span class="seasons" id="trip-season-side"></span></div>
+    <div class="trip-mode sea-band" id="sea-band" hidden><span>沿岸航法<br>（陸から）</span><button data-band="5000">5km</button><button data-band="10000" class="on">10km</button><button data-band="20000">20km</button><button data-band="0">外洋も</button></div>
     <p class="hint" id="trip-sum"></p>
     <div class="presets"><button id="trip-go" disabled>▶ 旅に出る</button><button id="trip-swap">⇅ 入れ替え</button><button id="trip-clear">消去</button></div>
     <div class="presets" id="trip-presets" style="margin-top:6px"></div>
-    <p class="hint" id="trip-hint-sea" hidden>海路: 海に面した地点（海から8km以内）どうしを、海上の最短航路で結びます。航路は約500m四方の格子（OpenStreetMap の海岸線、ウティカ湾はローマ期の復元）で求め、岸や岬からは少し離して進みます。速さは約4.5ノット（時速約8km）とし、日の出の30分後に出て日没ごろに停泊する、と仮定します（1日約100km）。実際の航海は風しだいで、外洋を渡るときは夜も進みました。船上から見回せ、帆船（1〜3世紀の小型商船、全長24mの想定図）を表示します。「年代で絞り込む」をオンにすると、沿岸にはその時代にあった地点だけを出します。港町の沖を通るときは、その町の建築・奉献の碑文をカードに出します。海岸線は現代のもの（ウティカ湾を除く）です。</p>
+    <p class="hint" id="trip-hint-sea" hidden>海路: 海に面した地点（海から8km以内）どうしを、海上の最短航路で結びます。航路は約500m四方の格子（OpenStreetMap の海岸線、ウティカ湾はローマ期の復元）で求め、岸や岬から2〜3kmほど離して進みます（浅瀬や風下の岸を避けるため。港の出入りや狭い水道では岸に寄ります）。「沿岸航法」で、陸（対岸や島を含む）から5・10・20km以内の沿岸に沿って進むか、外洋も直行するかを選べます（初めは10km）。古代の船は多く陸の見える範囲を進んだとされるためで、沿岸を回ると20倍以上遠くなるときだけ、その範囲より沖を通ります。速さは約4.5ノット（時速約8km）とし、日の出の30分後に出て日没ごろに停泊する、と仮定します（1日約100km）。実際の航海は風しだいで、外洋を渡るときは夜も進みました。船上から見回せ、帆船（1〜3世紀の小型商船、全長24mの想定図）を表示します。「年代で絞り込む」をオンにすると、沿岸にはその時代にあった地点だけを出します。港町の沖を通るときは、その町の建築・奉献の碑文をカードに出します。海岸線は現代のもの（ウティカ湾を除く）です。</p>
     <p class="hint" id="trip-hint-land">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。「年代で絞り込む」をオンにすると、その年の道路網で経路を求め、沿道にはその年までに建てられた里程標と、その時代にあった地点だけを出します（建設年の記録がない道路は、その年にもあったものとして扱います）。季節は太陽の高さと日の長さを決めます（夏至・春分秋分・冬至）。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
 
     <h2>地形</h2>
@@ -566,9 +568,11 @@ const palaeoSea = fetch("data/palaeo_utica.geojson").then(r => r.json()).then(fc
 }).catch(() => null);
 const demFlat = new Map();
 // mode "sea" (terrain): below 0 m near the sea, and the Roman Bay of Utica, become 0 m.
-// mode "inland" (relief colours, hillshade): below 0 m away from the sea becomes 0 m. Otherwise the
+// mode "inland" (relief colours, hillshade): below 0 m outside the sea mask becomes 0 m. Otherwise the
 // bathymetric colours at low zoom painted inland depressions (Chott Melrhir, −30 to −40 m) as a large
-// dark-blue sea, which shrank to the OSM water of the chott on zooming in. The terrain keeps their depth.
+// dark-blue sea, which shrank to the OSM water of the chott on zooming in; and on steep coasts, where a coarse
+// tile's pixel (~1 km at zoom 7) mixes the sea floor into the land, the foot of the slopes came out sea-blue.
+// The terrain keeps their depth.
 async function flatSea(z, x, y, tile, mode = "sea") {
   const M = await seaMask, P = await palaeoSea;
   if (!M) return tile;
@@ -595,7 +599,7 @@ async function flatSea(z, x, y, tile, mode = "sea") {
       const k = 4 * (j * w + i);
       if (px[k] >= 128) continue;        // terrarium: red < 128 is below 0 m
       const c = Math.floor((lon(x + (i + 0.5) / w) - M.west) / M.res);
-      if (c < 0 || c >= M.w || !M.near[r * M.w + c] === (mode === "sea")) continue;
+      if (c < 0 || c >= M.w || (mode === "sea" ? !M.near[r * M.w + c] : M.sea[r * M.w + c])) continue;
       out ??= new Uint8ClampedArray(px);
       out[k] = 128; out[k + 1] = 0; out[k + 2] = 0;
     }
@@ -2118,13 +2122,22 @@ function drawTripRoute() {
 }
 
 // ---- Sea routes -------------------------------------------------------------------------------------
-// Least-cost path over the sea mask (0.005° cells, ~500 m, 8 neighbours, A*). Cells next to land cost 3
-// times their length, so the course keeps off the shore and takes narrow channels only where it must.
+// Least-cost path over the sea mask (0.005° cells, ~500 m, 8 neighbours, A*). Cells near land cost more
+// (SHORE_M, below), so the course keeps off the shore and takes narrow channels only where it must.
 // The cell path is then straightened: from each point the course runs straight to the farthest later
-// point it can see across cells that do not touch land (cells touching land only where the cell path
+// point it can see across cells at least SHORE_KEEP_M from land (nearer ones only where the cell path
 // itself went through them), so a straight leg keeps clear of capes and islands. Ports: the ship starts
 // and ends at the nearest sea cell not touching land (a cell by the shore only if it is 1.5 km closer). Places within 8 km of the sea can be ports; the ship starts and ends at the nearest sea cell.
-let seaGraph = null;
+// Coastal sailing (seaBand, the "沿岸航法" buttons): ancient ships mostly kept within sight of land. Cells farther
+// than seaBand from any land (the coast, islands, the far shore) cost OFF_BAND times their length, so the course
+// follows the coast and goes out to sea only where the coastal way round is more than OFF_BAND times longer; a
+// straight leg may not leave the band (except where the cell path itself did). Infinity: the open sea as well.
+// Off the shore: cells within SHORE_M of land cost up to 3 times their length (the more, the closer), so the
+// course keeps a few km out (as ships did, clear of shoals and a lee shore; and drawn at overview zooms it
+// stays visibly off the coast); a straight leg may not come within SHORE_KEEP_M of land where the cell path
+// itself did not (it must, in harbours and narrow channels).
+let seaGraph = null, seaBand = 10000;
+const OFF_BAND = 20, SHORE_M = 3000, SHORE_KEEP_M = 2000;
 function buildSeaGraph(M) {
   const { w, h, sea } = M, coast = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -2134,7 +2147,21 @@ function buildSeaGraph(M) {
       if (yy < 0 || yy >= h || xx < 0 || xx >= w || !sea[yy * w + xx]) { coast[y * w + x] = 1; break; }
     }
   }
-  return { ...M, coast };
+  // Distance to the nearest land (m), a two-pass chamfer over the 8 neighbours with the cell's own width.
+  const dland = new Float32Array(w * h).fill(Infinity), ky = 110950 * M.res;
+  for (let i = 0; i < w * h; i++) if (!sea[i]) dland[i] = 0;
+  const kxAt = y => 111320 * Math.cos((M.north - (y + 0.5) * M.res) * Math.PI / 180) * M.res;
+  for (let y = 0; y < h; y++) { const kx = kxAt(y), kd = Math.hypot(kx, ky);
+    for (let x = 0; x < w; x++) { const i = y * w + x; let d = dland[i]; if (!d) continue;
+      if (x > 0) d = Math.min(d, dland[i - 1] + kx);
+      if (y > 0) { d = Math.min(d, dland[i - w] + ky); if (x > 0) d = Math.min(d, dland[i - w - 1] + kd); if (x < w - 1) d = Math.min(d, dland[i - w + 1] + kd); }
+      dland[i] = d; } }
+  for (let y = h - 1; y >= 0; y--) { const kx = kxAt(y), kd = Math.hypot(kx, ky);
+    for (let x = w - 1; x >= 0; x--) { const i = y * w + x; let d = dland[i]; if (!d) continue;
+      if (x < w - 1) d = Math.min(d, dland[i + 1] + kx);
+      if (y < h - 1) { d = Math.min(d, dland[i + w] + ky); if (x < w - 1) d = Math.min(d, dland[i + w + 1] + kd); if (x > 0) d = Math.min(d, dland[i + w - 1] + kd); }
+      dland[i] = d; } }
+  return { ...M, coast, dland };
 }
 const seaLL = (G, i) => [G.west + (i % G.w + 0.5) * G.res, G.north - (Math.floor(i / G.w) + 0.5) * G.res];
 function nearestSea(G, ll) {
@@ -2174,7 +2201,7 @@ function seaPath(G, src, dst) {
       if (!sea[v] || done[v]) continue;
       // no corner cutting between two land cells
       if (dx && dy && (!sea[uy * w + x] || !sea[y * w + ux])) continue;
-      const nd = dist[u] + Math.hypot(dx * kxl, dy * ky) * (coast[v] ? 3 : 1);
+      const dl = G.dland[v], nd = dist[u] + Math.hypot(dx * kxl, dy * ky) * (dl > seaBand ? OFF_BAND : dl < SHORE_M ? 3 - 2 * dl / SHORE_M : 1);
       if (nd < dist[v]) { dist[v] = nd; prev[v] = u; push(nd + hcost(v), v); }
     }
   }
@@ -2188,7 +2215,7 @@ function seaClear(G, a, b, onPath) {
   const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 3);
   for (let k = 0; k <= steps; k++) {
     const x = Math.floor(x0 + (x1 - x0) * k / steps), y = Math.floor(y0 + (y1 - y0) * k / steps), i = y * G.w + x;
-    if (!G.sea[i] || (G.coast[i] && !onPath.has(i))) return false;
+    if (!G.sea[i] || ((G.dland[i] < SHORE_KEEP_M || G.dland[i] > seaBand) && !onPath.has(i))) return false;
   }
   return true;
 }
@@ -2237,6 +2264,14 @@ async function computeSeaRoute() {
   }
   const dc = [0];
   for (let i = 1; i < dense.length; i++) dc.push(dc[i - 1] + distM(dense[i - 1], dense[i]));
+  // Length out of sight of the band (sampled at the middle of each ~2 km step), and the farthest from land.
+  let offBand = 0, maxOff = 0;
+  for (let i = 1; i < dense.length; i++) {
+    const m = [(dense[i - 1][0] + dense[i][0]) / 2, (dense[i - 1][1] + dense[i][1]) / 2];
+    const c = Math.floor((G.north - m[1]) / G.res) * G.w + Math.floor((m[0] - G.west) / G.res), d = G.dland[c] ?? 0;
+    maxOff = Math.max(maxOff, d);
+    if (d > seaBand) offBand += dc[i] - dc[i - 1];
+  }
   const year = tripYear();
   // Principal cities the course passes within 10 km of, in sailing order.
   const via = places.filter(f => f.properties.major && f.id !== from && f.id !== to && placeInYear(f.properties, year)).map(f => {
@@ -2245,7 +2280,7 @@ async function computeSeaRoute() {
     return { t: f.properties.title, d: bd, s: bs };
   }).filter(v => v.d < 10000).sort((a, b) => a.s - b.s).map(v => v.t);
   const xs = dense.map(c => c[0]), ys = dense.map(c => c[1]);
-  tripRoute = { sea: true, coords: dense, cum: dc, len: dc[dc.length - 1], byCert: {}, offroad: 0, via, miles: [], year, later: [], laterLen: 0, laterRoads: [],
+  tripRoute = { sea: true, band: seaBand, offBand, maxOff, coords: dense, cum: dc, len: dc[dc.length - 1], byCert: {}, offroad: 0, via, miles: [], year, later: [], laterLen: 0, laterRoads: [],
     embark: [ea.d, eb.d], bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
   tripRoute.texts = routeTexts(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
   tripRoute.eps = routeInscriptions(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], year, G);
@@ -2261,6 +2296,7 @@ function setTripMode(m) {
   document.querySelectorAll("#trip-mode [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
   document.getElementById("trip-hint-sea").hidden = m !== "sea";
   document.getElementById("trip-hint-land").hidden = m === "sea";
+  document.getElementById("sea-band").hidden = m !== "sea";
   renderTripPresets();
   computeRoute();
   if (tripRoute && !look) fitTrip();
@@ -2572,6 +2608,7 @@ function updateTripPanel() {
   const R = tripRoute, km = m => (m / 1000).toFixed(m < 10000 ? 1 : 0);
   if (R.sea) {
     sum.innerHTML = `<b>${km(R.len)} km</b>（約${Math.round(R.len / 1852)}海里）· 帆船で約 <b>${(R.len / SEA_DAY_M).toFixed(1)} 日</b>（日中のみ航行、1日約100km）` +
+      `<br>${isFinite(R.band) ? `沿岸航法（岸から${R.band / 1000}km以内）${R.offBand > 3000 ? ` · うち ${km(R.offBand)} km は岸から${R.band / 1000}kmより沖（沿岸を回ると遠すぎる区間）` : ""}` : "外洋も直行"} · 陸から最も離れるのは約${km(R.maxOff)} km` +
       (Math.max(...R.embark) > 1500 ? `<br>乗船・下船: 地点から最寄りの海上まで ${km(R.embark[0])} km・${km(R.embark[1])} km` : "") +
       (R.via.length ? `<br>沿岸の主要都市: ${R.via.map(esc).join(" → ")}` : "") +
       (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
@@ -4664,6 +4701,12 @@ function initTrip() {
     if (tripRoute) fitTrip();
   });
   document.getElementById("trip-mode").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b) setTripMode(b.dataset.mode); });
+  document.getElementById("sea-band").addEventListener("click", async e => {
+    const b = e.target.closest("[data-band]"); if (!b || look?.trip) return;
+    seaBand = +b.dataset.band || Infinity;
+    document.querySelectorAll("#sea-band [data-band]").forEach(x => x.classList.toggle("on", x === b));
+    await computeSeaRoute(); if (tripRoute && !look) fitTrip();
+  });
   document.getElementById("trip-go").addEventListener("click", startTrip);
   document.getElementById("trip-swap").addEventListener("click", () => {
     tripEnds = { from: tripEnds.to, to: tripEnds.from }; computeRoute();
