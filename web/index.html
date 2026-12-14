@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Africa Proconsularis 3D Atlas</title>
+<title>Africa Romana 3D Atlas</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.20.0/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@5.20.0/dist/maplibre-gl.js"></script>
@@ -246,7 +246,7 @@
 
 <aside>
   <header>
-    <h1>AFRICA PROCONSULARIS<small>ローマ期北アフリカ 3Dアトラス（試作版）</small></h1>
+    <h1>AFRICA ROMANA<small>ローマ期北アフリカ 3Dアトラス（試作版）</small></h1>
     <div class="edit-login" id="edit-login"></div>
   </header>
   <div class="scroll">
@@ -394,6 +394,8 @@ const PRESETS = [
   ["Carthago", 314921, 12.2], ["Utica", 315248, 12], ["Thugga", 315223, 13.5], ["Bulla Regia", 314912, 13],
   ["Thuburbo Maius", 315220, 13], ["Sufetula", 324816, 13], ["Thysdrus", 324835, 13], ["Hadrumetum", 324716, 12.5],
   ["Theveste", 324831, 12.5], ["Gigthis", 344380, 13], ["Sabratha", 344282, 13.5], ["Lepcis Magna", 344448, 13.5],
+  ["Cirta", 305064, 12.5], ["Thamugadi", 334636, 13.5], ["Lambaesis", 334570, 13], ["Cuicul", 305068, 13.5], ["Sitifis", 305153, 13],
+  ["Caesarea", 295279, 12.5], ["Tipasa", 295363, 13.5], ["Tingi", 275736, 12.5], ["Lixus", 275666, 13.5], ["Volubilis", 275740, 13.5],
 ];
 // Label principal cities always, others from zoom 9.5; skip Pleiades "Untitled …"/"Unnamed …" records.
 const LABEL_RULE = ["all", ["!", ["any", ["==", ["index-of", "Untitled", ["get", "title"]], 0], ["==", ["index-of", "Unnamed", ["get", "title"]], 0]]],
@@ -627,18 +629,34 @@ maplibregl.addProtocol("demclean", async (params, abort) => {
 });
 
 // Modern dam lakes that Roman roads cross (OpenStreetMap water=reservoir / basin, outlines buffered 80 m;
-// data/modern_reservoirs.geojson) were land in antiquity. The base map's vector tiles pass through the
+// data/reservoirs/, scripts/reservoirs/split.py) were land in antiquity. The base map's vector tiles pass through the
 // "osmres" protocol, which drops the water polygons lying inside them, so the relief shows through
 // (MapLibre's "within" filter does not apply to polygons). Only tiles touching a reservoir are decoded and
 // re-encoded; the rest pass unchanged. The DEM there is the water surface (SRTM 2000), so the ground is a
 // flat plain at lake level, above the drowned valley floor.
-const reservoirsReady = fetch("data/modern_reservoirs.geojson").then(r => r.json()).then(fc => {
-  const polys = fc.features.flatMap(f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates);
-  return polys.map(rings => {
-    const xs = rings[0].map(p => p[0]), ys = rings[0].map(p => p[1]);
-    return { rings, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
-  });
-}).catch(() => []);
+// Only what the map shows is read: below zoom 9 the large lakes with simplified outlines (low.geojson; the base
+// map's water there has no small lakes), from zoom 9 the full outlines of the 1° squares the tile touches.
+const resIndex = fetch("data/reservoirs/index.json").then(r => r.json()).catch(() => ({ cells: {} }));
+const resFiles = new Map(), resShown = new Map();
+const resPolys = fc => fc.features.flatMap(f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).map(rings => {
+  const xs = rings[0].map(p => p[0]), ys = rings[0].map(p => p[1]);
+  return { rings, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+});
+function resFile(name) {
+  if (!resFiles.has(name)) resFiles.set(name, fetch(`data/reservoirs/${name}.geojson`).then(r => r.json()).then(fc => {
+    if (name !== "low") { resShown.set(name, fc.features); resOutline(); }
+    return resPolys(fc);
+  }).catch(() => []));
+  return resFiles.get(name);
+}
+async function reservoirsFor(z, tb) {
+  if (z < 9) return resFile("low");
+  const { cells } = await resIndex;
+  const ks = Object.keys(cells).filter(k => { const b = cells[k]; return b[0] < tb[2] && b[2] > tb[0] && b[1] < tb[3] && b[3] > tb[1]; });
+  return (await Promise.all(ks.map(resFile))).flat();
+}
+const resFC = () => ({ type: "FeatureCollection", features: [...resShown.values()].flat() });
+function resOutline() { map.getSource("reservoirs")?.setData(resFC()); }
 let mvtLibs = null;
 const loadMvtLibs = () => mvtLibs ??= Promise.all([
   import("https://esm.sh/@mapbox/vector-tile@1.3.1"), import("https://esm.sh/pbf@3.2.1"), import("https://esm.sh/vt-pbf@3.1.3")])
@@ -662,7 +680,7 @@ maplibregl.addProtocol("osmres", async (params, abort) => {
   const [z, x, y] = [+m[1], +m[2], +m[3]], n = 2 ** z;
   const lon = u => u / n * 360 - 180, lat = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI;
   const tb = [lon(x), lat(y + 1), lon(x + 1), lat(y)];
-  const hit = (await reservoirsReady).filter(r => r.box[0] < tb[2] && r.box[2] > tb[0] && r.box[1] < tb[3] && r.box[3] > tb[1]);
+  const hit = (await reservoirsFor(z, tb)).filter(r => r.box[0] < tb[2] && r.box[2] > tb[0] && r.box[1] < tb[3] && r.box[3] > tb[1]);
   if (!hit.length) return { data: buf };
   const { VectorTile, Pbf, toPbf } = await loadMvtLibs();
   const tile = new VectorTile(new Pbf(new Uint8Array(buf))), water = tile.layers.water;
@@ -751,8 +769,8 @@ map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 let places = [], roadsFC = null, milestones = [], palaeoFC = null, inscriptions = [];
 
 // A faint dotted outline marks the modern dam lakes whose water is taken out of the base map (osmres).
-function hideReservoirs(fc) {
-  map.addSource("reservoirs", { type: "geojson", data: fc });
+function hideReservoirs() {
+  map.addSource("reservoirs", { type: "geojson", data: resFC() });
   map.addLayer({ id: "reservoirs-outline", type: "line", source: "reservoirs", minzoom: 9,
     paint: { "line-color": "#5d7f93", "line-width": 1, "line-dasharray": [1, 2], "line-opacity": 0.7 } }, "waterway-intermittent");
 }
@@ -762,9 +780,9 @@ const MS_COLOR = "#e9dfc6";
 map.on("load", async () => {
   map.setTerrain({ source: "dem", exaggeration: 2 });
 
-  const [pl, rd, bd, pa, ms, rs] = await Promise.all(
-    ["places", "roads", "boundaries", "palaeo_utica", "milestones", "modern_reservoirs"].map(n => fetch(`data/${n}.geojson`).then(r => r.json())));
-  hideReservoirs(rs);
+  const [pl, rd, bd, pa, ms] = await Promise.all(
+    ["places", "roads", "boundaries", "palaeo_utica", "milestones"].map(n => fetch(`data/${n}.geojson`).then(r => r.json())));
+  hideReservoirs();
   places = pl.features;
   roadsFC = rd;
   await EDIT.init();
@@ -1946,8 +1964,10 @@ function tripHour(s, lat) {
   return rise + TRIP_DEPART + (s - k * D) / D * (set + TRIP_ARRIVE - rise - TRIP_DEPART);
 }
 const fmtHour = h => { h = (h + 24) % 24; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return `${hh}:${String(mm).padStart(2, "0")}`; };
-const TRIP_PRESETS = [["Carthago", "Thugga"], ["Hadrumetum", "Thysdrus"], ["Thysdrus", "Sufetula"], ["Theveste", "Carthago"]];
-const SEA_PRESETS = [["Carthago", "Utica"], ["Carthago", "Hadrumetum"], ["Hadrumetum", "Gigthis"], ["Sabratha", "Lepcis Magna"]];
+const TRIP_PRESETS = [["Carthago", "Thugga"], ["Hadrumetum", "Thysdrus"], ["Thysdrus", "Sufetula"], ["Theveste", "Carthago"],
+  ["Lambaesis", "Thamugadi"], ["Cirta", "Cuicul"], ["Tipasa", "Caesarea"], ["Tingi", "Lixus"]];
+const SEA_PRESETS = [["Carthago", "Utica"], ["Carthago", "Hadrumetum"], ["Hadrumetum", "Gigthis"], ["Sabratha", "Lepcis Magna"],
+  ["Carthago", "Caesarea"], ["Caesarea", "Tingi"]];
 // Sea trips: a sailing merchant ship at about 4.5 knots (8.3 km/h) by day, anchored at night: ~100 km a day.
 const SEA_DAY_M = 100000, SEA_REACH_M = 8000, SEA_EYE = 4;
 let tripMode = "land";

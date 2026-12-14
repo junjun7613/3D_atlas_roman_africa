@@ -4,7 +4,9 @@ dedication layer (build_inscriptions.py), from the epigraphic SPARQL endpoint of
 Endpoint: https://roman-atlas.vercel.app/api/sparql (POST {"query", "dataset": "network"}), dataset
 himiko_epigraphy, vocabulary http://epigraphic-careers.org/ontology#. Benefaction statements were extracted from
 the inscriptions with an LLM (Claude Sonnet) and their objects classified by rules; they are not reviewed. Each
-statement is versioned (".../benefaction/<n>_v<k>"); only the latest version of each is kept.
+statement is versioned (".../mk/<EDCS id>/benefaction/<n>_v<k>"); only the latest version of each is kept. Path
+(since autumn 2026): inscription phys:bears text; a reading (text version …/v/<hash>) phys:isReadingOf the text and
+phys:mentions the statements (only their latest versions).
 
 Kept per statement: benefactionType (construction, repair, donation, games, feast, other), objectSubtype
 (structure.temple, distribution.banquet, ...; also the subtypes of its BenefactionObjectStatements), objectText,
@@ -55,7 +57,8 @@ def main():
             found.add(r["id"])
         rows = query(f"""SELECT ?id ?b ?bt ?sub ?otext ?fund ?fundEv ?cost ?unit ?costText ?rec ?osub WHERE {{
           VALUES ?id {{ {vals} }}
-          GRAPH ?g0 {{ ?ins epig:edcsId ?id ; phys:mentions ?b }}
+          GRAPH ?g0 {{ ?ins epig:edcsId ?id ; phys:bears ?t }}
+          GRAPH ?g1 {{ ?tv phys:isReadingOf ?t ; phys:mentions ?b }}
           GRAPH ?g {{ ?b a epig:BenefactionStatement ; epig:benefactionType ?bt .
             OPTIONAL {{ ?b epig:objectSubtype ?sub }} OPTIONAL {{ ?b epig:objectText ?otext }}
             OPTIONAL {{ ?b epig:fundingType ?fund }} OPTIONAL {{ ?b epig:fundingEvidence ?fundEv }}

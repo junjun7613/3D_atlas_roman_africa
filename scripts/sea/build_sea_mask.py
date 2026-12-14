@@ -1,6 +1,6 @@
 """Sea mask for the atlas's sea voyages: web/data/sea_mask.png (+ .json georeference).
 
-One pixel per 0.005° (about 500 m) over 5–21°E, 30–38°N; 255 = navigable water, 0 = land.
+One pixel per 0.005° (about 500 m) over 10°W–21°E, 30–38°N (Atlantic coast of Mauretania to Cyrenaica); 255 = navigable water, 0 = land.
 Water = OpenStreetMap water polygons (OpenMapTiles "water" layer via OpenFreeMap, z10), kept only where
 connected to the open sea (so inland lakes, sebkhas and dam lakes drop out; lagoons joined to the sea
 stay). Inside the Utica reconstruction (Delile et al. 2015) the Roman-period bay replaces the modern
@@ -8,7 +8,7 @@ coast. Tiles are cached in scripts/sea/tiles/.
 
 Needs: numpy, pillow, scipy, mapbox-vector-tile.
 """
-import gzip, json, math, urllib.request
+import gzip, json, math, time, urllib.request
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -18,7 +18,7 @@ import mapbox_vector_tile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CACHE = HERE / "tiles"; CACHE.mkdir(exist_ok=True)
-W, E, S, N = 5.0, 21.0, 30.0, 38.0
+W, E, S, N = -10.0, 21.0, 30.0, 38.0
 RES = 0.005
 NX, NY = round((E - W) / RES), round((N - S) / RES)
 SUB = 4  # drawn at RES/4; a cell is navigable only if all 16 of its sub-cells are water (no moles, causeways, thin capes)
@@ -40,8 +40,13 @@ def draw_tile(tpl, draw, px, z, tx, ty):
     """Water polygons of one tile, drawn as 255 (holes 0) on top of what is there."""
     n = 2 ** z
     f = CACHE / f"{z}_{tx}_{ty}.pbf"
-    if not f.exists():
-        f.write_bytes(urllib.request.urlopen(urllib.request.Request(tpl.format(z=z, x=tx, y=ty), headers=UA), timeout=60).read())
+    for attempt in range(5):
+        if f.exists(): break
+        try:
+            f.write_bytes(urllib.request.urlopen(urllib.request.Request(tpl.format(z=z, x=tx, y=ty), headers=UA), timeout=60).read())
+        except Exception as e:  # dropped connections now and then: wait and try again
+            if attempt == 4: raise
+            print("retry", z, tx, ty, e, flush=True); time.sleep(5 * (attempt + 1))
     data = f.read_bytes()
     if data[:2] == b"\x1f\x8b": data = gzip.decompress(data)
     layer = mapbox_vector_tile.decode(data, default_options={"y_coord_down": True}).get("water")

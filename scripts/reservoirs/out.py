@@ -14,5 +14,5 @@ def rnd(o):
     return round(o, 5) if isinstance(o, float) else o
 for f in feats: f["geometry"]["coordinates"] = rnd(f["geometry"]["coordinates"])
 fc = {"type": "FeatureCollection", "source": "OpenStreetMap (ODbL): water=reservoir / basin crossed by Itiner-e roads; outline buffered 80 m. Modern dam lakes, land in antiquity.", "features": feats}
-json.dump(fc, open("/Users/junogawa/Dropbox/PC/Projects/digital_roman_africa/web/data/modern_reservoirs.geojson", "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump(fc, open("/Users/junogawa/Dropbox/PC/Projects/digital_roman_africa/scripts/data/modern_reservoirs.geojson", "w"), ensure_ascii=False, separators=(",", ":"))
 for f in feats: print(f["properties"]["name"] or f["properties"]["osm"], "|", ", ".join(f["properties"]["roads"])[:70])

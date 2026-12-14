@@ -28,12 +28,14 @@ Run: uv run --with pandas --with pyarrow python scripts/build_inscriptions.py
 import json
 import math
 import re
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-WEST, SOUTH, EAST, NORTH = 7.0, 29.5, 19.5, 37.7
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from area import in_africa_df  # noqa: E402
 MAX_SPAN = 25
 CLUSTER_M = 1500
 MERGE_M = 5000
@@ -359,8 +361,7 @@ def headline(text, kinds, nb, na, ben=None):
 def select():
     """The LIRE inscriptions of the layer, with boolean columns build, god, emp (also used by fetch_benefactions.py)."""
     df = pd.read_parquet(ROOT / "raw" / "lire" / "LIRE_v3-0.parquet", columns=COLS)
-    df = df[df.Longitude.between(WEST, EAST) & df.Latitude.between(SOUTH, NORTH)]
-    df = df[~((df.Longitude > 11.3) & (df.Latitude > 35.4))]  # Sicily, Malta, Pantelleria (as in build_data.py)
+    df = in_africa_df(df)
     st, ty = df.status.fillna(""), df.type_of_inscription_clean.fillna("")
     build = st.str.contains("tituli operum") | ty.eq("building/dedicatory inscription")
     god = st.str.contains("tituli sacri") | ty.eq("votive inscription")

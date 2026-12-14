@@ -15,13 +15,15 @@ Run: uv run --with pandas --with pyarrow --with numpy python scripts/build_miles
 import json
 import math
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-WEST, SOUTH, EAST, NORTH = 7.0, 29.5, 19.5, 37.7
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from area import in_africa_df  # noqa: E402
 
 COLS = ["EDCS-ID", "EDH-ID", "Longitude", "Latitude", "place", "status", "type_of_inscription_clean",
         "type_of_monument_clean", "inscription", "not_before", "not_after", "findspot_ancient_clean"]
@@ -74,8 +76,7 @@ def road_distance(roads):
 
 def main():
     df = pd.read_parquet(ROOT / "raw" / "lire" / "LIRE_v3-0.parquet", columns=COLS)
-    df = df[df.Longitude.between(WEST, EAST) & df.Latitude.between(SOUTH, NORTH)]
-    df = df[~((df.Longitude > 11.3) & (df.Latitude > 35.4))]  # Sicily, Malta, Pantelleria (as in build_data.py)
+    df = in_africa_df(df)
     is_ms = (df.status.fillna("").str.contains("miliaria", case=False)
              | df.type_of_inscription_clean.fillna("").str.contains("mile", case=False)
              | df.type_of_monument_clean.fillna("").str.contains("mile", case=False))

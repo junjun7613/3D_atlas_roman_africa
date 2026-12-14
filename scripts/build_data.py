@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "raw"
 OUT = ROOT / "web" / "data"
 
-# Study area: Africa Proconsularis (Numidian border to Arae Philaenorum) plus margin.
-WEST, SOUTH, EAST, NORTH = 7.0, 29.5, 19.5, 37.7
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from area import in_area, is_african  # noqa: E402  (study area: Mauretania to Arae Philaenorum)
 
 PERIODS = {"roman", "late-antique"}
 
@@ -54,18 +54,13 @@ MAJOR = {
     "324816", "324835", "324716", "324767", "324827", "324653", "324825", "344380", "344456",
     "344448", "344282", "344496", "324831", "324665", "324684", "315093", "314892", "315247",
     "315174", "344439", "305090", "315253", "344377", "324828", "324694", "324817", "315085",
+    # Numidia west of 7°E and the Mauretanias
+    "305064", "334636", "334570", "305068", "305153", "305142", "295279", "295363", "295276", "295221",
+    "285503", "285501", "285521", "285512", "275736", "275740", "275666", "275696", "275599",
 }
 
 CATEGORY_ORDER = ["settlement", "military", "station", "religious", "monument", "villa", "natural", "other"]
 
-
-def in_area(lon, lat):
-    return WEST <= lon <= EAST and SOUTH <= lat <= NORTH
-
-
-def is_african(lon, lat):
-    """Drop Sicily, Malta and the Pelagie/Pantelleria islands that fall inside the bbox."""
-    return not (lon > 11.3 and lat > 35.4)
 
 
 def categorize(types):
@@ -119,7 +114,7 @@ def clip_lines(path, keep_props):
             continue
         parts = g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]
         parts = [[[round(x, 5), round(y, 5)] for x, y, *_ in p] for p in parts if p]
-        parts = [p for p in parts if len(p) > 1 and any(in_area(x, y) for x, y in p)]
+        parts = [p for p in parts if len(p) > 1 and any(in_area(x, y) and is_african(x, y) for x, y in p)]
         if not parts:
             continue
         props = {k: f["properties"].get(k) for k in keep_props}
