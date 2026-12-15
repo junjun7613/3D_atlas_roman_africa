@@ -3,9 +3,12 @@
 Regions (the "anchors" in scripts/data/classical_passages.json) have no ancient boundary, so each is drawn as
 nested rings (level 0 = outer, faintest edge) that together read as a blurred area, plus a label line:
 
-  kind "hull"   the convex hull of the Barrington Atlas label line for the region (Pleiades "BAtlas Map Label
-                Location") and the towns the texts assign to it, buffered by each of buffers_km. The label is
-                set along the Barrington label line.
+  kind "hull"   the convex hull of the Barrington Atlas label lines for the region (Pleiades "BAtlas Map Label
+                Location": pleiades_line or pleiades_lines) and the towns the texts assign to it, buffered by
+                each of buffers_km. The label is set along the Barrington label line, or where Pleiades has
+                only a map grid square for the region (Turdetania, Celtiberia, Belgica), the hull is the towns'
+                alone and the label runs along a line given in the data. lat0: the latitude for measuring the
+                buffers (35°N unless given; the regions of Gaul and northern Hispania give their own).
   kind "cells"  peoples that Pleiades locates only by a Barrington Atlas map grid square: an ellipse inscribed
                 in the square, at several scales; the label runs across its middle.
 
@@ -30,11 +33,12 @@ from shapely import affinity
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "raw" / "regions_cache"
 UA = {"User-Agent": "roman-africa-atlas-build/0.1"}
-LAT0 = 35.0
-KX, KY = 111320 * math.cos(math.radians(LAT0)), 110950   # local metres per degree (flat approximation)
+LAT0 = 35.0   # the latitude of the flat metric approximation, unless a region gives its own ("lat0")
+K = {"lat": LAT0}
+kxy = lambda: np.array([111320 * math.cos(math.radians(K["lat"])), 110950])   # local metres per degree
 
-to_m = lambda g: shapely.transform(g, lambda c: c * np.array([KX, KY]))
-to_deg = lambda g: shapely.transform(g, lambda c: c / np.array([KX, KY]))
+to_m = lambda g: shapely.transform(g, lambda c: c * kxy())
+to_deg = lambda g: shapely.transform(g, lambda c: c / kxy())
 
 
 def get(url, name):
@@ -106,15 +110,18 @@ def main():
     for key, a in src["anchors"].items():
         r = a["region"]
         rings, labels = [], []
+        K["lat"] = r.get("lat0", LAT0)
         if r["kind"] == "hull":
-            line = label_line(r["pleiades_line"])
-            pts = [c for l in (line.geoms if isinstance(line, MultiLineString) else [line]) for c in l.coords]
+            # The Barrington label lines of the region (one or several), or none (only the towns).
+            lines = r.get("pleiades_lines") or ([r["pleiades_line"]] if r.get("pleiades_line") else [])
+            pts = [c for pid in lines for l in (lambda g: g.geoms if isinstance(g, MultiLineString) else [g])(label_line(pid)) for c in l.coords]
             pts += [places[t] for t in r["towns"]]
             core = to_m(MultiPoint(pts).convex_hull)
             for km in r["buffers_km"]:
                 rings.append((km, to_deg(core.buffer(km * 1000, quad_segs=16)), km == r["trigger_km"]))
             for lb in r["labels"]:
-                labels.append((lb["text"], label_line(lb["pleiades"])))
+                # A label along its Barrington line, or (where Pleiades has none) along the line given ("line").
+                labels.append((lb["text"], label_line(lb["pleiades"]) if lb.get("pleiades") else LineString(lb["line"])))
         else:
             for c in r["cells"]:
                 box = cell(c["pleiades"])
@@ -135,7 +142,7 @@ def main():
             land = g.difference(sea).simplify(0.002, preserve_topology=True)
             land = unary_union([q for q in getattr(land, "geoms", [land]) if q.area > 1e-4])  # drop slivers along the coast
             feats.append({"type": "Feature", "properties": {"k": key, "kind": "area", "level": level, "trigger": trig},
-                          "geometry": json.loads(json.dumps(mapping(land)))})
+                          "geometry": mapping(shapely.set_precision(land, 0.001))})
         for text, line in labels:
             feats.append({"type": "Feature", "properties": {"k": key, "kind": "label", "text": text},
                           "geometry": json.loads(json.dumps(mapping(line)))})
