@@ -1,6 +1,6 @@
 """Sea mask for the atlas's sea voyages: web/data/sea_mask.png (+ .json georeference).
 
-One pixel per 0.005° (about 500 m) over 10°W–21°E, 30–38°N (Atlantic coast of Mauretania to Cyrenaica); 255 = navigable water, 0 = land.
+One pixel per 0.005° (about 500 m) over 10°W–21°E, 30–44°N (Atlantic coast of Mauretania to Cyrenaica, and the Iberian coasts); 255 = navigable water, 0 = land.
 Water = OpenStreetMap water polygons (OpenMapTiles "water" layer via OpenFreeMap, z10), kept only where
 connected to the open sea (so inland lakes, sebkhas and dam lakes drop out; lagoons joined to the sea
 stay). Inside the Utica reconstruction (Delile et al. 2015) the Roman-period bay replaces the modern
@@ -18,7 +18,7 @@ import mapbox_vector_tile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CACHE = HERE / "tiles"; CACHE.mkdir(exist_ok=True)
-W, E, S, N = -10.0, 21.0, 30.0, 38.0
+W, E, S, N = -10.0, 21.0, 30.0, 44.0
 RES = 0.005
 NX, NY = round((E - W) / RES), round((N - S) / RES)
 SUB = 4  # drawn at RES/4; a cell is navigable only if all 16 of its sub-cells are water (no moles, causeways, thin capes)

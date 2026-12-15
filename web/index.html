@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Africa Romana 3D Atlas</title>
+<title>Roman West 3D Atlas</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.20.0/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@5.20.0/dist/maplibre-gl.js"></script>
@@ -161,7 +161,10 @@
   .trip-when { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
   .trip-when b { color: var(--text); font-weight: 600; }
   .trip-mode { display: flex; gap: 6px; margin: 4px 0 8px; }
+  .preset-region { width: 100%; font-size: 11px; color: var(--muted); margin: 4px 0 -2px; }
   .trip-mode button { flex: 1; }
+  .trip-ports { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; white-space: nowrap; align-items: center; margin: 4px 0 8px; font-size: 12px; color: var(--muted); }
+  .trip-ports select { background: #221d17; color: var(--ink); border: 1px solid #4a4033; border-radius: 4px; padding: 3px 4px; font: inherit; font-size: 12px; width: 100%; min-width: 0; }
   .trip-mode button.on { background: var(--accent); color: #1b1712; border-color: var(--accent); }
   .sea-band { align-items: center; } .sea-band span { font-size: 12px; color: var(--muted); flex: none; } .sea-band button { padding: 3px 4px; font-size: 11.5px; white-space: nowrap; }
   .seasons { display: inline-flex; gap: 4px; flex-wrap: wrap; }
@@ -247,7 +250,7 @@
 
 <aside>
   <header>
-    <h1>AFRICA ROMANA<small>ローマ期北アフリカ 3Dアトラス（試作版）</small></h1>
+    <h1>ROMAN WEST<small>ローマ帝国西部 3Dアトラス（試作版）</small></h1>
     <div class="edit-login" id="edit-login"></div>
   </header>
   <div class="scroll">
@@ -320,14 +323,16 @@
     <p class="hint">ローマ期（前4〜後6世紀）の湾を渡る1日の航海を、150秒に縮めて再生します。船上から360°見回せます。湾は期間全体の復元なので、年は指定しません。季節は航海画面の下で選べます（初めは陸路の旅と同じ季節）。日付と航路は仮定です（航海画面の説明を参照）。</p>
 
     <h2>旅（陸路・海路）</h2>
-    <div class="trip-mode" id="trip-mode"><button data-mode="land" class="on">陸路（ローマ道路）</button><button data-mode="sea">海路（帆船）</button></div>
+    <div class="trip-mode" id="trip-mode"><button data-mode="land" class="on">陸路</button><button data-mode="sea">海路</button><button data-mode="mixed">陸路＋海路</button></div>
     <div class="trip-ends"><span>出発</span><b id="trip-from" class="none">未設定</b><span>到着</span><b id="trip-to" class="none">未設定</b></div>
     <div class="trip-when"><span>年代</span><b id="trip-year"></b><span>季節</span><span class="seasons" id="trip-season-side"></span></div>
     <div class="trip-mode sea-band" id="sea-band" hidden><span>沿岸航法<br>（陸から）</span><button data-band="5000">5km</button><button data-band="10000" class="on">10km</button><button data-band="20000">20km</button><button data-band="0">外洋も</button></div>
+    <div class="trip-ports" id="mix-ports" hidden><span>乗船</span><select id="port-a"></select><span>下船</span><select id="port-b"></select></div>
     <p class="hint" id="trip-sum"></p>
     <div class="presets"><button id="trip-go" disabled>▶ 旅に出る</button><button id="trip-swap">⇅ 入れ替え</button><button id="trip-clear">消去</button></div>
     <div class="presets" id="trip-presets" style="margin-top:6px"></div>
     <p class="hint" id="trip-hint-sea" hidden>海路: 海に面した地点（海から8km以内）どうしを、海上の最短航路で結びます。航路は約500m四方の格子（OpenStreetMap の海岸線、ウティカ湾はローマ期の復元）で求め、岸や岬から2〜3kmほど離して進みます（浅瀬や風下の岸を避けるため。港の出入りや狭い水道では岸に寄ります）。「沿岸航法」で、陸（対岸や島を含む）から5・10・20km以内の沿岸に沿って進むか、外洋も直行するかを選べます（初めは10km）。古代の船は多く陸の見える範囲を進んだとされるためで、沿岸を回ると20倍以上遠くなるときだけ、その範囲より沖を通ります。速さは約4.5ノット（時速約8km）とし、日の出の30分後に出て日没ごろに停泊する、と仮定します（1日約100km）。実際の航海は風しだいで、外洋を渡るときは夜も進みました。船上から見回せ、帆船（1〜3世紀の小型商船、全長24mの想定図）を表示します。「年代で絞り込む」をオンにすると、沿岸にはその時代にあった地点だけを出します。港町の沖を通るときは、その町の建築・奉献の碑文をカードに出します。海岸線は現代のもの（ウティカ湾を除く）です。</p>
+    <p class="hint" id="trip-hint-mixed" hidden>陸路＋海路: 出発地から港まで道路を歩き、港で船に乗り、下船した港から道路で目的地へ向かいます（アフリカとヒスパニアのように陸でつながっていない地域どうしも結べます）。乗船・下船の港は、海から8km以内の主要都市から、日数（陸路1日約30km、海路1日約100km）が最も短くなる組み合わせを選びます（同じ地域の中で陸路だけの方が早ければ陸路のみ）。「乗船」「下船」で港を指定することもできます。旅の途中、港で目の高さと速さが船上に切り替わります。航路の求め方と「沿岸航法」は海路と同じです。</p>
     <p class="hint" id="trip-hint-land">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。「年代で絞り込む」をオンにすると、その年の道路網で経路を求め、沿道にはその年までに建てられた里程標と、その時代にあった地点だけを出します（建設年の記録がない道路は、その年にもあったものとして扱います）。季節は太陽の高さと日の長さを決めます（夏至・春分秋分・冬至）。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
 
     <h2>地形</h2>
@@ -398,6 +403,10 @@ const PRESETS = [
   ["Theveste", 324831, 12.5], ["Gigthis", 344380, 13], ["Sabratha", 344282, 13.5], ["Lepcis Magna", 344448, 13.5],
   ["Cirta", 305064, 12.5], ["Thamugadi", 334636, 13.5], ["Lambaesis", 334570, 13], ["Cuicul", 305068, 13.5], ["Sitifis", 305153, 13],
   ["Caesarea", 295279, 12.5], ["Tipasa", 295363, 13.5], ["Tingi", 275736, 12.5], ["Lixus", 275666, 13.5], ["Volubilis", 275740, 13.5],
+  ["Tarraco", 246349, 13], ["Barcino", 246343, 13], ["Emporiae", 246382, 13.5], ["Caesaraugusta", 246344, 12.5],
+  ["Carthago Nova", 265849, 13], ["Saguntum", 266021, 13.5], ["Corduba", 256128, 12.5], ["Hispalis", 256210, 12.5],
+  ["Italica", 256231, 13.5], ["Gades", 256177, 12.5], ["Emerita Augusta", 256155, 13], ["Olisipo", 256338, 12.5],
+  ["Conimbriga", 236443, 13.5], ["Bracara Augusta", 236377, 13], ["Asturica Augusta", 236352, 13],
 ];
 // Label principal cities always, others from zoom 9.5; skip Pleiades "Untitled …"/"Unnamed …" records.
 const LABEL_RULE = ["all", ["!", ["any", ["==", ["index-of", "Untitled", ["get", "title"]], 0], ["==", ["index-of", "Unnamed", ["get", "title"]], 0]]],
@@ -638,7 +647,7 @@ maplibregl.addProtocol("demclean", async (params, abort) => {
 // (MapLibre's "within" filter does not apply to polygons). Only tiles touching a reservoir are decoded and
 // re-encoded; the rest pass unchanged. The DEM there is the water surface (SRTM 2000), so the ground is a
 // flat plain at lake level, above the drowned valley floor.
-// Only what the map shows is read: below zoom 9 the large lakes with simplified outlines (low.geojson; the base
+// Only what the map shows is read: below zoom 9 the large lakes with simplified outlines (far-/low-<region>.geojson, by zoom; the base
 // map's water there has no small lakes), from zoom 9 the full outlines of the 1° squares the tile touches.
 const resIndex = fetch("data/reservoirs/index.json").then(r => r.json()).catch(() => ({ cells: {} }));
 const resFiles = new Map(), resShown = new Map();
@@ -648,13 +657,15 @@ const resPolys = fc => fc.features.flatMap(f => f.geometry.type === "Polygon" ? 
 });
 function resFile(name) {
   if (!resFiles.has(name)) resFiles.set(name, fetch(`data/reservoirs/${name}.geojson`).then(r => r.json()).then(fc => {
-    if (name !== "low") { resShown.set(name, fc.features); resOutline(); }
+    if (/^\d|^-/.test(name)) { resShown.set(name, fc.features); resOutline(); }
     return resPolys(fc);
   }).catch(() => []));
   return resFiles.get(name);
 }
 async function reservoirsFor(z, tb) {
-  if (z < 9) return resFile("low");
+  const over = b => b[0] < tb[2] && b[2] > tb[0] && b[1] < tb[3] && b[3] > tb[1];
+  const lv = (await resIndex).levels?.find(l => z < l.maxz);
+  if (lv) return (await Promise.all(Object.keys(lv.boxes).filter(r => over(lv.boxes[r])).map(r => resFile(`${lv.name}-${r}`)))).flat();
   const { cells } = await resIndex;
   const ks = Object.keys(cells).filter(k => { const b = cells[k]; return b[0] < tb[2] && b[2] > tb[0] && b[1] < tb[3] && b[3] > tb[1]; });
   return (await Promise.all(ks.map(resFile))).flat();
@@ -784,32 +795,35 @@ const MS_COLOR = "#e9dfc6";
 map.on("load", async () => {
   map.setTerrain({ source: "dem", exaggeration: 2 });
 
-  const [pl, rd, bd, pa, ms] = await Promise.all(
-    ["places", "roads", "boundaries", "palaeo_utica", "milestones"].map(n => fetch(`data/${n}.geojson`).then(r => r.json())));
+  const [pl, bd, pa] = await Promise.all(
+    ["places", "boundaries", "palaeo_utica"].map(n => fetch(`data/${n}.geojson`).then(r => r.json())));
   hideReservoirs();
   places = pl.features;
-  roadsFC = rd;
+  roadsFC = { type: "FeatureCollection", features: [] };   // filled region by region (loadRegion)
   await EDIT.init();
   applyPlaceOps(pl, await EDIT.ops("places"));
   EDIT.widget(document.getElementById("edit-login"));
   if (EDIT.editor) document.getElementById("edit-login").insertAdjacentHTML("beforeend", ` · <a href="#" data-add-place>＋ 地点を追加</a> · <a href="#" data-add-ms>＋ 里程標を追加</a>`);
   pl.features.forEach((f, i) => { f.id = i; });
-  milestones = ms.features;
+  milestones = [];
   texts = await fetch("data/texts.json").then(r => r.json()).catch(() => texts);
   regionsFC = await fetch("data/regions.geojson").then(r => r.json()).catch(() => regionsFC);
-  inscriptions = (await fetch("data/inscriptions.geojson").then(r => r.json()).catch(() => ({ features: [] }))).features;
-  // expert additions: classical passages, milestones, inscriptions, finds (data/edits/, edit.js)
+  inscriptions = [];
+  // expert additions: classical passages, milestones, inscriptions, finds (data/edits/, edit.js); milestones
+  // and inscriptions are joined to their region's findspots when the region loads (loadRegion)
   {
     const [tOps, mOps, iOps, fOps] = await Promise.all(["texts", "milestones", "inscriptions", "finds"].map(f => EDIT.ops(f)));
-    applyTextOps(tOps); applyMilestoneOps(mOps); applyInscrOps(iOps); applyFindOps(fOps);
+    applyTextOps(tOps); applyFindOps(fOps);
+    regionOps.ms = mOps; regionOps.ep = iOps;
+    applyMilestoneOps(mOps.filter(op => !regionOf(op.set?.coord))); applyInscrOps(iOps.filter(op => !regionOf(op.set?.coord)));
   }
   for (const t of texts.passages) for (const id of t.places) {
     if (!textsByPlace.has(id)) textsByPlace.set(id, []);
     textsByPlace.get(id).push(t);
   }
-  ms.features.forEach((f, i) => { f.id = i; });
+  milestones.forEach((f, i) => { f.id = i; });
 
-  map.addSource("roads", { type: "geojson", data: rd });
+  map.addSource("roads", { type: "geojson", data: roadsFC });
   map.addSource("bounds", { type: "geojson", data: bd });
   map.addSource("places", { type: "geojson", data: pl });
   // ?place=<Pleiades id> (the detail maps link back with it): open that place's panel once the map is ready.
@@ -844,7 +858,7 @@ map.on("load", async () => {
   map.addLayer({ id: "roads-hit", type: "line", source: "roads", paint: { "line-color": "#000", "line-opacity": 0, "line-width": 10 } });
 
   // Milestone findspots; several stones at one spot share a circle, sized by their number.
-  map.addSource("miles", { type: "geojson", data: ms });
+  map.addSource("miles", { type: "geojson", data: msFC() });
   const msR = (base, k) => ["+", base, ["*", k, ["sqrt", ["get", "n"]]]];
   map.addLayer({ id: "miles", type: "circle", source: "miles", minzoom: 6,
     paint: { "circle-color": MS_COLOR, "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, msR(1.2, 0.6), 12, msR(3, 1.6)],
@@ -952,7 +966,11 @@ function buildControls() {
     applyFilter();
   });
 
-  document.getElementById("presets").innerHTML = PRESETS.map(([n], i) => `<button data-i="${i}">${n}</button>`).join("");
+  // City buttons by region (regionOf, below).
+  document.getElementById("presets").innerHTML = Object.entries(REGION_JA).map(([k, ja]) => {
+    const bs = PRESETS.map(([n, pid], i) => [n, i, places.find(f => f.properties.id == pid)]).filter(([, , f]) => f && regionOf(f.geometry.coordinates) === k);
+    return bs.length ? `<div class="preset-region">${ja}</div>` + bs.map(([n, i]) => `<button data-i="${i}">${n}</button>`).join("") : "";
+  }).join("");
   document.getElementById("presets").addEventListener("click", e => {
     const p = PRESETS[e.target.dataset.i]; if (!p) return;
     const f = places.find(f => f.properties.id == p[1]);
@@ -961,10 +979,10 @@ function buildControls() {
 
   document.getElementById("t-roads").addEventListener("change", showRoadsLayer);
   document.getElementById("t-palaeo").addEventListener("change", applyFilter);
-  document.getElementById("miles-n").textContent = milestones.reduce((a, f) => a + f.properties.n, 0);
+  regionCounts();
+  map.on("moveend", loadVisibleRegions); loadVisibleRegions();
   document.getElementById("t-miles").addEventListener("change", showMilesLayer);
   document.getElementById("texts-n").textContent = texts.passages.length;
-  document.getElementById("epi-n").textContent = inscriptions.reduce((a, f) => a + f.properties.n, 0);
   document.getElementById("t-texts").addEventListener("change", showTextAnchors);
   document.getElementById("t-models").addEventListener("change", e => { showSiteModels(e.target.checked); drawCompass(); });
   document.getElementById("t-near").addEventListener("change", e => { showNearGround(e.target.checked); applyLook(); });
@@ -1270,6 +1288,66 @@ function showRoad(p) {
   document.getElementById("detail").style.display = "block";
 }
 
+// ---- Regions (scripts/area.py) --------------------------------------------------------------------------
+// Roads, milestones and inscriptions come in a file per region (data/by-region/<region>/), read when the map
+// shows the region or a trip starts or ends in it; the features are appended (indices stay valid). The regions
+// are not joined by land, so a land route needs one region's roads. regionOf mirrors area.py.
+const REGION_BOX = { africa: [-10.0, 29.5, 19.5, 37.7], hispania: [-10.0, 36.0, 4.4, 44.0] };
+const REGION_JA = { africa: "アフリカ", hispania: "ヒスパニア" };
+const PYRENEES = [[-1.79, 43.37], [-0.52, 42.80], [1.45, 42.65], [2.05, 42.52], [2.50, 42.36], [3.17, 42.43]];
+function regionOf(ll) {
+  if (!ll) return null;
+  const [lon, lat] = ll;
+  if (lon >= -10 && lon <= 19.5 && lat >= 29.5 && lat <= 37.7 && !(lon > 11.3 && lat > 35.4) && !(lon < 0 && lat >= 36.0) && !(lon < 8 && lat > 37.2)) return "africa";
+  if (lon >= -10 && lon <= 4.4 && lat >= 36.0 && lat <= 44.0 && !(lon > 3.17 && lat > 42.2)) {
+    for (let i = 0; i + 1 < PYRENEES.length; i++) {
+      const [x0, y0] = PYRENEES[i], [x1, y1] = PYRENEES[i + 1];
+      if (lon >= x0 && lon <= x1) return lat > y0 + (y1 - y0) * (lon - x0) / (x1 - x0) ? null : "hispania";
+    }
+    return "hispania";
+  }
+  return null;
+}
+const regionLoads = new Map(), regionReady = new Set(), regionOps = { ms: [], ep: [] };
+const msFC = () => ({ type: "FeatureCollection", features: milestones });
+function loadRegion(k) {
+  if (!REGION_BOX[k]) return Promise.resolve();
+  if (!regionLoads.has(k)) regionLoads.set(k, (async () => {
+    const [rd, ms, ep] = await Promise.all(["roads", "milestones", "inscriptions"].map(n =>
+      fetch(`data/by-region/${k}/${n}.geojson`).then(r => r.json()).catch(() => ({ features: [] }))));
+    roadsFC.features.push(...rd.features); roadGraph = null;
+    milestones.push(...ms.features); inscriptions.push(...ep.features);
+    applyMilestoneOps(regionOps.ms.filter(op => regionOf(op.set?.coord) === k));
+    applyInscrOps(regionOps.ep.filter(op => regionOf(op.set?.coord) === k));
+    milestones.forEach((f, i) => { f.id = i; });
+    regionReady.add(k);
+    map.getSource("roads")?.setData(roadsFC);
+    map.getSource("miles")?.setData(msFC());
+    regionCounts();
+    document.querySelectorAll("[data-inscr-near]").forEach(el => { el.innerHTML = inscrNearHtml(+el.dataset.inscrNear); });
+    if (look?.trip) look.trip.marksAt = -1e9;
+  })());
+  return regionLoads.get(k);
+}
+// The regions whose land is in view: a grid of points over the lower part of the screen (a tilted view's top
+// is the far horizon or the sky), each tested with regionOf (points at sea name no region).
+function loadVisibleRegions() {
+  const c = map.getCanvas(), W = c.clientWidth, H = c.clientHeight;
+  for (let i = 0; i <= 8; i++) for (let j = 0; j <= 5; j++) {
+    const ll = map.unproject([W * i / 8, H * (0.25 + 0.75 * j / 5)]);
+    const k = ll && regionOf([ll.lng, ll.lat]);
+    if (k && !regionLoads.has(k)) loadRegion(k);
+  }
+}
+function regionCounts() {
+  document.getElementById("miles-n").textContent = milestones.reduce((a, f) => a + f.properties.n, 0);
+  document.getElementById("epi-n").textContent = inscriptions.reduce((a, f) => a + f.properties.n, 0);
+}
+function inscrNearHtml(id) {
+  const k = inscrNear(places[id].geometry.coordinates);
+  return k < 0 ? "" : `<button class="look" data-inscr="${k}">▤ この地点の建築・奉献の碑文（${inscriptions[k].properties.n}件）</button>`;
+}
+
 let selected = null;
 // Places with a city detail map (site.html, data/sites/<key>.json from scripts/build_sites.py), by Pleiades id.
 const SITE_PAGES = { "315247": "uthina", "314921": "carthago", "315223": "thugga" };
@@ -1297,7 +1375,7 @@ function select(id, zoom) {
     ${p.description ? `<p>${esc(p.description)}</p>` : ""}
     ${EDIT.credit(placeEdits.get(String(p.id)))}
     ${EDIT.editor ? `<button class="edit-btn" data-edit-place="${id}">✎ 編集</button><button class="edit-btn" data-add-inscr="${id}">＋ 碑文</button><button class="edit-btn" data-add-find="${id}">＋ 出土物</button><button class="edit-btn" data-add-text="${id}">＋ 古典文献</button>` : ""}
-    ${(() => { const k = inscrNear(places[id].geometry.coordinates); return k < 0 ? "" : `<button class="look" data-inscr="${k}">▤ この地点の建築・奉献の碑文（${inscriptions[k].properties.n}件）</button>`; })()}
+    <span data-inscr-near="${id}">${inscrNearHtml(id)}</span>
     ${placeFindsHtml(placeFinds.get(String(p.id)))}
     ${textsHtml(textsByPlace.get(String(p.id)))}
     <button class="look" data-look="${id}">◎ この場所から周囲を見渡す</button>
@@ -1964,18 +2042,33 @@ function restoreSun() {
 }
 // Clock for route position s (metres) on day k = floor(s / 30 km).
 function tripHour(s, lat) {
-  const D = dayM(), k = Math.floor(s / D), [rise, set] = sunTimes(lat);
-  return rise + TRIP_DEPART + (s - k * D) / D * (set + TRIP_ARRIVE - rise - TRIP_DEPART);
+  const x = dayPos(s), k = Math.floor(x), [rise, set] = sunTimes(lat);
+  return rise + TRIP_DEPART + (x - k) * (set + TRIP_ARRIVE - rise - TRIP_DEPART);
 }
 const fmtHour = h => { h = (h + 24) % 24; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return `${hh}:${String(mm).padStart(2, "0")}`; };
 const TRIP_PRESETS = [["Carthago", "Thugga"], ["Hadrumetum", "Thysdrus"], ["Thysdrus", "Sufetula"], ["Theveste", "Carthago"],
-  ["Lambaesis", "Thamugadi"], ["Cirta", "Cuicul"], ["Tipasa", "Caesarea"], ["Tingi", "Lixus"]];
+  ["Lambaesis", "Thamugadi"], ["Cirta", "Cuicul"], ["Tipasa", "Caesarea"], ["Tingi", "Lixus"],
+  ["Hispalis", "Italica"], ["Corduba", "Hispalis"], ["Tarraco", "Barcino"], ["Emerita Augusta", "Olisipo"]];
 const SEA_PRESETS = [["Carthago", "Utica"], ["Carthago", "Hadrumetum"], ["Hadrumetum", "Gigthis"], ["Sabratha", "Lepcis Magna"],
-  ["Carthago", "Caesarea"], ["Caesarea", "Tingi"]];
+  ["Carthago", "Caesarea"], ["Caesarea", "Tingi"], ["Gades", "Carthago Nova"], ["Carthago Nova", "Tarraco"], ["Carthago", "Carthago Nova"]];
+const MIX_PRESETS = [["Thugga", "Corduba"], ["Volubilis", "Italica"], ["Cirta", "Tarraco"], ["Thysdrus", "Lepcis Magna"]];
 // Sea trips: a sailing merchant ship at about 4.5 knots (8.3 km/h) by day, anchored at night: ~100 km a day.
 const SEA_DAY_M = 100000, SEA_REACH_M = 8000, SEA_EYE = 4;
 let tripMode = "land";
-const dayM = () => tripRoute?.sea ? SEA_DAY_M : TRIP_DAY_M;
+// A trip is one or more legs, on foot (30 km a day) or under sail (100 km a day); the clock counts days of
+// travel over them, so that a night's stop may fall in either.
+const legDayM = l => l.sea ? SEA_DAY_M : TRIP_DAY_M;
+function legAt(s) { const L = tripRoute.legs; for (const l of L) if (s <= l.s1) return l; return L[L.length - 1]; }
+function dayPos(s) {
+  let d = 0;
+  for (const l of tripRoute.legs) { if (s <= l.s1) return d + Math.max(0, s - l.s0) / legDayM(l); d += (l.s1 - l.s0) / legDayM(l); }
+  return d;
+}
+function sAtDay(x) {
+  let d = 0;
+  for (const l of tripRoute.legs) { const n = (l.s1 - l.s0) / legDayM(l); if (x <= d + n) return l.s0 + (x - d) * legDayM(l); d += n; }
+  return tripRoute.len;
+}
 const CERT_JA = { Certain: "確実", Conjectured: "推定", Hypothetical: "仮説的" };
 let tripEnds = { from: null, to: null }, tripRoute = null, roadGraph = null, tripRaf = null, minimap = null, tripSpeed = 100;
 
@@ -2012,6 +2105,39 @@ function nearestNode(ll) {
 
 // Dijkstra with a binary heap. Returns node indices from src to dst and the road feature of each step.
 const LATER_COST = 4;
+// Shortest road path from A to B (lng/lat), the ends joined straight to the nearest road nodes. In the trip's
+// year, roads recorded as built after it are avoided where possible; where the route still needs one (its
+// recorded construction is usually the paving of an older road), that stretch is drawn dashed and named in
+// the summary. Roads with no recorded date are taken to exist.
+function landPath(A, B, year) {
+  roadGraph ??= buildRoadGraph();
+  const na = nearestNode(A), nb = nearestNode(B);
+  const blocked = year == null ? null : Uint8Array.from(roadsFC.features, f => f.properties.constructionYear != null && f.properties.constructionYear > year);
+  const r = shortestPath(na, nb, blocked);
+  if (!r) return null;
+  const xy = roadGraph.xy, coords = [A];
+  const add = c => { if (distM(coords[coords.length - 1], c) > 0.5) coords.push(c); };
+  r.nodes.forEach(i => add(xy[i])); add(B);
+  const cum = [0];
+  for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + distM(coords[i - 1], coords[i]));
+  const byCert = {};
+  r.feats.forEach((fi, k) => {
+    const c = roadsFC.features[fi].properties.certainty || "—";
+    byCert[c] = (byCert[c] || 0) + distM(xy[r.nodes[k]], xy[r.nodes[k + 1]]);
+  });
+  // Stretches on roads built later than the year: lines for the map, and the roads by name and year.
+  const later = [], laterRoads = new Map();
+  let laterLen = 0, cur = null;
+  r.feats.forEach((fi, k) => {
+    const a = xy[r.nodes[k]], b = xy[r.nodes[k + 1]];
+    if (!blocked || !blocked[fi]) { cur = null; return; }
+    if (!cur) later.push(cur = [a]);
+    cur.push(b);
+    const pr = roadsFC.features[fi].properties, key = `${pr.name || "名称なし"}（${fmtYear(pr.constructionYear)}）`;
+    const d = distM(a, b); laterLen += d; laterRoads.set(key, (laterRoads.get(key) || 0) + d);
+  });
+  return { coords, cum, len: cum[cum.length - 1], byCert, offroad: distM(A, xy[na]) + distM(B, xy[nb]), later, laterLen, laterRoads };
+}
 function shortestPath(src, dst, blocked) {
   const { adj } = roadGraph, n = adj.length;
   const dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Int32Array(n).fill(-1);
@@ -2057,29 +2183,26 @@ function shortestPath(src, dst, blocked) {
 function computeRoute() {
   tripRoute = null;
   const { from, to } = tripEnds;
+  // The regions of both ends first (their roads, milestones and inscriptions); then this again.
+  const need = [from, to].filter(i => i != null).map(i => regionOf(places[i].geometry.coordinates)).filter(k => k && !regionReady.has(k));
+  if (need.length) {
+    document.getElementById("trip-sum").textContent = "道路と碑文のデータを読み込んでいます…";
+    Promise.all(need.map(loadRegion)).then(() => { if (tripEnds.from === from && tripEnds.to === to) { computeRoute(); if (tripRoute && !look) fitTrip(); } });
+    return drawTripRoute();
+  }
   if (tripMode === "sea") return computeSeaRoute();
+  if (tripMode === "mixed") return computeMixedRoute();
+  const ra = from != null && regionOf(places[from].geometry.coordinates), rb = to != null && regionOf(places[to].geometry.coordinates);
+  if (from != null && to != null && from !== to && ra !== rb) {
+    drawTripRoute();
+    document.getElementById("trip-sum").textContent = `${REGION_JA[ra] ?? "?"}と${REGION_JA[rb] ?? "?"}は陸路でつながっていません。「陸路＋海路」か「海路」を選んでください。`;
+    return;
+  }
   if (from != null && to != null && from !== to) {
-    roadGraph ??= buildRoadGraph();
-    const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates;
-    const na = nearestNode(A), nb = nearestNode(B);
-    // In the trip's year, roads recorded as built after it are avoided where possible; where the route
-    // still needs one (its recorded construction is usually the paving of an older road), that stretch is
-    // drawn dashed and named in the summary. Roads with no recorded date are taken to exist.
-    const year = tripYear();
-    const blocked = year == null ? null : Uint8Array.from(roadsFC.features, f => f.properties.constructionYear != null && f.properties.constructionYear > year);
-    const r = shortestPath(na, nb, blocked);
-    if (r) {
-      const xy = roadGraph.xy, coords = [A];
-      const add = c => { if (distM(coords[coords.length - 1], c) > 0.5) coords.push(c); };
-      r.nodes.forEach(i => add(xy[i])); add(B);
-      const cum = [0];
-      for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + distM(coords[i - 1], coords[i]));
-      const byCert = {};
-      r.feats.forEach((fi, k) => {
-        const c = roadsFC.features[fi].properties.certainty || "—";
-        byCert[c] = (byCert[c] || 0) + distM(xy[r.nodes[k]], xy[r.nodes[k + 1]]);
-      });
-      const offroad = distM(A, xy[na]) + distM(B, xy[nb]);
+    const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates, year = tripYear();
+    const L = landPath(A, B, year);
+    if (L) {
+      const { coords, cum, byCert, offroad, later, laterLen } = L;
       // Principal cities the route passes within 3 km of, in travel order.
       const via = places.filter(f => f.properties.major && f.id !== from && f.id !== to && placeInYear(f.properties, year)).map(f => {
         let bd = Infinity, bs = 0;
@@ -2089,19 +2212,8 @@ function computeRoute() {
       const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]);
       const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
       const miles = routeMilestones(coords, cum, box);
-      // Stretches on roads built later than the year: lines for the map, and the roads by name and year.
-      const later = [], laterRoads = new Map();
-      let laterLen = 0, cur = null;
-      r.feats.forEach((fi, k) => {
-        const a = xy[r.nodes[k]], b = xy[r.nodes[k + 1]];
-        if (!blocked || !blocked[fi]) { cur = null; return; }
-        if (!cur) later.push(cur = [a]);
-        cur.push(b);
-        const pr = roadsFC.features[fi].properties, key = `${pr.name || "名称なし"}（${fmtYear(pr.constructionYear)}）`;
-        const d = distM(a, b); laterLen += d; laterRoads.set(key, (laterRoads.get(key) || 0) + d);
-      });
-      tripRoute = { coords, cum, len: cum[cum.length - 1], byCert, offroad, via, miles, year, later, laterLen,
-        laterRoads: [...laterRoads].sort((a, b) => b[1] - a[1]),
+      tripRoute = { coords, cum, len: cum[cum.length - 1], legs: [{ sea: false, s0: 0, s1: cum[cum.length - 1], len: cum[cum.length - 1], label: "" }], byCert, offroad, via, miles, year, later, laterLen,
+        laterRoads: [...L.laterRoads].sort((a, b) => b[1] - a[1]),
         bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
       tripRoute.texts = routeTexts(coords, cum, box);   // uses posAt, so after tripRoute is set
       tripRoute.eps = routeInscriptions(coords, cum, box, year);
@@ -2176,8 +2288,11 @@ function nearestSea(G, ll) {
   return best < 0 || bd > SEA_REACH_M + 300 ? null : { i: best, d: distM(ll, seaLL(G, best)) };
 }
 function seaPath(G, src, dst) {
-  const { w, h, sea, coast } = G, n = w * h;
-  const dist = new Float32Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n);
+  const { w, h, sea } = G, n = w * h;
+  // The search's arrays (~9 bytes a cell, 17 M cells) are kept between searches and reset, not reallocated.
+  if (G.buf?.n !== n) G.buf = { n, dist: new Float32Array(n), prev: new Int32Array(n), done: new Uint8Array(n) };
+  const { dist, prev, done } = G.buf;
+  dist.fill(Infinity); prev.fill(-1); done.fill(0);
   const ky = 110950 * G.res;
   const goal = seaLL(G, dst), hcost = i => distM(seaLL(G, i), goal);
   const hd = [], hi = [];
@@ -2233,6 +2348,31 @@ function straighten(G, cells) {
   }
   return out;
 }
+// The course between two sea cells ea, eb (nearestSea), densified to a point every ~2 km (for posAt/headingAt
+// and the place search), with its length beyond the band (sampled at the middle of each step) and its
+// farthest point from land.
+function seaLeg(G, ea, eb) {
+  const cells = seaPath(G, ea.i, eb.i);
+  if (!cells) return null;
+  const coords = straighten(G, cells);
+  const cum = [0];
+  for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + distM(coords[i - 1], coords[i]));
+  const dense = [coords[0]];
+  for (let i = 1; i < coords.length; i++) {
+    const n = Math.max(1, Math.ceil((cum[i] - cum[i - 1]) / 2000));
+    for (let k = 1; k <= n; k++) dense.push([coords[i - 1][0] + (coords[i][0] - coords[i - 1][0]) * k / n, coords[i - 1][1] + (coords[i][1] - coords[i - 1][1]) * k / n]);
+  }
+  const dc = [0];
+  for (let i = 1; i < dense.length; i++) dc.push(dc[i - 1] + distM(dense[i - 1], dense[i]));
+  let offBand = 0, maxOff = 0;
+  for (let i = 1; i < dense.length; i++) {
+    const m = [(dense[i - 1][0] + dense[i][0]) / 2, (dense[i - 1][1] + dense[i][1]) / 2];
+    const c = Math.floor((G.north - m[1]) / G.res) * G.w + Math.floor((m[0] - G.west) / G.res), d = G.dland[c] ?? 0;
+    maxOff = Math.max(maxOff, d);
+    if (d > seaBand) offBand += dc[i] - dc[i - 1];
+  }
+  return { coords: dense, cum: dc, len: dc[dc.length - 1], offBand, maxOff };
+}
 async function computeSeaRoute() {
   const { from, to } = tripEnds;
   tripRoute = null;
@@ -2250,28 +2390,10 @@ async function computeSeaRoute() {
     msg.textContent = `${far.join("・")} は海から${SEA_REACH_M / 1000}km以上離れているため、海路の発着地にできません。`;
     return;
   }
-  const cells = seaPath(G, ea.i, eb.i);
-  if (!cells) { done(); msg.textContent = "海上の航路が見つかりませんでした。"; return; }
+  const S = seaLeg(G, ea, eb);
+  if (!S) { done(); msg.textContent = "海上の航路が見つかりませんでした。"; return; }
   if (tripEnds.from !== from || tripEnds.to !== to || tripMode !== "sea") return; // changed meanwhile
-  const coords = straighten(G, cells);
-  const cum = [0];
-  for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + distM(coords[i - 1], coords[i]));
-  // Densify long legs so that posAt/headingAt and the place search have points every ~2 km.
-  const dense = [coords[0]];
-  for (let i = 1; i < coords.length; i++) {
-    const n = Math.max(1, Math.ceil((cum[i] - cum[i - 1]) / 2000));
-    for (let k = 1; k <= n; k++) dense.push([coords[i - 1][0] + (coords[i][0] - coords[i - 1][0]) * k / n, coords[i - 1][1] + (coords[i][1] - coords[i - 1][1]) * k / n]);
-  }
-  const dc = [0];
-  for (let i = 1; i < dense.length; i++) dc.push(dc[i - 1] + distM(dense[i - 1], dense[i]));
-  // Length out of sight of the band (sampled at the middle of each ~2 km step), and the farthest from land.
-  let offBand = 0, maxOff = 0;
-  for (let i = 1; i < dense.length; i++) {
-    const m = [(dense[i - 1][0] + dense[i][0]) / 2, (dense[i - 1][1] + dense[i][1]) / 2];
-    const c = Math.floor((G.north - m[1]) / G.res) * G.w + Math.floor((m[0] - G.west) / G.res), d = G.dland[c] ?? 0;
-    maxOff = Math.max(maxOff, d);
-    if (d > seaBand) offBand += dc[i] - dc[i - 1];
-  }
+  const { coords: dense, cum: dc, offBand, maxOff } = S;
   const year = tripYear();
   // Principal cities the course passes within 10 km of, in sailing order.
   const via = places.filter(f => f.properties.major && f.id !== from && f.id !== to && placeInYear(f.properties, year)).map(f => {
@@ -2280,23 +2402,128 @@ async function computeSeaRoute() {
     return { t: f.properties.title, d: bd, s: bs };
   }).filter(v => v.d < 10000).sort((a, b) => a.s - b.s).map(v => v.t);
   const xs = dense.map(c => c[0]), ys = dense.map(c => c[1]);
-  tripRoute = { sea: true, band: seaBand, offBand, maxOff, coords: dense, cum: dc, len: dc[dc.length - 1], byCert: {}, offroad: 0, via, miles: [], year, later: [], laterLen: 0, laterRoads: [],
+  tripRoute = { sea: true, band: seaBand, offBand, maxOff, coords: dense, cum: dc, len: dc[dc.length - 1], legs: [{ sea: true, s0: 0, s1: dc[dc.length - 1], len: dc[dc.length - 1], label: "" }], byCert: {}, offroad: 0, via, miles: [], year, later: [], laterLen: 0, laterRoads: [],
     embark: [ea.d, eb.d], bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
   tripRoute.texts = routeTexts(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
-  tripRoute.eps = routeInscriptions(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], year, G);
+  // A course along another region's coast: read that region (its port towns' inscriptions), then again.
+  const more = Object.entries(REGION_BOX).filter(([k, b]) => !regionLoads.has(k) && Math.min(...xs) < b[2] && Math.max(...xs) > b[0] && Math.min(...ys) < b[3] && Math.max(...ys) > b[1]).map(([k]) => k);
+  if (more.length) Promise.all(more.map(loadRegion)).then(() => { if (tripEnds.from === from && tripEnds.to === to && tripMode === "sea" && !look?.trip) computeSeaRoute(); });
+  tripRoute.eps = routeInscriptions(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], year, G).map(e => ({ ...e, sea: true }));
   tripRoute.regions = routeRegions();
   done();
   const key = `${from}>${to}`;
   if (!look && key !== seaFitKey) { seaFitKey = key; fitTrip(); }
 }
 let seaFitKey = "";
+
+// ---- Land and sea -----------------------------------------------------------------------------------
+// On foot to a port, by ship to another, on foot to the end. The ports are principal cities within
+// SEA_REACH_M of the sea, in the regions of the two ends; of the pairs, the few that look quickest by
+// straight-line estimate (land ×1.25, sea ×1.3) are routed in full, and the one of fewest days is taken. In
+// one region the road alone is a candidate too. The ports can also be chosen (tripPorts, for these ends).
+let tripPorts = { key: "", a: null, b: null }, mixSeq = 0;
+const MIX_TRY = 4;
+async function computeMixedRoute() {
+  const { from, to } = tripEnds, seq = ++mixSeq;
+  tripRoute = null;
+  const msg = document.getElementById("trip-sum"), done = () => { drawTripRoute(); updateTripPanel(); };
+  if (from == null || to == null || from === to) return done();
+  msg.textContent = "港と経路を探しています…";
+  const M = await seaMask;
+  if (!M) { done(); msg.textContent = "海の範囲のデータを読み込めませんでした。"; return; }
+  seaGraph ??= buildSeaGraph(M);
+  await new Promise(r => setTimeout(r, 0));
+  if (seq !== mixSeq) return;
+  const G = seaGraph, year = tripYear(), key = `${from}>${to}`;
+  const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates;
+  const ra = regionOf(A), rb = regionOf(B);
+  const ports = rg => places.filter(f => (f.properties.major || f.id === from || f.id === to) && placeInYear(f.properties, year) && regionOf(f.geometry.coordinates) === rg)
+    .map(f => ({ id: f.id, ll: f.geometry.coordinates, title: f.properties.title, sea: nearestSea(G, f.geometry.coordinates) }))
+    .filter(q => q.sea && q.sea.d <= SEA_REACH_M);
+  const PA = ports(ra), PB = ports(rb);
+  const fixA = tripPorts.key === key ? PA.find(q => q.id === tripPorts.a) : null, fixB = tripPorts.key === key ? PB.find(q => q.id === tripPorts.b) : null;
+  fillPortSelect("port-a", PA, A, fixA); fillPortSelect("port-b", PB, B, fixB);
+  if (!PA.length || !PB.length) { done(); msg.textContent = "港になる主要都市が見つかりませんでした。"; return; }
+  const est = (pa, pb) => distM(A, pa.ll) * 1.25 / TRIP_DAY_M + distM(pa.ll, pb.ll) * 1.3 / SEA_DAY_M + distM(pb.ll, B) * 1.25 / TRIP_DAY_M;
+  const pairs = [];
+  for (const pa of fixA ? [fixA] : PA) for (const pb of fixB ? [fixB] : PB) if (pa.id !== pb.id) pairs.push({ pa, pb, e: est(pa, pb) });
+  pairs.sort((x, y) => x.e - y.e);
+  const lands = new Map(), land = (P, Q) => {
+    const k = `${P}|${Q}`;
+    if (!lands.has(k)) lands.set(k, distM(P, Q) < 50 ? { coords: [P], cum: [0], len: 0, byCert: {}, offroad: 0, later: [], laterLen: 0, laterRoads: new Map() } : landPath(P, Q, year));
+    return lands.get(k);
+  };
+  let best = null;
+  if (ra === rb && !fixA && !fixB) {
+    const L = land(A, B);
+    if (L) best = { days: L.len / TRIP_DAY_M, parts: [{ sea: false, ...L, a: places[from].properties.title, b: places[to].properties.title }] };
+  }
+  let tried = 0;
+  for (const { pa, pb, e } of pairs) {
+    if (tried >= MIX_TRY || (best && e > best.days * 1.6)) break;
+    const L1 = land(A, pa.ll), L2 = land(pb.ll, B);
+    if (!L1 || !L2) continue;
+    tried++;
+    const S = seaLeg(G, pa.sea, pb.sea);
+    if (!S) continue;
+    const days = L1.len / TRIP_DAY_M + S.len / SEA_DAY_M + L2.len / TRIP_DAY_M;
+    if (!best || days < best.days) best = { days, pa, pb, parts: [
+      { sea: false, ...L1, a: places[from].properties.title, b: pa.title },
+      { sea: true, ...S, a: pa.title, b: pb.title, embark: [pa.sea.d, pb.sea.d] },
+      { sea: false, ...L2, a: pb.title, b: places[to].properties.title }] };
+    await new Promise(r => setTimeout(r, 0));
+    if (seq !== mixSeq) return;
+  }
+  if (seq !== mixSeq || tripEnds.from !== from || tripEnds.to !== to || tripMode !== "mixed") return;
+  if (!best) { done(); msg.textContent = "港を経由する経路が見つかりませんでした。"; return; }
+  // Join the legs (a leg of no length, a port at an end, is left out); each leg's own lists, shifted.
+  const coords = [], cum = [], legs = [], miles = [], eps = [], later = [], laterRoads = new Map(), byCert = {};
+  let offroad = 0, laterLen = 0;
+  for (const P of best.parts) {
+    if (P.len < 50 && !P.sea) continue;
+    const s0 = cum.length ? cum[cum.length - 1] + distM(coords[coords.length - 1], P.coords[0]) : 0;
+    P.coords.forEach((c, i) => { coords.push(c); cum.push(s0 + P.cum[i]); });
+    const box = [Math.min(...P.coords.map(c => c[0])), Math.min(...P.coords.map(c => c[1])), Math.max(...P.coords.map(c => c[0])), Math.max(...P.coords.map(c => c[1]))];
+    const leg = { sea: P.sea, s0: legs.length ? legs[legs.length - 1].s1 : 0, s1: s0 + P.len, len: P.len, label: `${P.a} → ${P.b}` };
+    // (the step from the port to the ship's first sea cell is counted in the voyage)
+    if (P.sea) {
+      Object.assign(leg, { band: seaBand, offBand: P.offBand, maxOff: P.maxOff, embark: P.embark });
+      eps.push(...routeInscriptions(P.coords, P.cum, box, year, G).map(e => ({ ...e, s: e.s + s0, sea: true })));
+    } else {
+      miles.push(...routeMilestones(P.coords, P.cum, box).map(m => ({ ...m, s: m.s + s0 })));
+      eps.push(...routeInscriptions(P.coords, P.cum, box, year).map(e => ({ ...e, s: e.s + s0 })));
+      for (const [c, d] of Object.entries(P.byCert)) byCert[c] = (byCert[c] || 0) + d;
+      offroad += P.offroad; laterLen += P.laterLen; later.push(...P.later);
+      for (const [k, d] of P.laterRoads) laterRoads.set(k, (laterRoads.get(k) || 0) + d);
+    }
+    legs.push(leg);
+  }
+  const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const via = legs.length > 1 ? legs.slice(0, -1).map(l => l.label.split(" → ")[1]) : [];
+  tripRoute = { mixed: true, coords, cum, len: cum[cum.length - 1], legs, byCert, offroad, via, miles, year, later, laterLen,
+    laterRoads: [...laterRoads].sort((a, b) => b[1] - a[1]), eps: eps.sort((a, b) => a.s - b.s), ports: best.pa ? [best.pa.id, best.pb.id] : null,
+    bbox: [[box[0], box[1]], [box[2], box[3]]] };
+  tripRoute.texts = routeTexts(coords, cum, box);
+  tripRoute.regions = routeRegions();
+  done();
+  if (!look && key !== seaFitKey) { seaFitKey = key; fitTrip(); }
+}
+// Port choices: 自動 (the route's own, named) and the region's ports by distance from the trip's end.
+function fillPortSelect(id, P, end, fix) {
+  const el = document.getElementById(id);
+  el.innerHTML = `<option value="">自動（日数が最短）</option>` +
+    P.map(q => ({ q, d: distM(end, q.ll) })).sort((a, b) => a.d - b.d)
+      .map(({ q, d }) => `<option value="${q.id}"${fix?.id === q.id ? " selected" : ""}>${esc(q.title)}（${Math.round(d / 1000)} km）</option>`).join("");
+}
 function setTripMode(m) {
   if (m === tripMode || look?.trip) return;
   tripMode = m;
   document.querySelectorAll("#trip-mode [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
   document.getElementById("trip-hint-sea").hidden = m !== "sea";
-  document.getElementById("trip-hint-land").hidden = m === "sea";
-  document.getElementById("sea-band").hidden = m !== "sea";
+  document.getElementById("trip-hint-mixed").hidden = m !== "mixed";
+  document.getElementById("trip-hint-land").hidden = m !== "land";
+  document.getElementById("sea-band").hidden = m === "land";
+  document.getElementById("mix-ports").hidden = m !== "mixed";
   renderTripPresets();
   computeRoute();
   if (tripRoute && !look) fitTrip();
@@ -2474,14 +2701,14 @@ function epStatsHtml(items, active, max) {
 function updateEpCard() {
   const card = document.getElementById("epcard"), T = look?.trip;
   const r = T && document.getElementById("t-epi").checked && tripRoute.eps
-    ? tripRoute.eps.filter(e => Math.abs(e.s - T.s) <= (tripRoute.sea ? EP_SEA_WINDOW_M : EP_WINDOW_M)).sort((a, b) => Math.abs(a.s - T.s) - Math.abs(b.s - T.s))[0] : null;
+    ? tripRoute.eps.filter(e => Math.abs(e.s - T.s) <= (e.sea ? EP_SEA_WINDOW_M : EP_WINDOW_M)).sort((a, b) => Math.abs(a.s - T.s) - Math.abs(b.s - T.s))[0] : null;
   card.classList.toggle("on", !!r);
   if (!r) { card.dataset.i = ""; return; }
   const where = aheadText(r.s - T.s);
   if (card.dataset.i === String(r.i)) { card.querySelector(".where").textContent = where; return; }
   card.dataset.i = r.i;
   const p = inscriptions[r.i].properties, items = epInYear(p, tripRoute.year);
-  const side = tripRoute.sea ? `港町 · 航路から ${(r.d / 1000).toFixed(1)} km` : r.d < 300 ? "道沿い" : `道から ${(r.d / 1000).toFixed(1)} km`;
+  const side = r.sea ? `港町 · 航路から ${(r.d / 1000).toFixed(1)} km` : r.d < 300 ? "道沿い" : `道から ${(r.d / 1000).toFixed(1)} km`;
   card.innerHTML = `<div class="h"><b>碑文 ${items.length}件</b><span>${esc(p.label)} · ${side}</span><span class="where">${where}</span></div>` +
     epStatsHtml(items, null, 5) +
     `<div class="more">${tripRoute.year == null ? "全年代（年代で絞り込むと、旅の年の前後15年だけ）" : `${fmtYear(tripRoute.year)}の前後${EP_YEARS}年`} · 項目をクリックでその碑文へ（旅は止まります）</div>`;
@@ -2606,6 +2833,19 @@ function updateTripPanel() {
   if (from != null && from === to) { sum.textContent = "出発地と目的地が同じです。"; return; }
   if (!tripRoute) { if (tripMode === "land") sum.textContent = from != null && to != null ? "道路網で経路が見つかりませんでした。" : ""; else if (from == null || to == null) sum.textContent = ""; return; }
   const R = tripRoute, km = m => (m / 1000).toFixed(m < 10000 ? 1 : 0);
+  if (R.mixed) {
+    const days = R.legs.reduce((a, l) => a + l.len / legDayM(l), 0);
+    sum.innerHTML = `<b>${km(R.len)} km</b> · 約 <b>${days.toFixed(1)} 日</b>（陸路1日約30km、海路1日約100km）` +
+      (R.legs.length === 1 ? `<br>陸路だけの方が早いため、船は使いません（「乗船」「下船」で港を指定できます）` : "") +
+      R.legs.map(l => `<br>${l.sea ? "⛵ 海路" : "🚶 陸路"} ${esc(l.label)}: ${km(l.len)} km（${(l.len / legDayM(l)).toFixed(1)}日）` +
+        (l.sea ? `<span style="color:var(--muted)"> · ${isFinite(l.band) ? `沿岸航法（岸から${l.band / 1000}km以内）${l.offBand > 3000 ? `、うち${km(l.offBand)} kmは沖` : ""}` : "外洋も直行"}、陸から最大約${km(l.maxOff)} km</span>` : "")).join("") +
+      (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
+      (R.miles.length ? `<br>沿道の里程標: ${R.miles.length}地点 ${R.miles.reduce((a, m) => a + stonesInYear(milestones[m.i].properties, R.year).length, 0)}基` : "") +
+      epSummary(R) +
+      (R.laterLen > 100 ? `<br>うち陸路 <b>${km(R.laterLen)} km</b>（地図の破線）は、建設の記録が${fmtYear(R.year)}より後の道を通ります` : "") +
+      `<br><span style="color:var(--muted)">港での乗り継ぎの待ち（風待ち・便待ち）は数えていません。</span>`;
+    return;
+  }
   if (R.sea) {
     sum.innerHTML = `<b>${km(R.len)} km</b>（約${Math.round(R.len / 1852)}海里）· 帆船で約 <b>${(R.len / SEA_DAY_M).toFixed(1)} 日</b>（日中のみ航行、1日約100km）` +
       `<br>${isFinite(R.band) ? `沿岸航法（岸から${R.band / 1000}km以内）${R.offBand > 3000 ? ` · うち ${km(R.offBand)} km は岸から${R.band / 1000}kmより沖（沿岸を回ると遠すぎる区間）` : ""}` : "外洋も直行"} · 陸から最も離れるのは約${km(R.maxOff)} km` +
@@ -2666,14 +2906,13 @@ function startTrip() {
   look.bearing = T.heading; look.pitch = LOOK_LEVEL;
   T.hour = tripHour(0, look.ll[1]); applySun(T);
   document.getElementById("look-name").textContent =
-    `${places[tripEnds.from].properties.title} → ${places[tripEnds.to].properties.title}${tripRoute.sea ? "（海路）" : ""}`;
-  setDeckButton(tripRoute.sea);
+    `${places[tripEnds.from].properties.title} → ${places[tripEnds.to].properties.title}${tripRoute.sea ? "（海路）" : tripRoute.legs.length > 1 ? "（陸路＋海路）" : ""}`;
   // On the way the route line is not drawn on the ground (an orange band across the land, or across the water
   // under the bow, spoilt the view): the inset map shows it instead. The start and end markers are circles in
   // screen pixels: at eye level they float large in the view.
   ["trip-casing", "trip-line", "trip-later", "trip-ends"].forEach(l => map.setLayoutProperty(l, "visibility", "none"));
   showRoadsLayer();
-  if (tripRoute.sea) { look.eye = SEA_EYE; T.ground = 0; markEye(); showShip(true); }
+  setLegView(legAt(0).sea);
   refreshTripMarks();
   markSpeed(); setPlayLabel(); updateTripUI();
   ensureMinimap();
@@ -2683,6 +2922,15 @@ function startTrip() {
   tripRaf = requestAnimationFrame(tripFrame);
 }
 
+// On board: the eye on the deck and the ship drawn; ashore: the eye at 2 m. Switched where a leg changes.
+function setLegView(sea) {
+  const T = look.trip;
+  T.sea = sea;
+  setDeckButton(sea);
+  if (sea) { look.eye = SEA_EYE; T.ground = 0; }
+  else if (look.eye === SEA_EYE) look.eye = 2;
+  markEye(); showShip(sea);
+}
 function endTrip() {
   if (!look?.trip) return;
   cancelAnimationFrame(tripRaf); tripRaf = null;
@@ -2713,15 +2961,17 @@ function tripFrame(now) {
       if (T.night.p >= 1) { T.s = Math.min(T.night.next, tripRoute.len); T.night = null; }
     } else if (T.playing) {
       // tripSpeed is metres per second for a 30 km day; a sea day (100 km) passes in the same time.
-      const D = dayM(), day = Math.floor(T.s / D);
+      const D = legDayM(legAt(T.s)), day = Math.floor(dayPos(T.s));
       T.s = Math.min(T.s + dt * tripSpeed * D / TRIP_DAY_M, tripRoute.len);
-      if (Math.floor(T.s / D) > day && T.s < tripRoute.len) {
-        T.s = (day + 1) * D - 0.01; // arrive at the day's end, then stop for the night
-        T.night = { p: 0, next: (day + 1) * D };
+      if (Math.floor(dayPos(T.s)) > day && T.s < tripRoute.len) {
+        const next = sAtDay(day + 1);
+        T.s = next - 0.01; // arrive at the day's end, then stop for the night
+        T.night = { p: 0, next };
       }
       if (T.s >= tripRoute.len) { T.playing = false; setPlayLabel(); }
     }
     if (!T.night) T.hour = tripHour(T.s, look.ll[1]);
+    if (legAt(T.s).sea !== T.sea) setLegView(legAt(T.s).sea);
     applySun(T);
     const ll = posAt(T.s);
     // Turn with the road (time constant ~0.5 s); the viewer's own look offset is kept.
@@ -2750,9 +3000,9 @@ function refreshTripMarks() {
 
 function updateTripUI() {
   const T = look.trip, R = tripRoute;
-  const day = Math.floor(T.s / dayM()) + (T.night && T.hour >= 24 ? 1 : 0);
+  const day = Math.floor(dayPos(T.s)) + (T.night && T.hour >= 24 ? 1 : 0), leg = legAt(T.s);
   const set = sunTimes(look.ll[1])[1];
-  const what = T.night ? (R.sea ? "停泊（夜）" : "夜営・宿泊") : `日没 ${fmtHour(set)}`;
+  const what = (R.legs.length > 1 ? `${leg.sea ? "海路" : "陸路"}（${esc(leg.label)}） · ` : "") + (T.night ? (leg.sea ? "停泊（夜）" : "夜営・宿泊") : `日没 ${fmtHour(set)}`);
   document.getElementById("trip-clock").innerHTML =
     (R.year != null ? `<span class="yr">${fmtYear(R.year)} · </span>` : "") + `<span class="yr">${SEASONS[tripSeason][0]} · </span>` +
     `<b>${day + 1}日目 ${fmtHour(T.hour)}</b> · ${(T.s / 1000).toFixed(1)} / ${(R.len / 1000).toFixed(1)} km · ${what}` +
@@ -2865,7 +3115,7 @@ function tripYearChanged() {
 let tripPresets = [], presetIds = null;
 function renderTripPresets() {
   presetIds ??= Object.fromEntries(PRESETS.map(([n, pid]) => [n, places.find(f => f.properties.id == pid)?.id]));
-  tripPresets = (tripMode === "sea" ? SEA_PRESETS : TRIP_PRESETS).filter(([a, b]) => presetIds[a] != null && presetIds[b] != null);
+  tripPresets = (tripMode === "sea" ? SEA_PRESETS : tripMode === "mixed" ? MIX_PRESETS : TRIP_PRESETS).filter(([a, b]) => presetIds[a] != null && presetIds[b] != null);
   document.getElementById("trip-presets").innerHTML = tripPresets.map(([a, b], i) => `<button data-i="${i}">${a} → ${b}</button>`).join("");
 }
 // In a sea trip the lowest eye height is the deck (4 m above the water) instead of the ground (2 m).
@@ -2917,7 +3167,7 @@ function buildShip() {
 async function showShip(on) {
   if (!on) { if (map.getLayer("ship")) map.removeLayer("ship"); return; }
   THREE ??= await import("https://esm.sh/three@0.170.0");
-  if (!look?.trip || !tripRoute?.sea || map.getLayer("ship")) return;
+  if (!look?.trip?.sea || map.getLayer("ship")) return;
   shipLayer ??= {
     id: "ship", type: "custom", renderingMode: "3d",
     onAdd(m, gl) {
@@ -2932,7 +3182,7 @@ async function showShip(on) {
     },
     render(gl, args) {
       const T = look?.trip;
-      if (!T || !tripRoute?.sea) return;
+      if (!T?.sea) return;
       // Ship centre ahead of the eye along the course; it bobs gently.
       const h = T.heading * Math.PI / 180, t = performance.now() / 1000;
       const lat = look.ll[1], kx = 111320 * Math.cos(lat * Math.PI / 180);
@@ -4705,7 +4955,13 @@ function initTrip() {
     const b = e.target.closest("[data-band]"); if (!b || look?.trip) return;
     seaBand = +b.dataset.band || Infinity;
     document.querySelectorAll("#sea-band [data-band]").forEach(x => x.classList.toggle("on", x === b));
-    await computeSeaRoute(); if (tripRoute && !look) fitTrip();
+    await computeRoute(); if (tripRoute && !look) fitTrip();
+  });
+  for (const [id, k] of [["port-a", "a"], ["port-b", "b"]]) document.getElementById(id).addEventListener("change", e => {
+    const key = `${tripEnds.from}>${tripEnds.to}`;
+    if (tripPorts.key !== key) tripPorts = { key, a: null, b: null };
+    tripPorts[k] = e.target.value === "" ? null : +e.target.value;
+    seaFitKey = ""; computeRoute();
   });
   document.getElementById("trip-go").addEventListener("click", startTrip);
   document.getElementById("trip-swap").addEventListener("click", () => {

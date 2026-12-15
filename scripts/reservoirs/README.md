@@ -29,8 +29,13 @@ Needs pyosmium and shapely.
     python allres_overpass.py allres_west.json   # Overpass API, 27–38°N, 10°W–5°E, Iberia excluded
     python allout.py --add allres_west.json       # keeps the features already in the file
 
+The Iberian peninsula the same way (84,000 areas, 8,200 of 1 ha or more):
+
+    python allres_overpass.py allres_iberia.json 36 44 -10 4.4
+    python allout.py --add allres_iberia.json
+
 Needs shapely only.
 
 ## For the atlas
 
-    python split.py   # web/data/reservoirs/: low.geojson (zoom < 9), <lon>_<lat>.geojson by 1° square (zoom 9+), index.json
+    python split.py   # web/data/reservoirs/: far-/low-<region>.geojson (zoom < 7, < 9), <lon>_<lat>.geojson by 1° square (zoom 9+), index.json

@@ -7,7 +7,7 @@ Inputs (in raw/, fetched by scripts/fetch_data.sh):
 
 Outputs (in web/data/):
   places.geojson      Pleiades places attested in the Roman or Late Antique period
-  roads.geojson       Itiner-e road segments touching the study area (WGS84)
+  by-region/<region>/roads.geojson  Itiner-e road segments touching the study area (WGS84), by region
   boundaries.geojson  AWMC province boundary lines (AD 200) in the study area
 """
 
@@ -25,7 +25,7 @@ RAW = ROOT / "raw"
 OUT = ROOT / "web" / "data"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from area import in_area, is_african  # noqa: E402  (study area: Mauretania to Arae Philaenorum)
+from area import in_area, is_african, write_by_region  # noqa: E402  (study area: scripts/area.py)
 
 PERIODS = {"roman", "late-antique"}
 
@@ -57,6 +57,10 @@ MAJOR = {
     # Numidia west of 7°E and the Mauretanias
     "305064", "334636", "334570", "305068", "305153", "305142", "295279", "295363", "295276", "295221",
     "285503", "285501", "285521", "285512", "275736", "275740", "275666", "275696", "275599",
+    # Hispania
+    "246349", "265849", "256155", "256128", "256210", "256231", "256177", "246344", "266021", "266090",
+    "266066", "266036", "246345", "236352", "236377", "236525", "256338", "236443", "246343", "246382",
+    "265963", "266004", "246523", "236512", "256151", "265855", "246431", "246279", "246247", "256358",
 }
 
 CATEGORY_ORDER = ["settlement", "military", "station", "religious", "monument", "villa", "natural", "other"]
@@ -231,6 +235,6 @@ if __name__ == "__main__":
     from collections import Counter
     print("  categories:", dict(Counter(f["properties"]["category"] for f in places).most_common()))
     roads = build_itinere_roads()
-    write("roads.geojson", roads)
+    print("roads.geojson by region:", write_by_region(OUT, "roads.geojson", {"type": "FeatureCollection", "features": roads}))
     print("  roads:", dict(Counter((f["properties"]["type"], f["properties"]["certainty"]) for f in roads)))
     write("boundaries.geojson", clip_lines("awmc_provinces_200.geojson", ["OBJECTID"]))

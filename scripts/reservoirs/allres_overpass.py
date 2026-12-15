@@ -1,17 +1,18 @@
-"""Modern dam lakes / basins (water=reservoir|basin, landuse=reservoir) in 27–38°N, 10°W–5°E (Mauretania and
-western Numidia), from the Overpass API, in the format of allres_pbf.py: python allres_overpass.py out.json
+"""Modern dam lakes / basins (water=reservoir|basin, landuse=reservoir) in a box (default 27–38°N, 10°W–5°E:
+Mauretania and western Numidia; the Iberian peninsula: S N W E = 36 44 -10 4.4), from the Overpass API, in the
+format of allres_pbf.py: python allres_overpass.py out.json [S N W E]
 
 Ways are closed rings; relations are assembled from their outer and inner members. Points outside Africa
-(the south of the Iberian peninsula) are dropped as in scripts/area.py. Needs shapely.
+are dropped as in scripts/area.py. Needs shapely.
 """
 import json, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 from shapely.geometry import Polygon, mapping
 from shapely.ops import polygonize, unary_union
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from area import is_african  # noqa: E402
+from area import in_study  # noqa: E402
 
-S, N, W, E = 27, 38, -10, 5
+S, N, W, E = map(float, sys.argv[2:6]) if len(sys.argv) >= 6 else (27, 38, -10, 5)
 URL = "https://overpass-api.de/api/interpreter"
 Q = f"""[out:json][timeout:600];
 (way["water"~"^(reservoir|basin)$"]({S},{W},{N},{E}); way["landuse"="reservoir"]({S},{W},{N},{E});
@@ -49,7 +50,7 @@ def main():
         if g.is_empty:
             continue
         c = g.representative_point()
-        if not (W <= c.x <= E and S <= c.y <= N and is_african(c.x, c.y)):
+        if not (W <= c.x <= E and S <= c.y <= N and in_study(c.x, c.y)):
             continue
         out[f"{el['type']}/{el['id']}"] = {"tags": el.get("tags", {}), "geom": mapping(g)}
     json.dump(out, open(sys.argv[1], "w"), ensure_ascii=False, default=list)

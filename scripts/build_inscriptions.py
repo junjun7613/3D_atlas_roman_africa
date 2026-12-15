@@ -1,4 +1,4 @@
-"""Build web/data/inscriptions.geojson: dated inscriptions that record building work or a dedication to a
+"""Build web/data/by-region/<region>/inscriptions.geojson: dated inscriptions that record building work or a dedication to a
 god or an emperor, grouped by findspot, for the trip cards ("建築・奉献の碑文").
 
 Input:
@@ -35,7 +35,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from area import in_africa_df  # noqa: E402
+from area import in_africa_df, write_by_region  # noqa: E402
 MAX_SPAN = 25
 CLUSTER_M = 1500
 MERGE_M = 5000
@@ -481,7 +481,7 @@ def main():
            "source": "LIRE v3.0 (CC BY 4.0), doi:10.5281/zenodo.8431452; texts from EDCS / EDH; benefactions from "
                      "https://roman-atlas.vercel.app/sparql (himiko_epigraphy, LLM-extracted, not reviewed)",
            "maxSpan": MAX_SPAN, "features": feats}
-    (ROOT / "web" / "data" / "inscriptions.geojson").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    print("by region:", write_by_region(ROOT / "web" / "data", "inscriptions.geojson", out))
     items = [i for f in feats for i in f["properties"]["items"]]
     print(f"inscriptions: {len(items)} at {len(feats)} findspots; "
           + ", ".join(f"{k} {sum(k in i['kinds'] for i in items)}" for k in ("build", "god", "emperor"))
