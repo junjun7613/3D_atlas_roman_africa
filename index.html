@@ -302,7 +302,7 @@
 
     <h2>古典文献（プリニウス・ストラボン）</h2>
     <label class="row"><input type="checkbox" id="t-texts" checked><span class="dot" style="background:#b9a3e3"></span>地域についての記述<span class="n" id="texts-n"></span></label>
-    <p class="hint">プリニウス『博物誌』とストラボン『地理誌』のアフリカの地誌・産物についての記述を、地点の詳細パネルに出します。ビュザキウムなど地点のない地方は、地図上の地方名（BYZACIUM など）をクリックすると、範囲の目安が淡い紫で現れ、記述が開きます。要約はアトラス用に原文から作ったもので、翻訳ではありません。原文は Perseus（CC BY-SA）。「Humanitext で読む」から原文と日本語訳（AI による下訳）を読めます。</p>
+    <p class="hint">プリニウス『博物誌』とストラボン『地理誌』の、アフリカ・ヒスパニア・ガリアの地誌・産物・川などについての記述を、地点の詳細パネルに出します（民の名で書かれた箇所は、その民の主な町に結んでいます）。ビュザキウム、ルシタニア、ケルティベリア、アクイタニアなど地点のない地方は、地図上の地方名（BYZACIUM、LUSITANIA など）をクリックすると、範囲の目安が淡い紫で現れ、記述が開きます。要約はアトラス用に原文から作ったもので、翻訳ではありません。原文は Perseus（CC BY-SA）。「Humanitext で読む」から原文と日本語訳（AI による下訳）を読めます。</p>
 
     <h2>境界（AWMC）</h2>
     <label class="row"><input type="checkbox" id="t-bounds" checked><span class="swatch-line" style="border-color:#e06a4e;border-top-style:dashed"></span>属州境界（後200年）</label>
@@ -976,18 +976,34 @@ map.on("load", async () => {
     `<div><span class="dot" style="background:${c}"></span>${ja}（${rusFC.features.filter(f => f.properties.cl === k).length}）</div>`).join("");
   document.getElementById("t-rus").addEventListener("change", showRusLayer);
 
-  // Regions described in the classical texts that are not atlas places (e.g. Byzacium). They have no
+  // Regions described in the classical texts that are not atlas places (e.g. Byzacium, Lusitania). They have no
   // ancient boundary, so they are drawn as nested faint rings (a blurred area, clipped to land) with the
   // name set in spaced italic capitals along the Barrington Atlas label line, as in a historical atlas.
   map.addSource("regions", { type: "geojson", data: regionsFC });
+  // Each label is set at the middle of its label line, turned to the line's direction. (Set along the
+  // line, MapLibre drops a label that is longer than the line or than its piece in a tile, which left
+  // most region names undrawn at most zooms.)
+  const mercXY = ([lng, lat]) => [lng, -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI];
+  map.addSource("region-names", { type: "geojson", data: { type: "FeatureCollection", features:
+    regionsFC.features.filter(f => f.properties.kind === "label").map(f => {
+      const parts = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
+      const len = l => l.slice(1).reduce((a, c, i) => a + Math.hypot(c[0] - l[i][0], c[1] - l[i][1]), 0);
+      const l = parts.reduce((a, b) => len(b) > len(a) ? b : a);
+      let [a, b] = [mercXY(l[0]), mercXY(l[l.length - 1])];
+      if (b[0] < a[0]) [a, b] = [b, a];   // read left to right
+      const mid = [(l[0][0] + l[l.length - 1][0]) / 2, (l[0][1] + l[l.length - 1][1]) / 2];
+      return { type: "Feature", properties: { ...f.properties, rot: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI },
+        geometry: { type: "Point", coordinates: mid } };
+    }) } });
   // The area is shown only for the region whose label was clicked (see highlightRegion); the labels
   // are always shown and are the way in.
   map.addLayer({ id: "regions-fill", type: "fill", source: "regions", filter: regionFilter(null),
     paint: { "fill-color": "#b9a3e3", "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.2, 10, 0.13], "fill-antialias": false } }, "palaeo-sea");
-  map.addLayer({ id: "regions-label", type: "symbol", source: "regions", filter: ["==", ["get", "kind"], "label"],
-    layout: { "text-field": ["get", "text"], "text-font": ["Noto Sans Italic"], "symbol-placement": "line",
-      "text-size": ["interpolate", ["linear"], ["zoom"], 5, 15, 7, 21, 9, 30, 12, 38], "text-letter-spacing": 0.5,
-      "symbol-spacing": 5000, "text-max-angle": 35, "text-keep-upright": true, "text-allow-overlap": false },
+  map.addLayer({ id: "regions-label", type: "symbol", source: "region-names",
+    layout: { "text-field": ["get", "text"], "text-font": ["Noto Sans Italic"],
+      "text-rotate": ["get", "rot"], "text-rotation-alignment": "map", "text-pitch-alignment": "map",
+      "text-size": ["interpolate", ["linear"], ["zoom"], 5, 13, 7, 18, 9, 26, 12, 34], "text-letter-spacing": 0.5,
+      "text-allow-overlap": false },
     paint: { "text-color": REGION_TEXT, "text-halo-color": "#1b1712", "text-halo-width": 2, "text-halo-blur": 0.5 } });
   // Japanese name and number of passages, at the region's reference point.
   map.addSource("text-anchors", { type: "geojson", data: { type: "FeatureCollection", features:
@@ -995,7 +1011,9 @@ map.on("load", async () => {
       n: texts.passages.filter(t => t.anchor === k).length }, geometry: { type: "Point", coordinates: a.ll } })) } });
   map.addLayer({ id: "text-anchors-label", type: "symbol", source: "text-anchors",
     layout: { "text-field": ["concat", "▸ ", ["get", "label"], "（", ["to-string", ["get", "n"]], "）"], "text-font": ["Open Sans Semibold"],
-      "text-size": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 14.5], "text-max-width": 12 },
+      "text-size": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 14.5], "text-max-width": 12,
+      // Beside the Latin name, wherever there is room (the two would otherwise hide each other).
+      "text-variable-anchor": ["top", "bottom", "left", "right", "top-left", "bottom-right"], "text-radial-offset": 1.2 },
     paint: { "text-color": REGION_TEXT, "text-halo-color": "#1b1712", "text-halo-width": 2 } });
 
   const colorExpr = ["match", ["get", "category"], ...CATS.flatMap(([k, , c]) => [k, c]), "#b3a58e"];
@@ -1018,6 +1036,8 @@ map.on("load", async () => {
       "symbol-sort-key": ["case", ["get", "major"], 0, 1],
     },
     paint: { "text-color": "#fff8e8", "text-halo-color": "#1b1712", "text-halo-width": 1.6 } });
+  // Region names above the place labels, so that where places are dense (Gaul) they are still placed.
+  map.moveLayer("text-anchors-label"); map.moveLayer("regions-label");   // the top layer is placed first
 
   buildControls();
   applyFilter();
