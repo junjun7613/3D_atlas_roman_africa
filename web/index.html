@@ -853,7 +853,7 @@ const map = new maplibregl.Map({
           "hillshade-illumination-direction": 315 } },
       // At low zoom let the bathymetry show through; from zoom ~9 the OSM shoreline takes over.
       { id: "water", type: "fill", source: "osm", "source-layer": "water",
-        filter: ["!=", ["get", "brunnel"], "tunnel"],
+        filter: ["!=", ["get", "brunnel"], "tunnel"],   // = MAP_WATER_FILTER
         paint: { "fill-color": "#3f7895", "fill-antialias": true,
                  "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.3, 9, 0.95] } },
       { id: "water-edge", type: "line", source: "osm", "source-layer": "water", minzoom: 10,
@@ -1473,6 +1473,7 @@ function loadRegion(k) {
     milestones.forEach((f, i) => { f.id = i; });
     regionReady.add(k);
     map.getSource("roads")?.setData(roadsFC);
+    minimap?.getSource("roads")?.setData(roadsFC);   // the look view's small map (made with the roads of then)
     map.getSource("miles")?.setData(msFC());
     regionCounts();
     document.querySelectorAll("[data-inscr-near]").forEach(el => { el.innerHTML = inscrNearHtml(+el.dataset.inscrNear); });
@@ -1834,19 +1835,27 @@ function setupLook() {
 
 // Line widths are in texture pixels of the draped terrain tiles, so near an eye-level camera (z15
 // tiles, ~2 m per pixel) the map widths make roads 8–15 m wide and the trip route wider still. In
-// look/trip mode they are narrowed; far away the coarser tiles still keep them visible.
+// look/trip mode they are narrowed; far away the coarser tiles still keep them visible. There the roads also lose
+// their dark casing and take the colour of the near ground's gravel, so that beyond the near ground they read as
+// tracks on the land rather than as lines of the map.
 const THIN_LINES = (() => {
   const isMain = ["==", ["get", "type"], "Main Road"];
   return {
     "roads": ["case", isMain, 1.4, 0.8],
     "roads-hyp": ["case", isMain, 1.4, 0.8],
-    "roads-casing": ["case", isMain, 2.6, 1.6],
+    "roads-casing": 0,
     "trip-line": 2,
     "trip-casing": 3.4,
   };
 })();
-const wideLines = {};
+const THIN_COLORS = { "roads": "#c4b08a", "roads-hyp": "#c4b08a" };
+const wideLines = {}, mapColors = {};
 function setThinLines(on) {
+  for (const [l, c] of Object.entries(THIN_COLORS)) {
+    if (!map.getLayer(l)) continue;
+    if (on) { mapColors[l] ??= map.getPaintProperty(l, "line-color"); map.setPaintProperty(l, "line-color", c); }
+    else if (mapColors[l] !== undefined) map.setPaintProperty(l, "line-color", mapColors[l]);
+  }
   for (const [l, w] of Object.entries(THIN_LINES)) {
     if (!map.getLayer(l)) continue;
     if (on) { wideLines[l] ??= map.getPaintProperty(l, "line-width"); map.setPaintProperty(l, "line-width", w); }
@@ -3455,6 +3464,7 @@ function ensureMinimap() {
   if (minimap) {
     minimap.resize();
     if (minimap.getSource("route")) minimap.getSource("route").setData(routeFC);
+    minimap.getSource("roads")?.setData(roadsFC);
     if (minimap.getLayer("palaeo-sea")) minimap.setLayoutProperty("palaeo-sea", "visibility", document.getElementById("t-palaeo").checked ? "visible" : "none");
     return;
   }
@@ -4542,8 +4552,9 @@ function siteTop(id) {
 // Patterns (textures, noise, plants) are anchored to the world, not to O: they use p = (O in fixed metres mod P)
 // + local · K, with value noise of period P and texture repeats dividing P, so nothing jumps when O moves.
 // The water of OSM (lakes, rivers) and the sea (elevation 0, see the "flatsea" DEM) are left to MapLibre.
-// The elevation grid (HN × HSTEP = 3.7 km) holds the near ground (radius R) while the eye is up to 470 m off its
-// centre. It is refilled about a new centre once the eye is RECENTRE[0] past it along its motion (or RECENTRE[1] off
+// The elevation grid (HN × HSTEP = 5.2 km) holds the near ground (radius R) while the eye is up to 500 m off its
+// centre. (R was 1.4 km; in the hills of Gaul its edge, and the map's road lines beyond it, stood out on the slopes
+// facing the eye.) It is refilled about a new centre once the eye is RECENTRE[0] past it along its motion (or RECENTRE[1] off
 // it in any direction), placed up to LEAD ahead along the eye's motion, so that on a trip the new grid is ready before the eye reaches the old one's edge; where it is not (after a
 // sharp turn), the near ground fades out at the grid's edge.
 // Carthage's Roman city in the near ground: the streets between the projected insulae (paved), the walls of the
@@ -4556,8 +4567,8 @@ function siteTop(id) {
 // eye: only their plans are known, not how high they stood.
 const CITY = { url: "data/sites/carthago_drc.json", c: [10.326, 36.853], NEAR: 7000, MPP: 1.2, STREET: 9, WALL: 1.2,
   WALL_H: 0.7, WALL_T: 0.6, WALL_R: 350, WALL_MOVE: 40, WALL_MAX: 40000 };
-const NEAR = { R: 1400, FADE: 500, HN: 289, HSTEP: 13, MASK: 1024, P: 2048, EYE_MAX: 80, LIFT: 0.25,
-  RECENTRE: [150, 350], LEAD: 250, SEA_R: 30000, SEA_SPAN: 32000, SEA_MASK: 2048, SEA_HN: 257, SEA_RECENTRE: 4000, DETAIL_IN: [6, 25], SHRUB_R: 320, STONE_R: 90, REPLANT: 30, SLICE: 3000 };
+const NEAR = { R: 2100, FADE: 700, HN: 401, HSTEP: 13, MASK: 1536, P: 2048, EYE_MAX: 80, LIFT: 0.25,
+  RECENTRE: [150, 350], LEAD: 250, SEA_R: 30000, SEA_SPAN: 32000, SEA_MASK: 2048, SEA_HN: 257, SEA_RECENTRE: 4000, DETAIL_IN: [6, 25], SHRUB_R: 320, STONE_R: 90, REPLANT: 30, SLICE: 4000 };
 const NEAR_SC0 = maplibregl.MercatorCoordinate.fromLngLat([10, 35]).meterInMercatorCoordinateUnits();
 const NEAR_TEX = ["soil", "grass", "scrub", "rock", "road"];
 const nearOn = () => document.getElementById("t-near").checked;
@@ -4874,16 +4885,27 @@ function nearPlantKit() {
 // While the far sea is drawn, MapLibre's own water fill is hidden: far off it is drawn from coarse vector tiles,
 // whose water spilt over the land (blue patches on low shores and up hillsides, draped on the terrain). The sea
 // beyond the far sea's reach is then coloured by depth (the relief layer: the "inlandzero" DEM keeps the sea floor),
-// whose coastline follows the elevations; land at 0 m stays land. Rivers keep their lines.
+// whose coastline follows the elevations; land at 0 m stays land. Rivers keep their lines. Only the sea is hidden
+// (class "ocean"): lakes and rivers stand above sea level (Lake Geneva at 372 m), where the far sea is not drawn,
+// so that hiding them left the lakes beyond the near ground as bare brown ground.
 let mapWaterHidden = false;
+const MAP_WATER_FILTER = ["!=", ["get", "brunnel"], "tunnel"];
 const RELIEF_SEA_STOPS = [-1000, "#3a6688", -1, "#4d7c9c", 0];
 function hideMapWater(hide) {
   if (hide === mapWaterHidden) return;
   mapWaterHidden = hide;
-  ["water", "water-edge"].forEach(l => map.setLayoutProperty(l, "visibility", hide ? "none" : "visible"));
+  map.setFilter("water", hide ? ["all", MAP_WATER_FILTER, ["!=", ["get", "class"], "ocean"]] : MAP_WATER_FILTER);
+  map.setFilter("water-edge", hide ? ["!=", ["get", "class"], "ocean"] : null);
   const c = map.getPaintProperty("relief", "color-relief-color");
   const base = c[3] === -1000 ? [...c.slice(0, 3), ...c.slice(7)] : c; // without the sea stops
   map.setPaintProperty("relief", "color-relief-color", hide ? [...base.slice(0, 3), ...RELIEF_SEA_STOPS, ...base.slice(4)] : base);
+}
+
+// Whether the bounding box of the points cs overlaps the box [x0, y0, x1, y1] (degrees).
+function overlapsBox(cs, x0, y0, x1, y1) {
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  for (const [x, y] of cs) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
+  return a <= x1 && c >= x0 && b <= y1 && d >= y0;
 }
 
 function showNearGround(on) {
@@ -5001,7 +5023,10 @@ function showNearGround(on) {
         c.clearRect(0, 0, NEAR.MASK, NEAR.MASK);
         c.globalCompositeOperation = "lighter"; c.lineCap = c.lineJoin = "round";
         const path = cs => { c.beginPath(); cs.forEach((ll, i) => { const [x, y] = toPx(ll); i ? c.lineTo(x, y) : c.moveTo(x, y); }); };
-        const near = cs => cs.some(ll => Math.abs(ll[0] - o.ll[0]) < 0.04 && Math.abs(ll[1] - o.ll[1]) < 0.03);
+        // Whether a line or ring reaches the square about the grid, by its bounding box (not by its vertices: the
+        // roads and rivers of Gaul and Hispania run kilometres between vertices, and a lake's ring may lie all
+        // outside the square while the water fills it).
+        const near = cs => overlapsBox(cs, o.ll[0] - 0.04, o.ll[1] - 0.03, o.ll[0] + 0.04, o.ll[1] + 0.03);
         c.strokeStyle = "#ff0000";
         for (const f of roadsFC?.features || []) {
           if (f.properties.certainty === "Hypothetical") continue;
@@ -5149,7 +5174,7 @@ function showNearGround(on) {
         const c = this.seaCanvas.getContext("2d"), N = NEAR.SEA_MASK, px = N / (2 * NEAR.SEA_SPAN);
         const mc0 = maplibregl.MercatorCoordinate.fromLngLat(ll), sc = mc0.meterInMercatorCoordinateUnits();
         const toPx = ([lon, lat]) => { const mc = maplibregl.MercatorCoordinate.fromLngLat([lon, lat]); return [((mc.x - mc0.x) / sc + NEAR.SEA_SPAN) * px, ((mc.y - mc0.y) / sc + NEAR.SEA_SPAN) * px]; };
-        const dl = NEAR.SEA_SPAN / 80000, near = ring => ring.some(([lon, lat]) => Math.abs(lon - ll[0]) < dl * 1.3 && Math.abs(lat - ll[1]) < dl);
+        const dl = NEAR.SEA_SPAN / 80000, near = ring => overlapsBox(ring, ll[0] - dl * 1.3, ll[1] - dl, ll[0] + dl * 1.3, ll[1] + dl);
         c.clearRect(0, 0, N, N); c.fillStyle = "#00ff00";
         const fill = polys => { for (const p of polys) { c.beginPath(); for (const ring of p) ring.forEach((pt, i) => { const [x, y] = toPx(pt); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.fill("evenodd"); } };
         let any = false;
