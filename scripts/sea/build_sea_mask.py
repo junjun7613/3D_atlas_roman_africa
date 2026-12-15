@@ -1,6 +1,10 @@
-"""Sea mask for the atlas's sea voyages: web/data/sea_mask.png (+ .json georeference).
+"""Sea masks for the atlas's sea voyages, one per sea area: web/data/sea_mask.png (+ .json georeference).
 
-One pixel per 0.005° (about 500 m) over 10°W–21°E, 30–44°N (Atlantic coast of Mauretania to Cyrenaica, and the Iberian coasts); 255 = navigable water, 0 = land.
+python build_sea_mask.py [area]. Areas (AREAS): med, the default, 10°W–21°E, 30–44°N (Atlantic coast of
+Mauretania to Cyrenaica, and the Iberian coasts) → sea_mask.png; atlantic, 10°W–8°E, 42.5–52.5°N
+(Galicia, the Bay of Biscay, the Channel and the North Sea to the mouths of the Rhine) →
+sea_mask_atlantic.png. The two overlap off Galicia and Cantabria, where a voyage passes from one to the
+other. One pixel per 0.005° (about 500 m); 255 = navigable water, 0 = land.
 Water = OpenStreetMap water polygons (OpenMapTiles "water" layer via OpenFreeMap, z10), kept only where
 connected to the open sea (so inland lakes, sebkhas and dam lakes drop out; lagoons joined to the sea
 stay). Inside the Utica reconstruction (Delile et al. 2015) the Roman-period bay replaces the modern
@@ -8,7 +12,7 @@ coast. Tiles are cached in scripts/sea/tiles/.
 
 Needs: numpy, pillow, scipy, mapbox-vector-tile.
 """
-import gzip, json, math, time, urllib.request
+import gzip, json, math, sys, time, urllib.request
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -18,7 +22,9 @@ import mapbox_vector_tile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CACHE = HERE / "tiles"; CACHE.mkdir(exist_ok=True)
-W, E, S, N = -10.0, 21.0, 30.0, 44.0
+AREAS = {"med": ((-10.0, 21.0, 30.0, 44.0), "sea_mask"), "atlantic": ((-10.0, 8.0, 42.5, 52.5), "sea_mask_atlantic")}
+AREA = sys.argv[1] if len(sys.argv) > 1 else "med"
+(W, E, S, N), OUT = AREAS[AREA]
 RES = 0.005
 NX, NY = round((E - W) / RES), round((N - S) / RES)
 SUB = 4  # drawn at RES/4; a cell is navigable only if all 16 of its sub-cells are water (no moles, causeways, thin capes)
@@ -102,11 +108,11 @@ def main():
     water = (np.asarray(img) > 127).reshape(NY, SUB, NX, SUB).all(axis=(1, 3))
     lab, _ = ndimage.label(water)
     sizes = np.bincount(lab.ravel()); sizes[0] = 0
-    sea = lab == sizes.argmax()   # the Mediterranean
-    Image.fromarray((sea * 255).astype(np.uint8)).save(ROOT / "web/data/sea_mask.png", optimize=True)
-    json.dump({"west": W, "east": E, "south": S, "north": N, "res": RES, "w": NX, "h": NY,
-               "source": "OpenStreetMap water (OpenFreeMap z10), connected to the open sea; Utica bay after Delile et al. 2015"},
-              open(ROOT / "web/data/sea_mask.json", "w"))
+    sea = lab == sizes.argmax()   # the Mediterranean (with the Atlantic); in atlantic, the Atlantic
+    Image.fromarray((sea * 255).astype(np.uint8)).save(ROOT / f"web/data/{OUT}.png", optimize=True)
+    json.dump({"area": AREA, "west": W, "east": E, "south": S, "north": N, "res": RES, "w": NX, "h": NY,
+               "source": "OpenStreetMap water (OpenFreeMap z10), connected to the open sea" + ("; Utica bay after Delile et al. 2015" if AREA == "med" else "")},
+              open(ROOT / f"web/data/{OUT}.json", "w"))
     print(NX, NY, "sea cells", int(sea.sum()))
 
 if __name__ == "__main__":

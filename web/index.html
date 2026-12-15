@@ -332,7 +332,7 @@
     <div class="presets"><button id="trip-go" disabled>▶ 旅に出る</button><button id="trip-swap">⇅ 入れ替え</button><button id="trip-clear">消去</button></div>
     <div class="presets" id="trip-presets" style="margin-top:6px"></div>
     <p class="hint" id="trip-hint-sea" hidden>海路: 海に面した地点（海から8km以内）どうしを、海上の最短航路で結びます。航路は約500m四方の格子（OpenStreetMap の海岸線、ウティカ湾はローマ期の復元）で求め、岸や岬から2〜3kmほど離して進みます（浅瀬や風下の岸を避けるため。港の出入りや狭い水道では岸に寄ります）。「沿岸航法」で、陸（対岸や島を含む）から5・10・20km以内の沿岸に沿って進むか、外洋も直行するかを選べます（初めは10km）。古代の船は多く陸の見える範囲を進んだとされるためで、沿岸を回ると20倍以上遠くなるときだけ、その範囲より沖を通ります。速さは約4.5ノット（時速約8km）とし、日の出の30分後に出て日没ごろに停泊する、と仮定します（1日約100km）。実際の航海は風しだいで、外洋を渡るときは夜も進みました。船上から見回せ、帆船（1〜3世紀の小型商船、全長24mの想定図）を表示します。「年代で絞り込む」をオンにすると、沿岸にはその時代にあった地点だけを出します。港町の沖を通るときは、その町の建築・奉献の碑文をカードに出します。海岸線は現代のもの（ウティカ湾を除く）です。</p>
-    <p class="hint" id="trip-hint-mixed" hidden>陸路＋海路: 出発地から港まで道路を歩き、港で船に乗り、下船した港から道路で目的地へ向かいます（アフリカとヒスパニアのように陸でつながっていない地域どうしも結べます）。乗船・下船の港は、海から8km以内の主要都市から、日数（陸路1日約30km、海路1日約100km）が最も短くなる組み合わせを選びます（同じ地域の中で陸路だけの方が早ければ陸路のみ）。「乗船」「下船」で港を指定することもできます。旅の途中、港で目の高さと速さが船上に切り替わります。航路の求め方と「沿岸航法」は海路と同じです。</p>
+    <p class="hint" id="trip-hint-mixed" hidden>陸路＋海路: 道路を歩き、川船で川を下り（または上り）、港で海の船に乗り、また川や道路で目的地へ向かいます（アフリカとヒスパニアのように陸でつながっていない地域どうしも結べます）。川はローマ期に船が通ったとされる区間（ローヌ・ソーヌ・セーヌ・ロワール・ガロンヌ・ライン・モーゼル・マース・バエティス・イベルス・タグスの各川、主にストラボンとプリニウスによる。範囲はおおよそ）で、川沿いの町や砦（川から2.5km以内）で乗り降りします。速さは陸路1日約30km、川船は下り約70km・上り約20km（岸から人や牛が引く）、海路約100kmとし、日数が最も短い経路を選びます。海の港は海から8km以内の主要都市と川の河口です（同じ地域の中で、海に出ない方が早ければ陸と川だけ）。「乗船」「下船」で海の港を指定することもできます。旅の途中、乗り換えのたびに目の高さと速さが切り替わります。航路の求め方と「沿岸航法」は海路と同じです。</p>
     <p class="hint" id="trip-hint-land">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。「年代で絞り込む」をオンにすると、その年の道路網で経路を求め、沿道にはその年までに建てられた里程標と、その時代にあった地点だけを出します（建設年の記録がない道路は、その年にもあったものとして扱います）。季節は太陽の高さと日の長さを決めます（夏至・春分秋分・冬至）。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
 
     <h2>地形</h2>
@@ -407,6 +407,14 @@ const PRESETS = [
   ["Carthago Nova", 265849, 13], ["Saguntum", 266021, 13.5], ["Corduba", 256128, 12.5], ["Hispalis", 256210, 12.5],
   ["Italica", 256231, 13.5], ["Gades", 256177, 12.5], ["Emerita Augusta", 256155, 13], ["Olisipo", 256338, 12.5],
   ["Conimbriga", 236443, 13.5], ["Bracara Augusta", 236377, 13], ["Asturica Augusta", 236352, 13],
+  ["Narbo", 246347, 13], ["Nemausus", 148142, 13], ["Arelate", 148217, 13], ["Massilia", 148127, 12.5],
+  ["Aquae Sextiae", 148053, 13], ["Forum Iulii", 157836, 13], ["Arausio", 148054, 13.5], ["Vasio", 148228, 13.5],
+  ["Glanum", 148093, 14], ["Baeterrae", 148056, 13], ["Tolosa", 246694, 12.5], ["Vienna", 167719, 13], ["Genava", 177528, 12.5],
+  ["Lugdunum", 167717, 12.5], ["Burdigala", 138248, 12.5], ["Lutetia", 109126, 12.5], ["Augusta Treverorum", 108894, 13],
+  ["Colonia Agrippina", 108751, 12.5], ["Mogontiacum", 109169, 12.5], ["Argentorate", 108754, 12.5], ["Augusta Raurica", 177494, 13.5],
+  ["Aventicum", 177495, 13.5], ["Vesontio", 177657, 13], ["Augustodunum", 177460, 13], ["Durocortorum", 108945, 13],
+  ["Mediolanum Santonum", 138458, 13], ["Lugdunum Convenarum", 246477, 13.5], ["Gesoriacum", 109008, 13], ["Rotomagus", 109287, 13],
+  ["Condate Redonum", 69491, 13], ["Ulpia Noviomagus", 98921, 13], ["Colonia Ulpia Traiana", 108896, 13.5], ["Alesia", 177434, 14],
 ];
 // Label principal cities always, others from zoom 9.5; skip Pleiades "Untitled …"/"Unnamed …" records.
 const LABEL_RULE = ["all", ["!", ["any", ["==", ["index-of", "Untitled", ["get", "title"]], 0], ["==", ["index-of", "Unnamed", ["get", "title"]], 0]]],
@@ -532,8 +540,15 @@ function demEnsure(z, x, y) {
 // polygons, and from a ship's deck the water lay tens of metres below the eye. The "dem" source (terrain)
 // sets elevations below 0 m to 0 inside the mask (grown by ~2 km, to cover its coarse coastline); inland depressions (Chott Melrhir, −30 m) lie far from the sea and keep their depth. The
 // "shade" source keeps the sea floor for the bathymetric colours (and raises inland depressions to 0 m, below).
-const seaMask = fetch("data/sea_mask.json").then(r => r.json()).then(async g => {
-  const img = new Image(); img.crossOrigin = "anonymous"; img.src = "data/sea_mask.png"; await img.decode();
+// Two sea areas (SEA_AREAS), each with its own mask, read when needed: the Mediterranean (with the Atlantic
+// coasts of Mauretania and Iberia, to 44°N) at once; the Atlantic north of 42.5°N (Galicia, the Bay of
+// Biscay, the Channel, the North Sea to the Rhine) when the map shows it or a voyage needs it. Where they
+// overlap (42.5–44°N) the Mediterranean mask is used for the terrain; a voyage from one to the other passes
+// off Galicia (seaGate).
+const SEA_AREAS = { med: { file: "sea_mask", box: [-10, 30, 21, 44] }, atlantic: { file: "sea_mask_atlantic", box: [-10, 42.5, 8, 52.5] } };
+const seaMasks = {};
+const loadSeaMask = a => seaMasks[a] ??= fetch(`data/${SEA_AREAS[a].file}.json`).then(r => r.json()).then(async g => {
+  const img = new Image(); img.crossOrigin = "anonymous"; img.src = `data/${SEA_AREAS[a].file}.png`; await img.decode();
   const cv = new OffscreenCanvas(g.w, g.h), ctx = cv.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(img, 0, 0);
   const d = ctx.getImageData(0, 0, g.w, g.h).data, sea = new Uint8Array(g.w * g.h);
@@ -553,7 +568,8 @@ const seaMask = fetch("data/sea_mask.json").then(r => r.json()).then(async g => 
     for (let y = g.h - 1; y >= 0; y--) { if (row[y * g.w + x]) last = y; if (last - y <= R) near[y * g.w + x] = 1; }
   }
   return { ...g, sea, near };
-}).catch(e => { console.warn("sea mask not loaded", e); return null; });
+}).catch(e => { console.warn("sea mask not loaded", a, e); return null; });
+const seaMask = loadSeaMask("med");
 // The Roman-period Bay of Utica (Delile et al. 2015) lies over modern land a few metres high. Inside it
 // the terrain is set to 0 m as well, so that its water lies flat at sea level and a ship floats on it.
 // Rasterised once at 0.0005° (~50 m) from the "sea" polygons of data/palaeo_utica.geojson.
@@ -587,7 +603,9 @@ async function flatSea(z, x, y, tile, mode = "sea") {
   if (!M) return tile;
   const { px, w, h } = tile, n = 2 ** z;
   const lon = u => u / n * 360 - 180, lat = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI;
-  if (lon(x + 1) < M.west || lon(x) > M.east || lat(y) < M.south || lat(y + 1) > M.north) return tile;
+  const ab = SEA_AREAS.atlantic.box, inAtl = lat(y) > M.north && lon(x + 1) > ab[0] && lon(x) < ab[2] && lat(y + 1) < ab[3];
+  const M2 = inAtl ? await loadSeaMask("atlantic") : null;
+  if (!M2 && (lon(x + 1) < M.west || lon(x) > M.east || lat(y) < M.south || lat(y + 1) > M.north)) return tile;
   let out = null;
   if (mode === "sea" && P && lon(x + 1) > P.west && lon(x) < P.east && lat(y) > P.south && lat(y + 1) < P.north) {
     for (let j = 0; j < h; j++) {
@@ -613,7 +631,82 @@ async function flatSea(z, x, y, tile, mode = "sea") {
       out[k] = 128; out[k + 1] = 0; out[k + 2] = 0;
     }
   }
+  if (M2) for (let j = 0; j < h; j++) {
+    const la = lat(y + (j + 0.5) / h), r = Math.floor((M2.north - la) / M2.res);
+    if (la < M.north || r < 0 || r >= M2.h) continue;   // south of 44°N: the Mediterranean mask's
+    for (let i = 0; i < w; i++) {
+      const k = 4 * (j * w + i);
+      if (px[k] >= 128) continue;
+      const c = Math.floor((lon(x + (i + 0.5) / w) - M2.west) / M2.res);
+      if (c < 0 || c >= M2.w || (mode === "sea" ? !M2.near[r * M2.w + c] : M2.sea[r * M2.w + c])) continue;
+      out ??= new Uint8ClampedArray(px);
+      out[k] = 128; out[k + 1] = 0; out[k + 2] = 0;
+    }
+  }
   return out ? { px: out, w, h } : tile;
+}
+// Navigable rivers (data/rivers.geojson, scripts/rivers/): the terrain is uneven along them (banks, bridges,
+// quays, radar noise in the bed), so a river boat rose and fell and the water polygons lay over the foot of the
+// slopes. Within RIVER_HALF_W of a river's line the terrain is set to its water level (and over RIVER_BANK_M
+// beyond, blended back to the terrain, so the banks are not sheer walls) (properties.z, one per
+// vertex: scripts/rivers/levels.py), a flat surface falling downstream; from zoom 9 (coarser pixels are
+// wider than the rivers). The Tagus here is its estuary, sea level already.
+const riversP = fetch("data/rivers.geojson").then(r => r.json()).then(fc => fc.features).catch(() => []);
+const RIVER_BANK_M = 60;   // beyond the half width, the bank rises to the terrain over this distance
+const RIVER_HALF_W = { rhone: 110, saone: 70, seine: 70, loire: 140, garonne: 130, rhine: 170, mosel: 60, maas: 90, baetis: 60, iberus: 60 };
+const riverBoxes = riversP.then(fs => fs.map(f => {
+  const c = f.geometry.coordinates, xs = c.map(p => p[0]), ys = c.map(p => p[1]);
+  return { f, w: RIVER_HALF_W[f.properties.key] ?? 0, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+}).filter(r => r.w && r.f.properties.z));
+async function flatRivers(z, x, y, tile) {
+  if (z < 9) return tile;
+  const rs = await riverBoxes, n = 2 ** z, { px, w, h } = tile;
+  const lon = u => u / n * 360 - 180, lat = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI;
+  const tb = [lon(x), lat(y + 1), lon(x + 1), lat(y)], mg = 0.003;
+  let out = null, best = null;
+  for (const { f, w: W, box } of rs) {
+    if (box[0] > tb[2] + mg || box[2] < tb[0] - mg || box[1] > tb[3] + mg || box[3] < tb[1] - mg) continue;
+    const c = f.geometry.coordinates, Z = f.properties.z, kx = 111320 * Math.cos(tb[1] * Math.PI / 180), ky = 110950;
+    const ux = (tb[2] - tb[0]) / w, uy = (tb[3] - tb[1]) / h;   // degrees per pixel (latitude: linear within a tile)
+    for (let k = 0; k + 1 < c.length; k++) {
+      const [ax, ay] = c[k], [bx, by] = c[k + 1], WR = W + RIVER_BANK_M, dw = WR / kx, dh = WR / ky;
+      if (Math.max(ax, bx) + dw < tb[0] || Math.min(ax, bx) - dw > tb[2] || Math.max(ay, by) + dh < tb[1] || Math.min(ay, by) - dh > tb[3]) continue;
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - dw - tb[0]) / ux)), i1 = Math.min(w - 1, Math.ceil((Math.max(ax, bx) + dw - tb[0]) / ux));
+      const j0 = Math.max(0, Math.floor((tb[3] - Math.max(ay, by) - dh) / uy)), j1 = Math.min(h - 1, Math.ceil((tb[3] - Math.min(ay, by) + dh) / uy));
+      const vx = (bx - ax) * kx, vy = (by - ay) * ky, vv = vx * vx + vy * vy || 1;
+      for (let j = j0; j <= j1; j++) {
+        const py = (tb[3] - (j + 0.5) * uy - ay) * ky;
+        for (let i = i0; i <= i1; i++) {
+          const pxm = (tb[0] + (i + 0.5) * ux - ax) * kx, t = Math.max(0, Math.min(1, (pxm * vx + py * vy) / vv));
+          const d = Math.hypot(pxm - t * vx, py - t * vy);
+          if (d >= WR) continue;
+          const q = j * w + i, o = 4 * q;
+          best ??= new Float32Array(w * h).fill(Infinity);
+          if (d >= best[q]) continue;
+          best[q] = d;
+          const lv = Z[k] + t * (Z[k + 1] - Z[k]), f0 = Math.max(0, (d - W) / RIVER_BANK_M);
+          const h0 = px[o] * 256 + px[o + 1] + px[o + 2] / 256 - 32768;   // the original (not a ramp written here)
+          out ??= new Uint8ClampedArray(px);
+          const v = lv + f0 * (h0 - lv) + 32768;
+          out[o] = Math.floor(v / 256); out[o + 1] = Math.floor(v) % 256; out[o + 2] = Math.floor((v % 1) * 256);
+        }
+      }
+    }
+  }
+  return out ? { px: out, w, h } : tile;
+}
+// The water level under a point of river leg ix (the nearest point of the river's line).
+function riverLevel(f, ll) {
+  const c = f.geometry.coordinates, Z = f.properties.z;
+  if (!Z) return null;
+  const kx = Math.cos(ll[1] * Math.PI / 180);
+  let bd = Infinity, bz = null;
+  for (let k = 0; k + 1 < c.length; k++) {
+    const vx = (c[k + 1][0] - c[k][0]) * kx, vy = c[k + 1][1] - c[k][1], px = (ll[0] - c[k][0]) * kx, py = ll[1] - c[k][1];
+    const t = Math.max(0, Math.min(1, (px * vx + py * vy) / (vx * vx + vy * vy || 1))), d = Math.hypot(px - t * vx, py - t * vy);
+    if (d < bd) { bd = d; bz = Z[k] + t * (Z[k + 1] - Z[k]); }
+  }
+  return bz;
 }
 maplibregl.addProtocol("demclean", async (params, abort) => {
   const m = params.url.match(/\/(\d+)\/(\d+)\/(\d+)\.png$/);
@@ -629,7 +722,7 @@ maplibregl.addProtocol("demclean", async (params, abort) => {
     if (flat) {
       const fk = `${flat}/${key}`;
       let f = lruGet(demFlat, fk);
-      if (!f) { f = lruPut(demFlat, fk, flatSea(+m[1], +m[2], +m[3], tile, flat), DEM_DONE_MAX); f.catch(() => demFlat.delete(fk)); }
+      if (!f) { f = lruPut(demFlat, fk, flatSea(+m[1], +m[2], +m[3], tile, flat).then(t => flatRivers(+m[1], +m[2], +m[3], t)), DEM_DONE_MAX); f.catch(() => demFlat.delete(fk)); }
       tile = await f;
     }
     const { px, w, h } = tile;
@@ -792,6 +885,13 @@ function hideReservoirs() {
 let texts = { passages: [], anchors: {} }, textsByPlace = new Map(), regionsFC = { type: "FeatureCollection", features: [] };
 const MS_COLOR = "#e9dfc6";
 
+// MapLibre 5.20 can throw a RangeError ("Out of range source coordinates for DEM data") when asked for the
+// height of a far point whose terrain tile is only partly loaded (seen on trips starting at Burdigala, for
+// labels ~100 km away). Such a call answers "no height" / off screen instead, and is asked again next frame.
+for (const k of ["queryTerrainElevation", "project"]) {
+  const f = map[k].bind(map);
+  map[k] = (...a) => { try { return f(...a); } catch (e) { if (!(e instanceof RangeError)) throw e; return k === "project" ? new maplibregl.Point(-1e5, -1e5) : null; } };
+}
 map.on("load", async () => {
   map.setTerrain({ source: "dem", exaggeration: 2 });
 
@@ -1290,22 +1390,53 @@ function showRoad(p) {
 
 // ---- Regions (scripts/area.py) --------------------------------------------------------------------------
 // Roads, milestones and inscriptions come in a file per region (data/by-region/<region>/), read when the map
-// shows the region or a trip starts or ends in it; the features are appended (indices stay valid). The regions
-// are not joined by land, so a land route needs one region's roads. regionOf mirrors area.py.
-const REGION_BOX = { africa: [-10.0, 29.5, 19.5, 37.7], hispania: [-10.0, 36.0, 4.4, 44.0] };
-const REGION_JA = { africa: "アフリカ", hispania: "ヒスパニア" };
+// shows the region or a trip starts or ends in it; the features are appended (indices stay valid). Hispania and
+// Gallia are joined by land (LAND_GROUP: a land route may cross the Pyrenees, on the roads of both); Africa is
+// not. regionOf mirrors area.py.
+const REGION_BOX = { africa: [-10.0, 29.5, 19.5, 37.7], hispania: [-10.0, 36.0, 4.4, 44.0], gallia: [1.0, 42.2, 7.3, 46.5], galliae: [-6.0, 42.5, 9.0, 52.3] };
+const REGION_JA = { africa: "アフリカ", hispania: "ヒスパニア", gallia: "ガリア・ナルボネンシス", galliae: "三ガリア・ゲルマニア" };
+const LAND_GROUP = { africa: "africa", hispania: "west", gallia: "west", galliae: "west" };
+const landLinked = (a, b) => !!a && !!b && LAND_GROUP[a] === LAND_GROUP[b];
+// Gallia Narbonensis: an outline through the known towns of its border (approximate; see area.py).
+const NARBONENSIS = [[1.30, 42.20], [1.30, 42.85], [1.05, 43.25], [1.10, 43.75], [1.55, 43.95], [2.05, 44.05], [2.45, 44.10],
+  [3.05, 44.20], [3.55, 44.35], [3.95, 44.75], [4.30, 45.10], [4.55, 45.40], [4.85, 45.65], [5.25, 45.82],
+  [5.60, 45.95], [5.90, 46.15], [6.15, 46.30], [6.80, 46.42], [6.75, 46.05], [6.45, 45.75], [6.25, 45.40],
+  [6.05, 45.05], [6.20, 44.75], [6.20, 44.35], [6.05, 44.10], [6.35, 43.85], [6.75, 43.80], [7.00, 43.70],
+  [7.20, 43.66], [7.20, 42.90], [3.40, 42.20]];
+// The Three Gauls and the Germanies west of the Rhine, Narbonensis inside (tested first); see area.py.
+const GALLIAE = [[3.17, 42.43], [2.5, 42.36], [2.05, 42.52], [1.45, 42.65], [-0.52, 42.8], [-1.79, 43.37], [-2.6, 43.6],
+  [-6.0, 46.5], [-6.0, 48.9], [-5.0, 49.4], [-3.0, 49.9], [-1.5, 50.15], [0.5, 50.6], [1.55, 51.02],
+  [2.6, 51.5], [4.1, 52.25], [4.45, 52.25], [5.12, 52.13], [5.4, 52.01], [5.95, 52.02], [6.18, 51.88],
+  [6.5, 51.68], [6.8, 51.44], [6.75, 51.22], [7.01, 50.95], [7.15, 50.74], [7.28, 50.58], [7.45, 50.45],
+  [7.63, 50.37], [7.63, 50.22], [7.93, 49.99], [8.3, 50.02], [8.4, 49.63], [8.47, 49.32], [8.32, 49.05],
+  [7.83, 48.58], [7.62, 48.03], [7.62, 47.58], [8.3, 47.62], [8.66, 47.72], [8.95, 47.62], [8.9, 47.2],
+  [8.6, 46.8], [8.1, 46.6], [7.5, 46.4], [6.85, 46.36], [6.8, 46.42], [6.75, 46.05], [6.45, 45.75],
+  [6.25, 45.4], [6.05, 45.05], [6.2, 44.75], [6.2, 44.35], [6.05, 44.1], [6.35, 43.85], [6.75, 43.8],
+  [7.0, 43.7], [7.2, 43.66], [7.2, 42.9], [3.4, 42.2]];
+function pyreneesLat(lon) {
+  for (let i = 0; i + 1 < PYRENEES.length; i++) {
+    const [x0, y0] = PYRENEES[i], [x1, y1] = PYRENEES[i + 1];
+    if (lon >= x0 && lon <= x1) return y0 + (y1 - y0) * (lon - x0) / (x1 - x0);
+  }
+  return null;
+}
+function inRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [x0, y0] = ring[j], [x1, y1] = ring[i];
+    if ((y0 > lat) !== (y1 > lat) && lon < x0 + (lat - y0) * (x1 - x0) / (y1 - y0)) inside = !inside;
+  }
+  return inside;
+}
 const PYRENEES = [[-1.79, 43.37], [-0.52, 42.80], [1.45, 42.65], [2.05, 42.52], [2.50, 42.36], [3.17, 42.43]];
 function regionOf(ll) {
   if (!ll) return null;
   const [lon, lat] = ll;
   if (lon >= -10 && lon <= 19.5 && lat >= 29.5 && lat <= 37.7 && !(lon > 11.3 && lat > 35.4) && !(lon < 0 && lat >= 36.0) && !(lon < 8 && lat > 37.2)) return "africa";
-  if (lon >= -10 && lon <= 4.4 && lat >= 36.0 && lat <= 44.0 && !(lon > 3.17 && lat > 42.2)) {
-    for (let i = 0; i + 1 < PYRENEES.length; i++) {
-      const [x0, y0] = PYRENEES[i], [x1, y1] = PYRENEES[i + 1];
-      if (lon >= x0 && lon <= x1) return lat > y0 + (y1 - y0) * (lon - x0) / (x1 - x0) ? null : "hispania";
-    }
-    return "hispania";
-  }
+  const p = pyreneesLat(lon);
+  if (lon >= -10 && lon <= 4.4 && lat >= 36.0 && lat <= 44.0 && !(lon > 3.17 && lat > 42.2) && !(p != null && lat > p)) return "hispania";
+  if (lon >= 1.0 && lon <= 7.3 && lat >= 42.2 && lat <= 46.5 && (p == null || lat > p) && inRing(lon, lat, NARBONENSIS)) return "gallia";
+  if (lon >= -6.0 && lon <= 9.0 && lat >= 42.2 && lat <= 52.3 && (p == null || lat > p) && inRing(lon, lat, GALLIAE)) return "galliae";
   return null;
 }
 const regionLoads = new Map(), regionReady = new Set(), regionOps = { ms: [], ep: [] };
@@ -1315,7 +1446,7 @@ function loadRegion(k) {
   if (!regionLoads.has(k)) regionLoads.set(k, (async () => {
     const [rd, ms, ep] = await Promise.all(["roads", "milestones", "inscriptions"].map(n =>
       fetch(`data/by-region/${k}/${n}.geojson`).then(r => r.json()).catch(() => ({ features: [] }))));
-    roadsFC.features.push(...rd.features); roadGraph = null;
+    roadsFC.features.push(...rd.features); roadGraph = null; inlandGraph = null;
     milestones.push(...ms.features); inscriptions.push(...ep.features);
     applyMilestoneOps(regionOps.ms.filter(op => regionOf(op.set?.coord) === k));
     applyInscrOps(regionOps.ep.filter(op => regionOf(op.set?.coord) === k));
@@ -1588,7 +1719,8 @@ const eyeAltitude = ll => {
   // from that surface. On trips it replaces the smoothed ground: that lagged behind on slopes, and the eye then
   // passed under the bumps of the near ground in front.
   const s = nearActive() ? nearLayer.surface(ll) : null;
-  if (s != null) g = look.trip ? s : Math.max(g + NEAR.LIFT, s);
+  // On a river the boat stays on the water level (look.trip.ground: groundAt), not on the near ground.
+  if (s != null && look.trip?.kind !== "river") g = look.trip ? s : Math.max(g + NEAR.LIFT, s);
   return (look.ground = Math.max(g, 0)) + look.eye;
 };
 // MapLibre draws the terrain as a mesh of 128×128 cells per tile (~15 m near an eye-level camera, at
@@ -2048,16 +2180,21 @@ function tripHour(s, lat) {
 const fmtHour = h => { h = (h + 24) % 24; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return `${hh}:${String(mm).padStart(2, "0")}`; };
 const TRIP_PRESETS = [["Carthago", "Thugga"], ["Hadrumetum", "Thysdrus"], ["Thysdrus", "Sufetula"], ["Theveste", "Carthago"],
   ["Lambaesis", "Thamugadi"], ["Cirta", "Cuicul"], ["Tipasa", "Caesarea"], ["Tingi", "Lixus"],
-  ["Hispalis", "Italica"], ["Corduba", "Hispalis"], ["Tarraco", "Barcino"], ["Emerita Augusta", "Olisipo"]];
+  ["Hispalis", "Italica"], ["Corduba", "Hispalis"], ["Tarraco", "Barcino"], ["Emerita Augusta", "Olisipo"],
+  ["Nemausus", "Arelate"], ["Narbo", "Nemausus"], ["Arelate", "Vienna"], ["Massilia", "Forum Iulii"], ["Tarraco", "Narbo"],
+  ["Lugdunum", "Lutetia"], ["Narbo", "Burdigala"], ["Augusta Treverorum", "Colonia Agrippina"], ["Mogontiacum", "Argentorate"], ["Lutetia", "Gesoriacum"]];
 const SEA_PRESETS = [["Carthago", "Utica"], ["Carthago", "Hadrumetum"], ["Hadrumetum", "Gigthis"], ["Sabratha", "Lepcis Magna"],
-  ["Carthago", "Caesarea"], ["Caesarea", "Tingi"], ["Gades", "Carthago Nova"], ["Carthago Nova", "Tarraco"], ["Carthago", "Carthago Nova"]];
-const MIX_PRESETS = [["Thugga", "Corduba"], ["Volubilis", "Italica"], ["Cirta", "Tarraco"], ["Thysdrus", "Lepcis Magna"]];
+  ["Carthago", "Caesarea"], ["Caesarea", "Tingi"], ["Gades", "Carthago Nova"], ["Carthago Nova", "Tarraco"], ["Carthago", "Carthago Nova"],
+  ["Massilia", "Narbo"], ["Tarraco", "Massilia"], ["Carthago", "Massilia"],
+  ["Burdigala", "Gesoriacum"], ["Olisipo", "Burdigala"], ["Gades", "Gesoriacum"], ["Narbo", "Burdigala"]];
+const MIX_PRESETS = [["Thugga", "Corduba"], ["Volubilis", "Italica"], ["Cirta", "Tarraco"], ["Thysdrus", "Lepcis Magna"], ["Thugga", "Nemausus"], ["Vienna", "Carthago"], ["Carthago", "Lugdunum"], ["Colonia Agrippina", "Gades"],
+  ["Genava", "Massilia"], ["Augusta Treverorum", "Colonia Agrippina"], ["Caesaraugusta", "Carthago Nova"], ["Corduba", "Gades"], ["Lutetia", "Burdigala"]];
 // Sea trips: a sailing merchant ship at about 4.5 knots (8.3 km/h) by day, anchored at night: ~100 km a day.
 const SEA_DAY_M = 100000, SEA_REACH_M = 8000, SEA_EYE = 4;
 let tripMode = "land";
 // A trip is one or more legs, on foot (30 km a day) or under sail (100 km a day); the clock counts days of
 // travel over them, so that a night's stop may fall in either.
-const legDayM = l => l.sea ? SEA_DAY_M : TRIP_DAY_M;
+const legDayM = l => l.dayM ?? (l.sea ? SEA_DAY_M : TRIP_DAY_M);
 function legAt(s) { const L = tripRoute.legs; for (const l of L) if (s <= l.s1) return l; return L[L.length - 1]; }
 function dayPos(s) {
   let d = 0;
@@ -2184,7 +2321,9 @@ function computeRoute() {
   tripRoute = null;
   const { from, to } = tripEnds;
   // The regions of both ends first (their roads, milestones and inscriptions); then this again.
-  const need = [from, to].filter(i => i != null).map(i => regionOf(places[i].geometry.coordinates)).filter(k => k && !regionReady.has(k));
+  // For land and water, every region joined by land to an end (its ports and rivers).
+  const ends = [from, to].filter(i => i != null).map(i => regionOf(places[i].geometry.coordinates)).filter(Boolean);
+  const need = [...new Set(tripMode === "mixed" ? Object.keys(REGION_BOX).filter(k => ends.some(e => landLinked(e, k))) : ends)].filter(k => !regionReady.has(k));
   if (need.length) {
     document.getElementById("trip-sum").textContent = "道路と碑文のデータを読み込んでいます…";
     Promise.all(need.map(loadRegion)).then(() => { if (tripEnds.from === from && tripEnds.to === to) { computeRoute(); if (tripRoute && !look) fitTrip(); } });
@@ -2193,7 +2332,7 @@ function computeRoute() {
   if (tripMode === "sea") return computeSeaRoute();
   if (tripMode === "mixed") return computeMixedRoute();
   const ra = from != null && regionOf(places[from].geometry.coordinates), rb = to != null && regionOf(places[to].geometry.coordinates);
-  if (from != null && to != null && from !== to && ra !== rb) {
+  if (from != null && to != null && from !== to && !landLinked(ra, rb)) {
     drawTripRoute();
     document.getElementById("trip-sum").textContent = `${REGION_JA[ra] ?? "?"}と${REGION_JA[rb] ?? "?"}は陸路でつながっていません。「陸路＋海路」か「海路」を選んでください。`;
     return;
@@ -2248,7 +2387,66 @@ function drawTripRoute() {
 // course keeps a few km out (as ships did, clear of shoals and a lee shore; and drawn at overview zooms it
 // stays visibly off the coast); a straight leg may not come within SHORE_KEEP_M of land where the cell path
 // itself did not (it must, in harbours and narrow channels).
-let seaGraph = null, seaBand = 10000;
+let seaBand = 10000;
+const seaGraphs = {};
+const seaGraphOf = a => seaGraphs[a] ??= loadSeaMask(a).then(M => M && buildSeaGraph(M));
+// The graphs a voyage between these points may need: the Mediterranean, and the Atlantic if one lies in it.
+async function seaGraphsFor(lls) {
+  const Gs = { med: await seaGraphOf("med") };
+  if (lls.some(ll => inBox(ll, SEA_AREAS.atlantic.box, 0))) Gs.atlantic = await seaGraphOf("atlantic");
+  return Gs.med ? Gs : null;
+}
+// Where a voyage passes between the two areas: off the Costa da Morte (Galicia) at 43.2°N, the sea cell
+// about 4 km from land, the same in both masks (their grids line up).
+const SEA_GATE_LAT = 43.2, GIBRALTAR = [-5.6, 35.95];
+function seaGate(G) {
+  if (G.gate != null) return { i: G.gate };
+  const y = Math.floor((G.north - SEA_GATE_LAT) / G.res);
+  let best = -1, bd = Infinity;
+  for (let x = Math.floor((-9.95 - G.west) / G.res); x <= Math.floor((-9.0 - G.west) / G.res); x++) {
+    const i = y * G.w + x;
+    if (G.sea[i] && Math.abs(G.dland[i] - 4000) < bd) { bd = Math.abs(G.dland[i] - 4000); best = i; }
+  }
+  G.gate = best;
+  return { i: best };
+}
+const gateLL = G => seaLL(G, seaGate(G).i);
+// A place's start in each area (placeSea), null where it has none.
+const seaEnds = (Gs, f) => ({ med: placeSea(Gs.med, f), atlantic: Gs.atlantic ? placeSea(Gs.atlantic, f) : null });
+const hasSea = e => !!(e.med || e.atlantic);
+// The course from ends ea to eb (seaEnds): within one area if both lie in it, else through the gate.
+// parts: the stretch in each area, with its graph (for the port towns along it) and its start along the course.
+function seaCourse(Gs, ea, eb) {
+  for (const a of ["med", "atlantic"]) if (ea[a] && eb[a]) {
+    const S = seaLeg(Gs[a], ea[a], eb[a]);
+    if (S) return { ...S, parts: [{ G: Gs[a], coords: S.coords, cum: S.cum, s0: 0 }], embark: [ea[a].d, eb[a].d], harbours: [ea[a].note, eb[a].note].filter(Boolean), gate: false };
+  }
+  const [x, y] = ea.med && eb.atlantic ? ["med", "atlantic"] : ea.atlantic && eb.med ? ["atlantic", "med"] : [];
+  if (!x) return null;
+  const S1 = seaLeg(Gs[x], ea[x], seaGate(Gs[x])), S2 = seaLeg(Gs[y], seaGate(Gs[y]), eb[y]);
+  if (!S1 || !S2) return null;
+  const coords = [...S1.coords, ...S2.coords.slice(1)], cum = [...S1.cum, ...S2.cum.slice(1).map(c => S1.len + c)];
+  return { coords, cum, len: S1.len + S2.len, offBand: S1.offBand + S2.offBand, maxOff: Math.max(S1.maxOff, S2.maxOff),
+    parts: [{ G: Gs[x], coords: S1.coords, cum: S1.cum, s0: 0 }, { G: Gs[y], coords: S2.coords, cum: S2.cum, s0: S1.len }],
+    embark: [ea[x].d, eb[y].d], harbours: [ea[x].note, eb[y].note].filter(Boolean), gate: true };
+}
+// Straight-line estimate of a voyage between ports (for choosing them), round Iberia by its corners: the
+// Mediterranean side (east of Gibraltar), the Atlantic side of Iberia and Morocco, and the north (the
+// Cantabrian coast, Biscay, the Channel: north of 43°N and east of Galicia) are joined at Gibraltar and off
+// Galicia, so that no estimate crosses the peninsula.
+const seaSide = ([lon, lat]) => lon > GIBRALTAR[0] ? 0 : lat >= 43 && lon > -8.8 ? 2 : 1;
+function seaEstimate(Gs, qa, qb) {
+  const gate = [-9.4, SEA_GATE_LAT], corners = [GIBRALTAR, gate];
+  let [p, q] = [qa.ll, qb.ll], [i, j] = [seaSide(p), seaSide(q)];
+  if (i > j) { [p, q] = [q, p]; [i, j] = [j, i]; }
+  const way = [p, ...corners.slice(i, j), q];
+  return way.slice(1).reduce((d, c, k) => d + distM(way[k], c), 0);
+}
+// Port towns along a course: in each area's stretch, with that area's mask.
+const courseInscriptions = (C, year) => C.parts.flatMap(P => {
+  const xs = P.coords.map(c => c[0]), ys = P.coords.map(c => c[1]);
+  return routeInscriptions(P.coords, P.cum, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], year, P.G).map(e => ({ ...e, s: e.s + P.s0, sea: true }));
+});
 const OFF_BAND = 20, SHORE_M = 3000, SHORE_KEEP_M = 2000;
 function buildSeaGraph(M) {
   const { w, h, sea } = M, coast = new Uint8Array(w * h);
@@ -2276,6 +2474,20 @@ function buildSeaGraph(M) {
   return { ...M, coast, dland };
 }
 const seaLL = (G, i) => [G.west + (i % G.w + 0.5) * G.res, G.north - (Math.floor(i / G.w) + 0.5) * G.res];
+// Ports inland of today's shore, reached from the sea by a lagoon, river or canal: a voyage starts or ends
+// at the outlet (the way there drawn straight). Keyed by Pleiades id.
+const HARBOURS = {
+  246347: { via: [3.105, 43.10], note: "ナルボは潟（ルブレスス湖、今のバージュ＝シジャン潟）を通って海に出ていました" },
+  148217: { via: [4.93, 43.43], note: "アレラテはマリウスの運河（フォッサエ・マリアナエ）とローヌ川で海とつながっていました" },
+  138248: { via: [-0.598, 45.03], note: "ブルディガラはガロンヌ川を下り、ジロンド河口を経て海に出ていました" },
+};
+// The sea cell where a place's voyages start: its harbour's outlet, or the nearest within SEA_REACH_M.
+function placeSea(G, f) {
+  const ll = f.geometry.coordinates, h = HARBOURS[f.properties.id];
+  if (!h) return nearestSea(G, ll);
+  const s = nearestSea(G, h.via);
+  return s && { i: s.i, d: distM(ll, h.via) + s.d, path: [ll, h.via], note: h.note, title: f.properties.title };
+}
 function nearestSea(G, ll) {
   const cx = Math.floor((ll[0] - G.west) / G.res), cy = Math.floor((G.north - ll[1]) / G.res), R = Math.ceil(SEA_REACH_M / 100000 / G.res) + 1;
   let best = -1, bd = Infinity;
@@ -2354,7 +2566,7 @@ function straighten(G, cells) {
 function seaLeg(G, ea, eb) {
   const cells = seaPath(G, ea.i, eb.i);
   if (!cells) return null;
-  const coords = straighten(G, cells);
+  const coords = [...(ea.path || []), ...straighten(G, cells), ...(eb.path ? [...eb.path].reverse() : [])];
   const cum = [0];
   for (let i = 1; i < coords.length; i++) cum.push(cum[i - 1] + distM(coords[i - 1], coords[i]));
   const dense = [coords[0]];
@@ -2379,18 +2591,17 @@ async function computeSeaRoute() {
   const msg = document.getElementById("trip-sum");
   const done = () => { drawTripRoute(); updateTripPanel(); };
   if (from == null || to == null || from === to) return done();
-  const M = await seaMask;
-  if (!M) { done(); msg.textContent = "海の範囲のデータを読み込めませんでした。"; return; }
-  seaGraph ??= buildSeaGraph(M);
-  const G = seaGraph, A = places[from].geometry.coordinates, B = places[to].geometry.coordinates;
-  const ea = nearestSea(G, A), eb = nearestSea(G, B);
-  if (!ea || !eb) {
+  const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates;
+  const Gs = await seaGraphsFor([A, B]);
+  if (!Gs) { done(); msg.textContent = "海の範囲のデータを読み込めませんでした。"; return; }
+  const ea = seaEnds(Gs, places[from]), eb = seaEnds(Gs, places[to]);
+  if (!hasSea(ea) || !hasSea(eb)) {
     done();
-    const far = [!ea && places[from].properties.title, !eb && places[to].properties.title].filter(Boolean);
+    const far = [!hasSea(ea) && places[from].properties.title, !hasSea(eb) && places[to].properties.title].filter(Boolean);
     msg.textContent = `${far.join("・")} は海から${SEA_REACH_M / 1000}km以上離れているため、海路の発着地にできません。`;
     return;
   }
-  const S = seaLeg(G, ea, eb);
+  const S = seaCourse(Gs, ea, eb);
   if (!S) { done(); msg.textContent = "海上の航路が見つかりませんでした。"; return; }
   if (tripEnds.from !== from || tripEnds.to !== to || tripMode !== "sea") return; // changed meanwhile
   const { coords: dense, cum: dc, offBand, maxOff } = S;
@@ -2403,12 +2614,12 @@ async function computeSeaRoute() {
   }).filter(v => v.d < 10000).sort((a, b) => a.s - b.s).map(v => v.t);
   const xs = dense.map(c => c[0]), ys = dense.map(c => c[1]);
   tripRoute = { sea: true, band: seaBand, offBand, maxOff, coords: dense, cum: dc, len: dc[dc.length - 1], legs: [{ sea: true, s0: 0, s1: dc[dc.length - 1], len: dc[dc.length - 1], label: "" }], byCert: {}, offroad: 0, via, miles: [], year, later: [], laterLen: 0, laterRoads: [],
-    embark: [ea.d, eb.d], bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
+    embark: S.embark, harbours: S.harbours, gate: S.gate, bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
   tripRoute.texts = routeTexts(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
   // A course along another region's coast: read that region (its port towns' inscriptions), then again.
   const more = Object.entries(REGION_BOX).filter(([k, b]) => !regionLoads.has(k) && Math.min(...xs) < b[2] && Math.max(...xs) > b[0] && Math.min(...ys) < b[3] && Math.max(...ys) > b[1]).map(([k]) => k);
   if (more.length) Promise.all(more.map(loadRegion)).then(() => { if (tripEnds.from === from && tripEnds.to === to && tripMode === "sea" && !look?.trip) computeSeaRoute(); });
-  tripRoute.eps = routeInscriptions(dense, dc, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], year, G).map(e => ({ ...e, sea: true }));
+  tripRoute.eps = courseInscriptions(S, year);
   tripRoute.regions = routeRegions();
   done();
   const key = `${from}>${to}`;
@@ -2416,90 +2627,255 @@ async function computeSeaRoute() {
 }
 let seaFitKey = "";
 
-// ---- Land and sea -----------------------------------------------------------------------------------
-// On foot to a port, by ship to another, on foot to the end. The ports are principal cities within
-// SEA_REACH_M of the sea, in the regions of the two ends; of the pairs, the few that look quickest by
-// straight-line estimate (land ×1.25, sea ×1.3) are routed in full, and the one of fewest days is taken. In
-// one region the road alone is a candidate too. The ports can also be chosen (tripPorts, for these ends).
+// ---- Rivers ---------------------------------------------------------------------------------------------
+// Navigable rivers (data/rivers.geojson, scripts/rivers/build_rivers.py: the stretches used in Roman times,
+// drawn downstream). For the land-and-water trips the roads and rivers make one graph (inlandGraph). Its
+// costs are in walking metres (days × TRIP_DAY_M): a road its length; a river downstream ×30/70, upstream
+// ×30/20 (barges drifting or rowed down ~70 km a day, hauled up from the bank ~20 km); the step between a
+// river port's road and its landing on the river, walked. River ports: settlements and forts within
+// RIVER_PORT_M of the river. Tags on the edges: a road feature (≥ 0), a river (−1 − its index), a port step
+// (PORT_TAG − the place's index). A tributary's end joins the river it flows into.
+const RIVER_DOWN_M = 70000, RIVER_UP_M = 20000, RIVER_PORT_M = 2500, PORT_TAG = -1e6, RIVER_EYE = 2;
+let inlandGraph = null;
+const tagKind = t => t >= 0 ? "road" : t > PORT_TAG / 2 ? "river" : "port";
+function buildInlandGraph(rivers) {
+  roadGraph ??= buildRoadGraph();
+  const R = roadGraph, xy = R.xy.slice(), out = R.adj.map(a => a.slice()), inn = R.adj.map(a => a.slice());
+  const edge = (a, b, w, tag) => { out[a].push(b, w, tag); inn[b].push(a, w, tag); };
+  // Road nodes by 0.05° cell, for the nearest node to a place.
+  const C = 0.05, grid = new Map();
+  R.xy.forEach((c, i) => { const k = `${Math.floor(c[0] / C)},${Math.floor(c[1] / C)}`; (grid.get(k) ?? grid.set(k, []).get(k)).push(i); });
+  const nearRoad = ll => {
+    let best = null;
+    for (let r = 0; r <= 4 && !best; r++) for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+      for (const i of grid.get(`${Math.floor(ll[0] / C) + dx},${Math.floor(ll[1] / C) + dy}`) ?? []) {
+        const d = distM(ll, R.xy[i]); if (!best || d < best.d) best = { i, d };
+      }
+    }
+    return best;
+  };
+  const rv = rivers.map(f => f.geometry.coordinates.map(c => { const i = xy.length; xy.push(c); out.push([]); inn.push([]); return i; }));
+  rivers.forEach((f, r) => {
+    const c = f.geometry.coordinates, v = rv[r], xs = c.map(p => p[0]), ys = c.map(p => p[1]);
+    f.box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    for (let k = 1; k < c.length; k++) {
+      const d = distM(c[k - 1], c[k]);
+      edge(v[k - 1], v[k], d * TRIP_DAY_M / RIVER_DOWN_M, -1 - r); edge(v[k], v[k - 1], d * TRIP_DAY_M / RIVER_UP_M, -1 - r);
+    }
+  });
+  rivers.forEach((f, r) => {
+    if (f.properties.mouth) return;
+    const end = f.geometry.coordinates.at(-1);
+    let best = null;
+    rivers.forEach((g, q) => { if (q !== r) g.geometry.coordinates.forEach((c, k) => { const d = distM(end, c); if (d < (best?.d ?? 3000)) best = { q, k, d }; }); });
+    if (best) { const a = rv[r].at(-1), b = rv[best.q][best.k]; edge(a, b, best.d, -1 - best.q); edge(b, a, best.d, -1 - best.q); }
+  });
+  const ports = new Set();
+  places.forEach(f => {
+    const p = f.properties, ll = f.geometry.coordinates;
+    if (!(p.major || p.category === "settlement" || p.category === "military") || /^(Untitled|Unnamed)/.test(p.title)) return;
+    let best = null;
+    rivers.forEach((g, r) => { if (inBox(ll, g.box, 0.03)) g.geometry.coordinates.forEach((c, k) => { const d = distM(ll, c); if (d < (best?.d ?? RIVER_PORT_M)) best = { r, k, d }; }); });
+    const n = best && nearRoad(ll);
+    if (!n) return;
+    const v = rv[best.r][best.k], w = n.d + best.d, tag = PORT_TAG - f.id;
+    edge(n.i, v, w, tag); edge(v, n.i, w, tag); ports.add(f.id);
+  });
+  return { xy, out, inn, rv, rivers, ports, nearRoad };
+}
+// Dijkstra over adj (out: from a source; inn: towards a target), all nodes. A road built after the trip's
+// year costs LATER_COST times its length, as in shortestPath.
+function graphSearch(adj, src, blocked) {
+  const n = adj.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), via = new Float64Array(n);
+  const hd = [], hi = [];
+  const push = (d, i) => {
+    let k = hd.length; hd.push(d); hi.push(i);
+    while (k > 0) { const p = (k - 1) >> 1; if (hd[p] <= d) break; hd[k] = hd[p]; hi[k] = hi[p]; k = p; }
+    hd[k] = d; hi[k] = i;
+  };
+  const pop = () => {
+    const d0 = hd[0], i0 = hi[0], d = hd.pop(), i = hi.pop(), m = hd.length;
+    if (m) {
+      let k = 0;
+      for (;;) { let c = 2 * k + 1; if (c >= m) break; if (c + 1 < m && hd[c + 1] < hd[c]) c++; if (hd[c] >= d) break; hd[k] = hd[c]; hi[k] = hi[c]; k = c; }
+      hd[k] = d; hi[k] = i;
+    }
+    return [d0, i0];
+  };
+  dist[src] = 0; push(0, src);
+  while (hd.length) {
+    const [d, u] = pop();
+    if (d > dist[u]) continue;
+    const a = adj[u];
+    for (let k = 0; k < a.length; k += 3) {
+      const v = a[k], t = a[k + 2], nd = d + a[k + 1] * (blocked && t >= 0 && blocked[t] ? LATER_COST : 1);
+      if (nd < dist[v]) { dist[v] = nd; prev[v] = u; via[v] = t; push(nd, v); }
+    }
+  }
+  return { dist, prev, via };
+}
+// The path to t in a search tree, in travel order: from the source (forward, out) or to the target (inn).
+function treePath(S, t, forward) {
+  const chain = [];
+  for (let u = t; u !== -1; u = S.prev[u]) chain.push(u);
+  if (forward) { const nodes = chain.reverse(); return { nodes, tags: nodes.slice(1).map(u => S.via[u]) }; }
+  return { nodes: chain, tags: chain.slice(0, -1).map(u => S.via[u]) };
+}
+// A path over the inland graph cut into legs: on foot (roads and port steps) and by river boat (one river,
+// one direction). start/end: the trip's points beyond the path's first and last nodes (walked straight).
+// Leg ends inside the path are named after the nearest place (principal cities first) within 10 km.
+function inlandParts(G, { nodes, tags }, start, end, names, year) {
+  const blocked = year == null ? null : Uint8Array.from(roadsFC.features, f => f.properties.constructionYear != null && f.properties.constructionYear > year);
+  const parts = [];
+  let cur = null;
+  const make = (kind, r, down, coords) => ({ kind, coords, river: r == null ? null : G.rivers[r].properties, riverIx: r, down, byCert: {}, later: [], laterLen: 0, laterRoads: new Map(), offroad: 0, run: null });
+  const open = (kind, r, down, at) => { cur = make(kind, r, down, [at]); parts.push(cur); };
+  for (let k = 0; k < tags.length; k++) {
+    const a = nodes[k], b = nodes[k + 1], t = tags[k], A = G.xy[a], B = G.xy[b];
+    let kind = tagKind(t) === "river" ? "river" : "land", r = kind === "river" ? -1 - t : null, down = null;
+    if (kind === "river") { const ra = G.rv[r], ia = ra.indexOf(a), ib = ra.indexOf(b); down = ia >= 0 && ib >= 0 ? ib > ia : cur?.kind === "river" ? cur.down : true; }
+    if (!cur || cur.kind !== kind || (kind === "river" && (cur.riverIx !== r || cur.down !== down))) open(kind, r, down, A);
+    cur.coords.push(B);
+    if (t >= 0) {
+      const d = distM(A, B), pr = roadsFC.features[t].properties, c = pr.certainty || "—";
+      cur.byCert[c] = (cur.byCert[c] || 0) + d;
+      if (blocked && blocked[t]) {
+        if (cur.run !== k - 1) cur.later.push([A]);
+        cur.later.at(-1).push(B); cur.run = k; cur.laterLen += d;
+        const key = `${pr.name || "名称なし"}（${fmtYear(pr.constructionYear)}）`; cur.laterRoads.set(key, (cur.laterRoads.get(key) || 0) + d);
+      }
+    } else if (tagKind(t) === "port") cur.offroad += distM(A, B);
+  }
+  // The walks from the trip's point to the first node and from the last node to the end.
+  if (!parts.length) parts.push(make("land", null, null, [G.xy[nodes[0]]]));
+  if (start && distM(start, parts[0].coords[0]) > 0.5) {
+    if (parts[0].kind === "land") parts[0].coords.unshift(start); else parts.unshift(make("land", null, null, [start, parts[0].coords[0]]));
+    parts[0].offroad += distM(start, parts[0].coords[1]);
+  }
+  if (end && distM(end, parts.at(-1).coords.at(-1)) > 0.5) {
+    if (parts.at(-1).kind === "land") parts.at(-1).coords.push(end); else parts.push(make("land", null, null, [parts.at(-1).coords.at(-1), end]));
+    parts.at(-1).offroad += distM(parts.at(-1).coords.at(-2), end);
+  }
+  const near = ll => {
+    let best = null;
+    for (const f of places) {
+      const p = f.properties; if (/^(Untitled|Unnamed)/.test(p.title) || !(p.major || p.category === "settlement" || p.category === "military")) continue;
+      const d = distM(ll, f.geometry.coordinates) * (p.major ? 0.5 : 1);
+      if (d < 10000 && (!best || d < best.d)) best = { t: p.title, d };
+    }
+    return best?.t ?? `${ll[1].toFixed(2)}°N ${ll[0].toFixed(2)}°E`;
+  };
+  parts.forEach((P, i) => {
+    P.cum = [0];
+    for (let k = 1; k < P.coords.length; k++) P.cum.push(P.cum[k - 1] + distM(P.coords[k - 1], P.coords[k]));
+    P.len = P.cum.at(-1);
+    P.dayM = P.kind === "river" ? (P.down ? RIVER_DOWN_M : RIVER_UP_M) : TRIP_DAY_M;
+    P.a = i === 0 && names[0] ? names[0] : near(P.coords[0]);
+    P.b = i === parts.length - 1 && names[1] ? names[1] : near(P.coords.at(-1));
+  });
+  return parts;
+}
+
+// ---- Land, river and sea ---------------------------------------------------------------------------
+// On foot and by river boat (inlandGraph) to a port, by ship to another, and on again to the end. One search
+// from the start and one towards the end give the exact time (days) to every port: principal cities with
+// the sea within SEA_REACH_M (or a harbour outlet), and the rivers' mouths. Of the port pairs, those that
+// look quickest with a straight-line voyage (×1.3, round Iberia: seaEstimate) are routed in full (the best
+// MIX_A boarding ports, each with the best MIX_B landing ports), and the trip of fewest days is taken; on
+// land and river alone is a candidate too. The ports can also be chosen (tripPorts, for these ends).
 let tripPorts = { key: "", a: null, b: null }, mixSeq = 0;
-const MIX_TRY = 4;
+const MIX_A = 2, MIX_B = 3, SHORT_LEG_M = 3000, SHORT_RIVER_M = 10000;
 async function computeMixedRoute() {
   const { from, to } = tripEnds, seq = ++mixSeq;
   tripRoute = null;
   const msg = document.getElementById("trip-sum"), done = () => { drawTripRoute(); updateTripPanel(); };
   if (from == null || to == null || from === to) return done();
   msg.textContent = "港と経路を探しています…";
-  const M = await seaMask;
-  if (!M) { done(); msg.textContent = "海の範囲のデータを読み込めませんでした。"; return; }
-  seaGraph ??= buildSeaGraph(M);
+  const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates;
+  const [Gs, rivers] = await Promise.all([seaGraphsFor([A, B]), riversP]);
+  if (!Gs) { done(); msg.textContent = "海の範囲のデータを読み込めませんでした。"; return; }
   await new Promise(r => setTimeout(r, 0));
   if (seq !== mixSeq) return;
-  const G = seaGraph, year = tripYear(), key = `${from}>${to}`;
-  const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates;
-  const ra = regionOf(A), rb = regionOf(B);
-  const ports = rg => places.filter(f => (f.properties.major || f.id === from || f.id === to) && placeInYear(f.properties, year) && regionOf(f.geometry.coordinates) === rg)
-    .map(f => ({ id: f.id, ll: f.geometry.coordinates, title: f.properties.title, sea: nearestSea(G, f.geometry.coordinates) }))
-    .filter(q => q.sea && q.sea.d <= SEA_REACH_M);
-  const PA = ports(ra), PB = ports(rb);
-  const fixA = tripPorts.key === key ? PA.find(q => q.id === tripPorts.a) : null, fixB = tripPorts.key === key ? PB.find(q => q.id === tripPorts.b) : null;
-  fillPortSelect("port-a", PA, A, fixA); fillPortSelect("port-b", PB, B, fixB);
-  if (!PA.length || !PB.length) { done(); msg.textContent = "港になる主要都市が見つかりませんでした。"; return; }
-  const est = (pa, pb) => distM(A, pa.ll) * 1.25 / TRIP_DAY_M + distM(pa.ll, pb.ll) * 1.3 / SEA_DAY_M + distM(pb.ll, B) * 1.25 / TRIP_DAY_M;
-  const pairs = [];
-  for (const pa of fixA ? [fixA] : PA) for (const pb of fixB ? [fixB] : PB) if (pa.id !== pb.id) pairs.push({ pa, pb, e: est(pa, pb) });
-  pairs.sort((x, y) => x.e - y.e);
-  const lands = new Map(), land = (P, Q) => {
-    const k = `${P}|${Q}`;
-    if (!lands.has(k)) lands.set(k, distM(P, Q) < 50 ? { coords: [P], cum: [0], len: 0, byCert: {}, offroad: 0, later: [], laterLen: 0, laterRoads: new Map() } : landPath(P, Q, year));
-    return lands.get(k);
-  };
-  let best = null;
-  if (ra === rb && !fixA && !fixB) {
-    const L = land(A, B);
-    if (L) best = { days: L.len / TRIP_DAY_M, parts: [{ sea: false, ...L, a: places[from].properties.title, b: places[to].properties.title }] };
+  inlandGraph ??= buildInlandGraph(rivers);
+  const G = inlandGraph, year = tripYear(), key = `${from}>${to}`, tA = places[from].properties.title, tB = places[to].properties.title;
+  const blocked = year == null ? null : Uint8Array.from(roadsFC.features, f => f.properties.constructionYear != null && f.properties.constructionYear > year);
+  const na = G.nearRoad(A), nb = G.nearRoad(B);
+  if (!na || !nb) { done(); msg.textContent = "出発地か到着地の近くに道路がありません。"; return; }
+  const SA = graphSearch(G.out, na.i, blocked), SB = graphSearch(G.inn, nb.i, blocked);
+  const cands = places.filter(f => (f.properties.major || f.id === from || f.id === to) && placeInYear(f.properties, year))
+    .map(f => ({ id: f.id, ll: f.geometry.coordinates, title: f.properties.title, f }))
+    .concat(G.rivers.map((r, k) => r.properties.mouth && { id: `m:${r.properties.key}`, ll: r.geometry.coordinates.at(-1), title: `${r.properties.ja}の河口`,
+      node: G.rv[k].at(-1), f: { geometry: { coordinates: r.geometry.coordinates.at(-1) }, properties: {} } }).filter(Boolean))
+    .map(q => ({ ...q, sea: seaEnds(Gs, q.f) })).filter(q => hasSea(q.sea));
+  for (const q of cands) {
+    if (q.node == null) { const n = G.nearRoad(q.ll); q.node = n?.i; q.walk = n?.d ?? 0; } else q.walk = 0;
+    const at = q.node == null ? Infinity : 0;
+    q.ca = distM(A, q.ll) < 50 ? 0 : at + (na.d + SA.dist[q.node] + q.walk) / TRIP_DAY_M;
+    q.cb = distM(B, q.ll) < 50 ? 0 : at + (q.walk + SB.dist[q.node] + nb.d) / TRIP_DAY_M;
   }
-  let tried = 0;
-  for (const { pa, pb, e } of pairs) {
-    if (tried >= MIX_TRY || (best && e > best.days * 1.6)) break;
-    const L1 = land(A, pa.ll), L2 = land(pb.ll, B);
-    if (!L1 || !L2) continue;
-    tried++;
-    const S = seaLeg(G, pa.sea, pb.sea);
+  const PA = cands.filter(q => isFinite(q.ca)), PB = cands.filter(q => isFinite(q.cb));
+  const same = (q, v) => v != null && String(q.id) === String(v);
+  const fixA = tripPorts.key === key ? PA.find(q => same(q, tripPorts.a)) : null, fixB = tripPorts.key === key ? PB.find(q => same(q, tripPorts.b)) : null;
+  fillPortSelect("port-a", PA, A, fixA); fillPortSelect("port-b", PB, B, fixB);
+  const pairs = [];
+  for (const pa of fixA ? [fixA] : PA) for (const pb of fixB ? [fixB] : PB) if (pa.id !== pb.id) pairs.push({ pa, pb, e: pa.ca + seaEstimate(Gs, pa, pb) * 1.3 / SEA_DAY_M + pb.cb });
+  pairs.sort((x, y) => x.e - y.e);
+  const topA = [...new Set(pairs.map(q => q.pa))].slice(0, MIX_A), topB = [...new Set(pairs.map(q => q.pb))].slice(0, MIX_B);
+  let best = null;
+  if (!fixA && !fixB && isFinite(SA.dist[nb.i])) best = { days: (na.d + SA.dist[nb.i] + nb.d) / TRIP_DAY_M, inland: true };
+  for (const { pa, pb, e } of pairs.filter(q => topA.includes(q.pa) && topB.includes(q.pb))) {
+    if (best && e > best.days * 1.6) break;
+    const S = seaCourse(Gs, pa.sea, pb.sea);
     if (!S) continue;
-    const days = L1.len / TRIP_DAY_M + S.len / SEA_DAY_M + L2.len / TRIP_DAY_M;
-    if (!best || days < best.days) best = { days, pa, pb, parts: [
-      { sea: false, ...L1, a: places[from].properties.title, b: pa.title },
-      { sea: true, ...S, a: pa.title, b: pb.title, embark: [pa.sea.d, pb.sea.d] },
-      { sea: false, ...L2, a: pb.title, b: places[to].properties.title }] };
+    const days = pa.ca + S.len / SEA_DAY_M + pb.cb;
+    if (!best || days < best.days) best = { days, pa, pb, S };
     await new Promise(r => setTimeout(r, 0));
     if (seq !== mixSeq) return;
   }
   if (seq !== mixSeq || tripEnds.from !== from || tripEnds.to !== to || tripMode !== "mixed") return;
-  if (!best) { done(); msg.textContent = "港を経由する経路が見つかりませんでした。"; return; }
-  // Join the legs (a leg of no length, a port at an end, is left out); each leg's own lists, shifted.
+  if (!best) { done(); msg.textContent = PA.length && PB.length ? "港を経由する経路が見つかりませんでした。" : "港になる主要都市が見つかりませんでした。"; return; }
+  const parts = best.inland ? inlandParts(G, treePath(SA, nb.i, true), A, B, [tA, tB], year) : [
+    ...(best.pa.ca ? inlandParts(G, treePath(SA, best.pa.node, true), A, best.pa.ll, [tA, best.pa.title], year) : []),
+    { kind: "sea", ...best.S, a: best.pa.title, b: best.pb.title, dayM: SEA_DAY_M },
+    ...(best.pb.cb ? inlandParts(G, treePath(SB, best.pb.node, false), best.pb.ll, B, [best.pb.title, tB], year) : [])];
+  // A walk under SHORT_LEG_M (from a town to its landing) or a river stretch under SHORT_RIVER_M (a few km
+  // down a tributary to the confluence) goes into the leg next to it on land or river (the following first).
+  for (let i = 0; i < parts.length && parts.length > 1; i++) {
+    const P = parts[i];
+    if (P.kind === "sea" || P.len >= (P.kind === "river" ? SHORT_RIVER_M : SHORT_LEG_M)) continue;
+    const N = parts[i + 1]?.kind !== "sea" ? parts[i + 1] : null, Q = parts[i - 1]?.kind !== "sea" ? parts[i - 1] : null, T = N ?? Q;
+    if (!T) continue;
+    if (T === N) { N.coords = [...P.coords, ...N.coords.slice(1)]; N.a = P.a; } else { Q.coords = [...Q.coords, ...P.coords.slice(1)]; Q.b = P.b; }
+    T.cum = [0]; for (let k = 1; k < T.coords.length; k++) T.cum.push(T.cum[k - 1] + distM(T.coords[k - 1], T.coords[k]));
+    T.len = T.cum.at(-1);
+    parts.splice(i, 1); i--;
+  }
+  // Join the legs (a leg of no length is left out); each leg's own lists, shifted. The step from a port to
+  // the ship's first sea cell is counted in the voyage.
   const coords = [], cum = [], legs = [], miles = [], eps = [], later = [], laterRoads = new Map(), byCert = {};
   let offroad = 0, laterLen = 0;
-  for (const P of best.parts) {
-    if (P.len < 50 && !P.sea) continue;
+  for (const P of parts) {
+    if (P.len < 50 && P.kind !== "sea") continue;
     const s0 = cum.length ? cum[cum.length - 1] + distM(coords[coords.length - 1], P.coords[0]) : 0;
     P.coords.forEach((c, i) => { coords.push(c); cum.push(s0 + P.cum[i]); });
     const box = [Math.min(...P.coords.map(c => c[0])), Math.min(...P.coords.map(c => c[1])), Math.max(...P.coords.map(c => c[0])), Math.max(...P.coords.map(c => c[1]))];
-    const leg = { sea: P.sea, s0: legs.length ? legs[legs.length - 1].s1 : 0, s1: s0 + P.len, len: P.len, label: `${P.a} → ${P.b}` };
-    // (the step from the port to the ship's first sea cell is counted in the voyage)
-    if (P.sea) {
-      Object.assign(leg, { band: seaBand, offBand: P.offBand, maxOff: P.maxOff, embark: P.embark });
-      eps.push(...routeInscriptions(P.coords, P.cum, box, year, G).map(e => ({ ...e, s: e.s + s0, sea: true })));
+    const leg = { kind: P.kind, sea: P.kind === "sea", river: P.river, riverIx: P.riverIx, down: P.down, dayM: P.dayM, s0: legs.length ? legs[legs.length - 1].s1 : 0, s1: s0 + P.len, len: P.len, label: `${P.a} → ${P.b}` };
+    if (P.kind === "sea") {
+      Object.assign(leg, { band: seaBand, offBand: P.offBand, maxOff: P.maxOff, embark: P.embark, harbours: P.harbours, gate: P.gate });
+      eps.push(...courseInscriptions(P, year).map(e => ({ ...e, s: e.s + s0 })));
     } else {
-      miles.push(...routeMilestones(P.coords, P.cum, box).map(m => ({ ...m, s: m.s + s0 })));
       eps.push(...routeInscriptions(P.coords, P.cum, box, year).map(e => ({ ...e, s: e.s + s0 })));
-      for (const [c, d] of Object.entries(P.byCert)) byCert[c] = (byCert[c] || 0) + d;
-      offroad += P.offroad; laterLen += P.laterLen; later.push(...P.later);
-      for (const [k, d] of P.laterRoads) laterRoads.set(k, (laterRoads.get(k) || 0) + d);
+      if (P.kind === "land") {
+        miles.push(...routeMilestones(P.coords, P.cum, box).map(m => ({ ...m, s: m.s + s0 })));
+        for (const [c, d] of Object.entries(P.byCert)) byCert[c] = (byCert[c] || 0) + d;
+        offroad += P.offroad; laterLen += P.laterLen; later.push(...P.later);
+        for (const [k, d] of P.laterRoads) laterRoads.set(k, (laterRoads.get(k) || 0) + d);
+      }
     }
     legs.push(leg);
   }
   const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  const via = legs.length > 1 ? legs.slice(0, -1).map(l => l.label.split(" → ")[1]) : [];
+  const via = legs.slice(0, -1).map(l => l.label.split(" → ")[1]);
   tripRoute = { mixed: true, coords, cum, len: cum[cum.length - 1], legs, byCert, offroad, via, miles, year, later, laterLen,
     laterRoads: [...laterRoads].sort((a, b) => b[1] - a[1]), eps: eps.sort((a, b) => a.s - b.s), ports: best.pa ? [best.pa.id, best.pb.id] : null,
     bbox: [[box[0], box[1]], [box[2], box[3]]] };
@@ -2835,10 +3211,10 @@ function updateTripPanel() {
   const R = tripRoute, km = m => (m / 1000).toFixed(m < 10000 ? 1 : 0);
   if (R.mixed) {
     const days = R.legs.reduce((a, l) => a + l.len / legDayM(l), 0);
-    sum.innerHTML = `<b>${km(R.len)} km</b> · 約 <b>${days.toFixed(1)} 日</b>（陸路1日約30km、海路1日約100km）` +
-      (R.legs.length === 1 ? `<br>陸路だけの方が早いため、船は使いません（「乗船」「下船」で港を指定できます）` : "") +
-      R.legs.map(l => `<br>${l.sea ? "⛵ 海路" : "🚶 陸路"} ${esc(l.label)}: ${km(l.len)} km（${(l.len / legDayM(l)).toFixed(1)}日）` +
-        (l.sea ? `<span style="color:var(--muted)"> · ${isFinite(l.band) ? `沿岸航法（岸から${l.band / 1000}km以内）${l.offBand > 3000 ? `、うち${km(l.offBand)} kmは沖` : ""}` : "外洋も直行"}、陸から最大約${km(l.maxOff)} km</span>` : "")).join("") +
+    sum.innerHTML = `<b>${km(R.len)} km</b> · 約 <b>${days.toFixed(1)} 日</b>（陸路1日約30km、川船は下り約70km・上り約20km、海路約100km）` +
+      (!R.legs.some(l => l.sea) ? `<br>海に出ない方が早いため、海の船は使いません（「乗船」「下船」で港を指定できます）` : "") +
+      R.legs.map(l => `<br>${l.sea ? "⛵ 海路" : l.kind === "river" ? `🛶 ${esc(l.river.ja)}（${l.down ? "下り" : "上り"}）` : "🚶 陸路"} ${esc(l.label)}: ${km(l.len)} km（${(l.len / legDayM(l)).toFixed(1)}日）` +
+        (l.sea ? `<span style="color:var(--muted)"> · ${isFinite(l.band) ? `沿岸航法（岸から${l.band / 1000}km以内）${l.offBand > 3000 ? `、うち${km(l.offBand)} kmは沖` : ""}` : "外洋も直行"}、陸から最大約${km(l.maxOff)} km</span>` + l.harbours.map(n => `<br><span style="color:var(--muted)">${esc(n)}（その間は直線で表示）</span>`).join("") : "")).join("") +
       (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
       (R.miles.length ? `<br>沿道の里程標: ${R.miles.length}地点 ${R.miles.reduce((a, m) => a + stonesInYear(milestones[m.i].properties, R.year).length, 0)}基` : "") +
       epSummary(R) +
@@ -2850,6 +3226,7 @@ function updateTripPanel() {
     sum.innerHTML = `<b>${km(R.len)} km</b>（約${Math.round(R.len / 1852)}海里）· 帆船で約 <b>${(R.len / SEA_DAY_M).toFixed(1)} 日</b>（日中のみ航行、1日約100km）` +
       `<br>${isFinite(R.band) ? `沿岸航法（岸から${R.band / 1000}km以内）${R.offBand > 3000 ? ` · うち ${km(R.offBand)} km は岸から${R.band / 1000}kmより沖（沿岸を回ると遠すぎる区間）` : ""}` : "外洋も直行"} · 陸から最も離れるのは約${km(R.maxOff)} km` +
       (Math.max(...R.embark) > 1500 ? `<br>乗船・下船: 地点から最寄りの海上まで ${km(R.embark[0])} km・${km(R.embark[1])} km` : "") +
+      R.harbours.map(n => `<br><span style="color:var(--muted)">${esc(n)}（その間は直線で表示）</span>`).join("") +
       (R.via.length ? `<br>沿岸の主要都市: ${R.via.map(esc).join(" → ")}` : "") +
       (R.texts.length ? `<br>古典文献の記述: ${R.texts.length}地点 ${R.texts.reduce((a, c) => a + c.list.length, 0)}箇所` : "") +
       epSummary(R) +
@@ -2901,7 +3278,7 @@ function startTrip() {
   setupLook();
   document.body.classList.add("traveling");
   const T = look.trip = { s: 0, playing: false, heading: headingAt(0), t: performance.now(), marksAt: -1e9, sightAt: 0, uiAt: 0,
-    ground: map.queryTerrainElevation(tripRoute.coords[0]) ?? 0 };
+    ground: groundAt(0, tripRoute.coords[0]) ?? 0 };
   look.ll = posAt(0);
   look.bearing = T.heading; look.pitch = LOOK_LEVEL;
   T.hour = tripHour(0, look.ll[1]); applySun(T);
@@ -2912,7 +3289,7 @@ function startTrip() {
   // screen pixels: at eye level they float large in the view.
   ["trip-casing", "trip-line", "trip-later", "trip-ends"].forEach(l => map.setLayoutProperty(l, "visibility", "none"));
   showRoadsLayer();
-  setLegView(legAt(0).sea);
+  setLegView(legKind(legAt(0)));
   refreshTripMarks();
   markSpeed(); setPlayLabel(); updateTripUI();
   ensureMinimap();
@@ -2923,13 +3300,22 @@ function startTrip() {
 }
 
 // On board: the eye on the deck and the ship drawn; ashore: the eye at 2 m. Switched where a leg changes.
-function setLegView(sea) {
+// By river boat: the eye 2 m above the river (the terrain's height there) and a smaller boat.
+function setLegView(kind) {
   const T = look.trip;
-  T.sea = sea;
-  setDeckButton(sea);
-  if (sea) { look.eye = SEA_EYE; T.ground = 0; }
+  T.kind = kind; T.sea = kind === "sea"; T.boat = kind !== "land";
+  setDeckButton(kind);
+  if (T.sea) { look.eye = SEA_EYE; T.ground = 0; }
+  else if (kind === "river") look.eye = RIVER_EYE;
   else if (look.eye === SEA_EYE) look.eye = 2;
-  markEye(); showShip(sea);
+  markEye(); showShip(T.boat);
+}
+const legKind = l => l.kind ?? (l.sea ? "sea" : "land");
+// Under the eye: on a river its water level (also where the terrain tiles shown are too coarse to be flat).
+function groundAt(s, ll) {
+  const l = tripRoute.legs ? legAt(s) : null;
+  if (l?.kind === "river" && inlandGraph && l.riverIx != null) { const z = riverLevel(inlandGraph.rivers[l.riverIx], ll); if (z != null) return z; }
+  return map.queryTerrainElevation(ll);
 }
 function endTrip() {
   if (!look?.trip) return;
@@ -2971,13 +3357,13 @@ function tripFrame(now) {
       if (T.s >= tripRoute.len) { T.playing = false; setPlayLabel(); }
     }
     if (!T.night) T.hour = tripHour(T.s, look.ll[1]);
-    if (legAt(T.s).sea !== T.sea) setLegView(legAt(T.s).sea);
+    if (legKind(legAt(T.s)) !== T.kind) setLegView(legKind(legAt(T.s)));
     applySun(T);
     const ll = posAt(T.s);
     // Turn with the road (time constant ~0.5 s); the viewer's own look offset is kept.
     const dh = ((headingAt(T.s) - T.heading + 540) % 360) - 180, turn = dh * Math.min(1, dt * 2);
     T.heading += turn; look.bearing += turn;
-    const g = map.queryTerrainElevation(ll);
+    const g = groundAt(T.s, ll);
     if (g != null) T.ground += (g - T.ground) * Math.min(1, dt * 2);
     look.ll = ll;
     map.jumpTo(lookCamera());
@@ -3002,7 +3388,8 @@ function updateTripUI() {
   const T = look.trip, R = tripRoute;
   const day = Math.floor(dayPos(T.s)) + (T.night && T.hour >= 24 ? 1 : 0), leg = legAt(T.s);
   const set = sunTimes(look.ll[1])[1];
-  const what = (R.legs.length > 1 ? `${leg.sea ? "海路" : "陸路"}（${esc(leg.label)}） · ` : "") + (T.night ? (leg.sea ? "停泊（夜）" : "夜営・宿泊") : `日没 ${fmtHour(set)}`);
+  const kind = legKind(leg), how = kind === "sea" ? "海路" : kind === "river" ? `川船・${leg.down ? "下り" : "上り"}` : "陸路";
+  const what = (R.legs.length > 1 ? `${how}（${esc(leg.label)}） · ` : "") + (T.night ? (kind === "land" ? "夜営・宿泊" : "停泊（夜）") : `日没 ${fmtHour(set)}`);
   document.getElementById("trip-clock").innerHTML =
     (R.year != null ? `<span class="yr">${fmtYear(R.year)} · </span>` : "") + `<span class="yr">${SEASONS[tripSeason][0]} · </span>` +
     `<b>${day + 1}日目 ${fmtHour(T.hour)}</b> · ${(T.s / 1000).toFixed(1)} / ${(R.len / 1000).toFixed(1)} km · ${what}` +
@@ -3024,7 +3411,7 @@ function toggleTrip() {
 function seekTrip(s) {
   const T = look.trip, yaw = look.bearing - T.heading;
   T.s = s; T.night = null; T.heading = headingAt(s); look.bearing = T.heading + yaw;
-  T.ground = map.queryTerrainElevation(posAt(s)) ?? T.ground;
+  T.ground = groundAt(s, posAt(s)) ?? T.ground;
   T.marksAt = -1e9; T.sightAt = 0;
   setPlayLabel();
 }
@@ -3119,9 +3506,9 @@ function renderTripPresets() {
   document.getElementById("trip-presets").innerHTML = tripPresets.map(([a, b], i) => `<button data-i="${i}">${a} → ${b}</button>`).join("");
 }
 // In a sea trip the lowest eye height is the deck (4 m above the water) instead of the ground (2 m).
-function setDeckButton(sea) {
-  const b = document.querySelector('#lookbar [data-h="2"], #lookbar [data-h="4"]');
-  b.dataset.h = sea ? SEA_EYE : 2; b.textContent = sea ? "甲板 4m" : "地上 2m";
+function setDeckButton(kind) {
+  const b = document.querySelector('#lookbar [data-h="2"], #lookbar [data-h="4"]'), sea = kind === "sea" || kind === true;
+  b.dataset.h = sea ? SEA_EYE : 2; b.textContent = sea ? "甲板 4m" : kind === "river" ? "船上 2m" : "地上 2m";
 }
 
 // ---- The ship ---------------------------------------------------------------------------------------
@@ -3167,7 +3554,7 @@ function buildShip() {
 async function showShip(on) {
   if (!on) { if (map.getLayer("ship")) map.removeLayer("ship"); return; }
   THREE ??= await import("https://esm.sh/three@0.170.0");
-  if (!look?.trip?.sea || map.getLayer("ship")) return;
+  if (!look?.trip?.boat || map.getLayer("ship")) return;
   shipLayer ??= {
     id: "ship", type: "custom", renderingMode: "3d",
     onAdd(m, gl) {
@@ -3182,12 +3569,14 @@ async function showShip(on) {
     },
     render(gl, args) {
       const T = look?.trip;
-      if (!T?.sea) return;
+      if (!T?.boat) return;
       // Ship centre ahead of the eye along the course; it bobs gently.
       const h = T.heading * Math.PI / 180, t = performance.now() / 1000;
       const lat = look.ll[1], kx = 111320 * Math.cos(lat * Math.PI / 180);
-      const c = [look.ll[0] + SHIP_AHEAD * Math.sin(h) / kx, lat + SHIP_AHEAD * Math.cos(h) / 110950];
-      const mc = maplibregl.MercatorCoordinate.fromLngLat(c, Math.sin(t * 0.9) * 0.15), sc = mc.meterInMercatorCoordinateUnits();
+      // A river boat: the same sketch at half size, on the river (the terrain's height under the eye).
+      const k = T.sea ? 1 : 0.5, base = T.sea ? 0 : T.ground;
+      const c = [look.ll[0] + k * SHIP_AHEAD * Math.sin(h) / kx, lat + k * SHIP_AHEAD * Math.cos(h) / 110950];
+      const mc = maplibregl.MercatorCoordinate.fromLngLat(c, base + Math.sin(t * 0.9) * 0.15 * k), sc = mc.meterInMercatorCoordinateUnits() * k;
       // model: x starboard… y up, z bow → Mercator x east, y south, z up; then turned to the heading.
       const M = new THREE.Matrix4().makeTranslation(mc.x, mc.y, mc.z)
         .scale(new THREE.Vector3(sc, -sc, sc))
@@ -4960,7 +5349,7 @@ function initTrip() {
   for (const [id, k] of [["port-a", "a"], ["port-b", "b"]]) document.getElementById(id).addEventListener("change", e => {
     const key = `${tripEnds.from}>${tripEnds.to}`;
     if (tripPorts.key !== key) tripPorts = { key, a: null, b: null };
-    tripPorts[k] = e.target.value === "" ? null : +e.target.value;
+    tripPorts[k] = e.target.value === "" ? null : e.target.value;
     seaFitKey = ""; computeRoute();
   });
   document.getElementById("trip-go").addEventListener("click", startTrip);
