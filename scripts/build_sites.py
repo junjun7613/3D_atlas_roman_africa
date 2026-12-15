@@ -246,7 +246,10 @@ SITES = {
                       "19世紀末の発掘で見つかり、元のモザイクはバルド博物館にあり、現地にあるのは複製。"
                       "セレネとエンデュミオン、農村の暮らし（羊と山羊の群れ、はねつるべの井戸、牛で耕す農夫、狩り）、"
                       "応接間の「ディオニュソスがイカリオスにブドウの木を授ける」などがある。"),
-             "src": [FR_WIKI], "finds": {"Q137787246": "応接間（" + FR_WIKI + "）"}},
+             "src": [FR_WIKI], "finds": {"Q137787246": "応接間（" + FR_WIKI + "）"},
+             # 3D model (web/model.html): walls and columns from Gauckler's plan, scripts/laberii_plan.py and
+             # scripts/blender/laberii_house.py
+             "model": "uthina_laberii"},
             {"id": "laberii-baths", "name": "ラベリイ家の浴場", "la": "Thermae Laberiorum", "kind": "baths",
              "wikidata": "Q42600313",
              "desc": "ラベリイ家の邸宅の南にある浴場（Wikidata の登録名による）。",

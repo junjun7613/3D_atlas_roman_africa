@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3Dモデル · Roman West 3D Atlas</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #1b1712; --panel: rgba(32, 27, 21, 0.95); --line: #4a3f31;
+    --text: #efe6d6; --muted: #b3a58e; --accent: #d9a441; --plan: #7f9bb3; --conj: #d9803f;
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+  #view { position: absolute; inset: 0 400px 0 0; }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #view canvas:active { cursor: grabbing; }
+  aside { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; background: var(--panel); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; }
+  header { padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+  header a.back { color: var(--accent); font-size: 12px; text-decoration: none; }
+  header a.back:hover { text-decoration: underline; }
+  h1 { font: 600 20px/1.25 "Palatino", "Georgia", serif; margin: 6px 0 0; }
+  h1 small { display: block; font: 12px/1.5 "Hiragino Sans", system-ui, sans-serif; color: var(--muted); margin-top: 2px; }
+  #body { overflow-y: auto; padding: 4px 18px 20px; flex: 1; }
+  h2 { font-size: 11px; letter-spacing: .1em; color: var(--muted); margin: 16px 0 6px; font-weight: 600; }
+  p { font-size: 13px; line-height: 1.7; margin: 6px 0; }
+  .note { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .seg { display: inline-flex; margin-left: auto; }
+  .seg button { background: #2a231a; color: var(--text); border: 1px solid var(--line); padding: 2px 8px; font-size: 12px; cursor: pointer; }
+  .seg button + button { border-left: none; }
+  .seg button:first-child { border-radius: 5px 0 0 5px; } .seg button:last-child { border-radius: 0 5px 5px 0; }
+  .seg button.on { color: var(--accent); border-color: var(--accent); }
+  .val { font-size: 12px; color: var(--accent); min-width: 4.5em; text-align: right; }
+  .row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 5px 0; cursor: pointer; }
+  .row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .row input[type=checkbox] { accent-color: var(--accent); }
+  .views { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .views button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 4px 9px; font-size: 12.5px; cursor: pointer; }
+  .views button:hover { border-color: var(--accent); color: var(--accent); }
+  #plan { position: relative; background: #ebe2cf; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: crosshair; }
+  #plan img { display: block; width: 100%; user-select: none; -webkit-user-drag: none; }
+  #plan svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,.4); vertical-align: -1px; margin-right: 4px; }
+  dl.f { display: grid; grid-template-columns: 92px 1fr; gap: 5px 10px; font-size: 12.5px; margin: 8px 0; }
+  dl.f dt { color: var(--muted); } dl.f dd { margin: 0; line-height: 1.55; }
+  #msg { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); color: var(--muted); font-size: 14px; }
+  #hint { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: var(--muted); background: rgba(27,23,18,.75); padding: 4px 8px; border-radius: 5px; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.8); box-shadow: 0 0 2px #000; pointer-events: none; }
+  footer { max-height: 110px; overflow-y: auto; flex: none; border-top: 1px solid var(--line); padding: 8px 18px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  @media (max-width: 800px) { #view { inset: 0 0 45% 0; } aside { top: 55%; width: 100%; border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="view"><div id="msg">読み込み中…</div><div id="hint"></div><div id="cross" hidden></div></div>
+<aside>
+  <header><a class="back" id="back" href="site.html">← 詳細マップ</a><h1 id="title"></h1></header>
+  <div id="body">
+    <h2>建物のマップ（クリックした場所に立つ）</h2>
+    <div id="plan"><img id="plan-img" alt=""><svg id="plan-svg"></svg></div>
+    <div class="note">ゴークレールの平面図（1896）。上が西。数字は部屋の番号。● は今いる場所、扇形は見ている向き。</div>
+    <h2>視点</h2>
+    <div class="note">W A S D（矢印キー）でいつでも歩き出せる。Shift で早足。立っているときに画面をクリックすると、マウスを動かすだけで見回せる（Esc で戻る）</div>
+    <div class="views" id="views"></div>
+    <h2>表示</h2>
+    <label class="row"><input type="checkbox" id="t-roof" checked> 屋根（推定）</label>
+    <label class="row"><input type="checkbox" id="t-deco" checked> 柱・壁・床の装飾</label>
+    <label class="row"><input type="checkbox" id="t-garden" checked> 中庭の庭（植栽・像・噴水。推定）</label>
+    <label class="row"><input type="checkbox" id="t-low"> 壁を腰の高さで切る（間取りを見る。屋根は外す）</label>
+    <label class="row"><input type="checkbox" id="t-plan"> 平面図を床に重ねる</label>
+    <label class="row"><input type="checkbox" id="t-door"> 玄関の扉を開ける</label>
+    <div class="row" id="rdoor-row">部屋の扉（狭い戸口。推定）
+      <span class="seg" id="rdoor-mode"><button data-d="closed" class="on">閉める</button><button data-d="open">開ける</button></span></div>
+    <div class="row" id="curtain-row">カーテン（広い間口。推定）
+      <span class="seg" id="curtain-mode"><button data-c="open" class="on">開ける</button><button data-c="closed">閉める</button><button data-c="none">外す</button></span></div>
+    <div class="note" id="curtain-note">扉やカーテンをクリックすると、その一つだけ開け閉めする。閉じた扉は通れない</div>
+    <label class="row">風 <input type="range" id="wind" min="0" max="1" step="0.05" value="0.35"></label>
+    <label class="row"><input type="checkbox" id="t-basis"> 根拠で色分け</label>
+    <div class="note" id="basis-legend" hidden>
+      <span class="sw" style="background:var(--plan)"></span>位置は平面図による（高さは推定）
+      <span class="sw" style="background:var(--conj)"></span>推定
+    </div>
+    <h2>日付と時刻</h2>
+    <label class="row">日付 <input type="range" id="day" min="1" max="365" step="1" value="105"> <span id="day-l" class="val"></span></label>
+    <label class="row">時刻 <input type="range" id="hour" min="0" max="24" step="0.1" value="14"> <span id="hour-l" class="val"></span></label>
+    <div class="note" id="sun-l"></div>
+    <div class="views"><button id="play">▶ 時間を進める</button><button data-t="12">正午</button><button data-t="dusk">日没</button><button data-t="21.5">夜</button></div>
+    <h2>このモデルについて</h2>
+    <div id="about"></div>
+  </div>
+  <footer id="foot"></footer>
+</aside>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "laberii";
+document.getElementById("back").href = `site.html?site=${encodeURIComponent(key)}`;
+const EYE = 1.6;
+
+// Scene: x east, y up, z south (as the glTF the Blender script writes); metres.
+const host = document.getElementById("view"), hint = document.getElementById("hint");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+host.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xc9d6df);
+scene.fog = new THREE.Fog(0xc9d6df, 180, 520);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 2000);
+camera.rotation.order = "YXZ";
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2 - 0.02; controls.minDistance = 1; controls.maxDistance = 300;
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 200 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(600, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9c8762, roughness: 1 }));
+ground.position.y = -0.3; ground.receiveShadow = true; scene.add(ground);
+
+// The sun from the date and the time of day (local solar time, as a sundial at Uthina shows it): its declination
+// with the obliquity of about AD 200 (23.7°), its hour angle, at the house's latitude. Dates by our calendar, for
+// the season.
+const RAD = Math.PI / 180;
+let LAT = 36.61;
+const sunAt = { az: 180, el: 45, day: 105, hour: 14, rise: 6, set: 18 };
+function solar(day, hour) {
+  const dec = 23.7 * RAD * Math.sin(2 * Math.PI * (284 + day) / 365), H = 15 * (hour - 12) * RAD, phi = LAT * RAD;
+  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.sin(phi) * Math.cos(H));
+  const h0 = Math.acos(Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(dec)))) / RAD / 15;
+  return { el: el / RAD, az: (az / RAD + 360) % 360, rise: 12 - h0, set: 12 + h0 };
+}
+const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const dateOf = day => { let m = 0; while (day > MONTHS[m]) day -= MONTHS[m++]; return `${m + 1}月${day}日`; };
+const hm = h => `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.round(h % 1 * 60) % 60).padStart(2, "0")}`;
+// The Roman hours: the daylight in twelve hours from sunrise, the night in four watches (vigiliae) from sunset.
+function romanHour(h, rise, set) {
+  if (h >= rise && h < set) return `昼の第${Math.floor((h - rise) / ((set - rise) / 12)) + 1}時`;
+  const n = (h - set + 24) % 24, len = 24 - (set - rise);
+  return `夜の第${Math.min(4, Math.floor(n / (len / 4)) + 1)}夜警時（vigilia）`;
+}
+
+// Day, dusk and night: the sky, the daylight from it, the sun's colour low down, a faint moonlight (a constant
+// light, without the moon's phases), the lamps lit from dusk; stars.
+const hemi = new THREE.HemisphereLight(0xe8eef2, 0xb09878, 1.25), amb = new THREE.AmbientLight(0xfff4e6, 0.45);
+const moon = new THREE.DirectionalLight(0x9fb4d8, 0); moon.position.set(-40, 70, 30);
+scene.add(hemi, amb, moon);
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const COL = { day: new THREE.Color(0xd0dbe2), dusk: new THREE.Color(0xe2a17a), night: new THREE.Color(0x0f1a2e) };
+const stars = (() => {
+  const g = new THREE.BufferGeometry(), p = [];
+  let seed = 3; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1400; i++) {
+    const u = r() * 2 * Math.PI, v = Math.asin(0.05 + 0.95 * r()), R = 900;
+    p.push(Math.cos(v) * Math.cos(u) * R, Math.sin(v) * R, Math.cos(v) * Math.sin(u) * R);
+  }
+  g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
+  m.visible = false; scene.add(m); return m;
+})();
+// the sky: a dome, from the colour at the horizon to that at the zenith
+const SKY = { day: [0x86a9c6, 0xd0dbe2], dusk: [0x34426a, 0xe2a17a], night: [0x040814, 0x0f1a2e] };
+const dome = new THREE.Mesh(new THREE.SphereGeometry(950, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } },
+  vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 uZen, uHor; varying vec3 vP; void main() { float h = clamp(normalize(vP).y, 0.0, 1.0);
+    gl_FragColor = vec4(mix(uHor, uZen, pow(h, 0.55)), 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`,
+}));
+dome.renderOrder = -1; scene.add(dome);
+const lightState = { amb: new THREE.Color(), ceil: new THREE.Color(), sky: new THREE.Color(), sun: new THREE.Color(), lamps: 0 };
+const lampHooks = [];
+function setLight(el) {
+  const d = sm(-6, 10, el), s = sm(-1, 6, el), night = 1 - sm(-8, 1, el);
+  sun.intensity = 2.6 * s;
+  sun.color.set(0xff8a48).lerp(new THREE.Color(0xfff0d8), sm(2, 30, el));
+  hemi.intensity = 0.06 + 1.19 * d;
+  hemi.color.set(0x44557d).lerp(new THREE.Color(0xe8eef2), d);
+  hemi.groundColor.set(0x17140f).lerp(new THREE.Color(0xb09878), d);
+  amb.intensity = 0.025 + 0.425 * d;
+  moon.intensity = 0.22 * night;
+  const bg = COL.night.clone().lerp(COL.dusk, sm(-12, -2, el)).lerp(COL.day, sm(0, 14, el));
+  scene.background.copy(bg); scene.fog.color.copy(bg);
+  const mixC = i => new THREE.Color(SKY.night[i]).lerp(new THREE.Color(SKY.dusk[i]), sm(-12, -2, el)).lerp(new THREE.Color(SKY.day[i]), sm(0, 14, el));
+  dome.material.uniforms.uZen.value.copy(mixC(0)); dome.material.uniforms.uHor.value.copy(mixC(1));
+  dome.position.copy(camera.position);
+  stars.visible = el < -3; stars.material.opacity = 1 - sm(-12, -3, el);
+  renderer.toneMappingExposure = 1.05 + 0.45 * (1 - d);
+  lightState.lamps = 1 - sm(-4, 4, el);
+  // for the water's own shading
+  lightState.amb.setRGB(0.46, 0.5, 0.53).multiplyScalar(0.06 + 0.94 * d).add(new THREE.Color(0.13, 0.07, 0.03).multiplyScalar(lightState.lamps));
+  lightState.ceil.setRGB(0.34, 0.29, 0.23).multiplyScalar(0.05 + 0.95 * d).add(new THREE.Color(0.10, 0.055, 0.025).multiplyScalar(lightState.lamps));
+  lightState.sky.copy(bg);
+  lightState.sun.copy(sun.color).multiplyScalar(s);
+  for (const f of lampHooks) f();
+}
+function setTime(day = sunAt.day, hour = sunAt.hour) {
+  const S_ = solar(day, hour);
+  Object.assign(sunAt, { day, hour }, S_);
+  const a = S_.az * RAD, e = Math.max(S_.el, -10) * RAD, r = 100;
+  sun.position.set(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, -Math.cos(a) * Math.cos(e) * r);
+  setLight(S_.el);
+  document.getElementById("day").value = day; document.getElementById("hour").value = hour;
+  document.getElementById("day-l").textContent = dateOf(day);
+  document.getElementById("hour-l").textContent = hm(hour);
+  document.getElementById("sun-l").textContent = S_.el > -0.8
+    ? `太陽の高さ ${S_.el.toFixed(0)}°、方位 ${S_.az.toFixed(0)}°（北から時計回り）。${romanHour(hour, S_.rise, S_.set)}。日の出 ${hm(S_.rise)}、日の入り ${hm(S_.set)}`
+    : `夜（太陽は地平線の下 ${(-S_.el).toFixed(0)}°）。${romanHour(hour, S_.rise, S_.set)}。ランプの灯り（推定）`;
+}
+document.getElementById("day").oninput = e => setTime(+e.target.value, undefined);
+document.getElementById("hour").oninput = e => setTime(undefined, +e.target.value);
+const playing = { on: false };
+document.getElementById("play").onclick = e => { playing.on = !playing.on; e.target.textContent = playing.on ? "■ 止める" : "▶ 時間を進める"; };
+document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+  const t = b.dataset.t; setTime(undefined, t === "dusk" ? sunAt.set + 0.35 : +t);
+});
+setTime();
+
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize); resize();
+
+// Two ways of looking: "orbit" round a point (from above), and "stand": the eye stays where it stands and turns
+// about itself — drag to look round (the scene follows the pointer), or, as in a game, a click and the mouse alone
+// (pointer lock); the wheel to zoom (field of view); the arrow keys or W A S D to walk, Shift to go faster. The
+// keys also start the walk from "orbit", at the point it turns about.
+const look = { mode: "orbit", yaw: 0, pitch: 0, drag: null, keys: new Set(), ready: false, moved: false };
+const locked = () => document.pointerLockElement === renderer.domElement;
+function standHint() {
+  hint.textContent = locked() ? "マウスで見回す・W A S D で歩く・Shift で早足・クリックで扉やカーテンを開け閉め・Esc で終わる"
+    : "W A S D（矢印キー）で歩く・Shift で早足・ドラッグで見回す・クリックするとマウスだけで見回す・ホイールで拡大";
+}
+function stand(x, z, yaw = look.yaw, pitch = -0.05) {
+  look.mode = "stand"; controls.enabled = false;
+  look.yaw = yaw; look.pitch = pitch;
+  look.floor = floorAt(x, z); camera.position.set(x, look.floor + EYE, z);
+  camera.fov = 65; camera.updateProjectionMatrix();
+  standHint();
+  drawMarker();
+}
+function orbit(p, t) {
+  look.mode = "orbit"; controls.enabled = true;
+  if (locked()) document.exitPointerLock();
+  camera.fov = 50; camera.updateProjectionMatrix();
+  camera.position.set(...p); controls.target.set(...t); controls.update();
+  hint.textContent = "ドラッグで回転・右ドラッグで移動・ホイールで拡大・W A S D で中を歩く";
+  drawMarker();
+}
+const cv = renderer.domElement;
+cv.addEventListener("pointerdown", e => { if (look.mode !== "stand" || locked()) return; look.drag = [e.clientX, e.clientY, look.yaw, look.pitch]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (look.mode !== "stand") return;
+  const k = (camera.fov * Math.PI / 180) / cv.clientHeight;   // a pixel's angle
+  if (locked()) {
+    look.yaw -= e.movementX * k * 1.5; look.pitch = Math.max(-1.3, Math.min(1.3, look.pitch - e.movementY * k * 1.5));
+    look.moved = true; return;
+  }
+  if (!look.drag) return;
+  look.yaw = look.drag[2] + (e.clientX - look.drag[0]) * k;
+  look.pitch = Math.max(-1.3, Math.min(1.3, look.drag[3] + (e.clientY - look.drag[1]) * k));
+});
+cv.addEventListener("pointerup", () => { look.drag = null; drawMarker(); });
+cv.addEventListener("wheel", e => {
+  if (look.mode !== "stand") return;
+  e.preventDefault();
+  camera.fov = Math.max(25, Math.min(90, camera.fov * Math.exp(e.deltaY * 0.001))); camera.updateProjectionMatrix();
+}, { passive: false });
+document.addEventListener("pointerlockchange", () => {
+  document.getElementById("cross").hidden = !locked(); look.drag = null;
+  if (look.mode === "stand") standHint();
+});
+// (by the key's place, so that they work with a Japanese input method on and on other layouts)
+const WALK = { KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r" };
+addEventListener("keydown", e => {
+  const k = WALK[e.code];
+  if (!k || e.metaKey || e.ctrlKey || e.altKey || !look.ready) return;
+  // (the sliders keep the arrow keys)
+  if (e.code.startsWith("Arrow") && e.target.closest?.("input[type=range], select")) return;
+  e.preventDefault(); look.keys.add(k);
+  if (look.mode === "orbit") {
+    const d = new THREE.Vector3(); camera.getWorldDirection(d);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);   // (looking straight down: the page's top)
+    const h = Math.hypot(d.x, d.z) > 0.1 ? d : up;
+    stand(...free(controls.target.x, controls.target.z), Math.atan2(-h.x, -h.z));
+  }
+});
+addEventListener("keyup", e => { look.keys.delete(WALK[e.code]); });
+for (const ev of ["keydown", "keyup"]) addEventListener(ev, e => { look.fast = e.shiftKey; });
+addEventListener("blur", () => look.keys.clear());
+
+// The walker is a circle of 22 cm radius, kept off the lines that walls, columns and bases make when cut level
+// (filled in when the model is loaded; a door's only while it is shut), so it slides along them. It steps
+// up no more than 45 cm and not into the fountain.
+const BODY = 0.22, walls = [];   // [x0, z0, x1, z1, shut?]
+function walk(dx, dz) {
+  const p = camera.position, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.1));
+  let y = p.y - EYE;
+  for (let i = 0; i < n; i++) {
+    let x = p.x + dx / n, z = p.z + dz / n;
+    for (let j = 0; j < 4; j++) {
+      let best = BODY, bx = 0, bz = 0;
+      for (const w of walls) {
+        if (w[4] && !w[4]()) continue;
+        const ex = w[2] - w[0], ez = w[3] - w[1], s = Math.max(0, Math.min(1, ((x - w[0]) * ex + (z - w[1]) * ez) / (ex * ex + ez * ez)));
+        const qx = x - w[0] - s * ex, qz = z - w[1] - s * ez, d = Math.hypot(qx, qz);
+        if (d < best && d > 1e-6) { best = d; bx = qx / d; bz = qz / d; }
+      }
+      if (best >= BODY - 1e-4) break;
+      x += bx * (BODY - best); z += bz * (BODY - best);
+    }
+    const to = floorAt(x, z, true);
+    if (to === null || to > y + 0.45) break;
+    p.x = x; p.z = z; y = to;
+  }
+  return y;
+}
+
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (look.mode === "stand") {
+    const K = look.keys, f = K.has("f") - K.has("b"), r = K.has("r") - K.has("l");
+    if (f || r) {
+      const v = (look.fast ? 5 : 2.2) * dt / Math.hypot(f, r), sy = Math.sin(look.yaw), cy = Math.cos(look.yaw);
+      look.floor = walk((-sy * f + cy * r) * v, (-cy * f - sy * r) * v);
+      look.moved = true;
+    }
+    // (the eye rises and sinks smoothly at a step)
+    const dy = look.floor + EYE - camera.position.y;
+    camera.position.y = Math.abs(dy) < 1e-3 ? look.floor + EYE : camera.position.y + dy * (1 - Math.exp(-14 * dt));
+    camera.rotation.set(look.pitch, look.yaw, 0);
+    if (look.moved) { look.moved = false; camera.updateMatrixWorld(); drawMarker(); }
+  } else controls.update();
+  if (playing.on) setTime(undefined, (sunAt.hour + dt * 0.25) % 24);   // an hour in 4 seconds
+  dome.position.copy(camera.position); stars.position.copy(camera.position);
+  for (const f of window.ticks || []) f(now / 1000);
+  renderer.render(scene, camera);
+});
+
+const S = await (await fetch(`data/sites/${key}.json`)).json();
+const b = S.buildings.find(x => x.id === bid);
+if (!b?.model) { document.getElementById("msg").textContent = "この建物の3Dモデルはありません"; throw new Error("no model"); }
+document.title = `${b.name} · 3Dモデル`;
+document.getElementById("title").innerHTML = `${esc(b.name)}<small>${esc(S.title_ja)} · ${b.la ? `<i>${esc(b.la)}</i> · ` : ""}3Dモデル（試作）</small>`;
+
+const gltf = await new GLTFLoader().loadAsync(`data/sites/${b.model}.glb`);
+document.getElementById("msg").remove();
+const root = gltf.scene, X = gltf.scene.userData;   // scene extras: origin_lonlat, source, assumed, colonnade, portico
+scene.add(root);
+const parts = {}, meshes = [];
+root.traverse(o => {
+  if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.mat = o.material; meshes.push(o); }
+  parts[o.name] = o;
+});
+const A = X.assumed || {};
+const ROOFS = ["roofs", "portico_roof"];
+const isRoof = o => { for (let n = o; n; n = n.parent) if (ROOFS.includes(n.name)) return true; return false; };
+// The floor under a point: the first surface below the roofs' underside, roofs left out.
+// (doors, curtains: not stood on, not in the way of the eye's rays)
+const fitting = o => { for (let n = o; n; n = n.parent) if (/^(door_|curtain|statue)/.test(n.name)) return true; return false; };
+const nameOf = o => { for (let n = o; n; n = n.parent) if (n.name && n.parent === root) return n.name; return o.name; };
+const ray = new THREE.Raycaster(), solid = meshes.filter(m => !isRoof(m) && !fitting(m));
+// (walking: without what is overhead, which comes low when the walls are cut; null in the fountain)
+const under = solid.filter(m => !/^(lintels|row_walls|step_walls|architrave)/.test(nameOf(m)));
+function floorAt(x, z, walking = false) {
+  ray.set(new THREE.Vector3(x, (A.beam_top ?? 4) - 0.2, z), new THREE.Vector3(0, -1, 0));
+  const hit = ray.intersectObjects(walking ? under : solid, false)[0];
+  if (walking && hit && nameOf(hit.object) === "basin") return null;
+  return hit ? hit.point.y : (A.floor ?? 0.1);
+}
+// The lines the walker keeps off: each mesh cut level at 0.4 and 1 m above the floor.
+function cutLevel(m, shut) {
+  const g = m.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count, v = [0, 1, 2].map(() => new THREE.Vector3());
+  m.updateWorldMatrix(true, false);
+  for (const y of [0.4, 1]) for (let i = 0, h = (A.floor ?? 0.1) + y; i < n; i += 3) {
+    for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(m.matrixWorld);
+    const q = [];
+    for (let k = 0; k < 3; k++) {
+      const a = v[k], b = v[(k + 1) % 3];
+      if ((a.y > h) !== (b.y > h)) { const s = (h - a.y) / (b.y - a.y); q.push(a.x + (b.x - a.x) * s, a.z + (b.z - a.z) * s); }
+    }
+    if (q.length === 4 && Math.hypot(q[2] - q[0], q[3] - q[1]) > 1e-4) walls.push([...q, shut]);
+  }
+}
+for (const m of under) cutLevel(m);
+if (parts.statue_base) parts.statue_base.traverse(o => { if (o.isMesh) cutLevel(o, () => parts.statue_base.visible); });
+
+// A click on a wall or a column: the nearest spot of floor within 2 m. Facing: the most open of 32 directions.
+function onFloor(x, z) {
+  ray.set(new THREE.Vector3(x, 30, z), new THREE.Vector3(0, -1, 0));
+  const hit = ray.intersectObjects(solid, false)[0];
+  return !hit || ["floor", "court", "basin"].includes(nameOf(hit.object));
+}
+// (floor with 0.35 m clear round it: not in the water, not pressed against a column)
+const clear = (x, z) => onFloor(x, z) && [0, 1, 2, 3, 4, 5, 6, 7].every(k => onFloor(x + Math.cos(k * Math.PI / 4) * 0.35, z + Math.sin(k * Math.PI / 4) * 0.35));
+function free(x, z) {
+  if (clear(x, z)) return [x, z];
+  for (let r = 0.25; r <= 3; r += 0.25) for (let k = 0; k < 16; k++) {
+    const a = k / 16 * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+    if (clear(px, pz)) return [px, pz];
+  }
+  return [x, z];
+}
+// (the free distance averaged over a 70° sector, so that a room's breadth wins over a doorway's long view)
+function openYaw(x, z) {
+  const o = new THREE.Vector3(x, floorAt(x, z) + EYE, z), N = 36, ds = [];
+  for (let k = 0; k < N; k++) {
+    const yaw = k / N * Math.PI * 2;
+    ray.set(o, new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)));
+    ds.push(Math.min(8, ray.intersectObjects(solid, false)[0]?.distance ?? 8));
+  }
+  let best = [-1, look.yaw];
+  for (let k = 0; k < N; k++) {
+    let sum = 0; for (let j = -3; j <= 3; j++) sum += ds[(k + j + N) % N];
+    if (sum > best[0]) best = [sum, k / N * Math.PI * 2];
+  }
+  return best[1];
+}
+
+// The plan: on the floor (toggle) and as the map. Its corners in lon/lat, as on the detail map.
+const ov = (S.overlays || []).find(o => o.building === b.id);
+let plan = null, C = null;
+if (ov && X.origin_lonlat) {
+  const [lon0, lat0] = X.origin_lonlat, kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110950;
+  C = ov.corners.map(([lon, lat]) => [(lon - lon0) * kx, -(lat - lat0) * ky]);   // TL, TR, BR, BL; x east, z south
+  const g = new THREE.BufferGeometry(), y = (A.floor ?? 0.1) + 0.02;
+  g.setAttribute("position", new THREE.Float32BufferAttribute(C.flatMap(([x, z]) => [x, y, z]), 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
+  g.setIndex([0, 2, 1, 0, 3, 2]); g.computeVertexNormals();
+  const tex = await new THREE.TextureLoader().loadAsync(`data/sites/${ov.file}`);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  plan = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  plan.visible = false; plan.renderOrder = 2; scene.add(plan);
+  document.getElementById("plan-img").src = `data/sites/${ov.file}`;
+} else { document.getElementById("t-plan").closest("label").hidden = true; document.getElementById("plan").closest("div").hidden = true; }
+
+// Map ↔ model: a point of the image (u, v in 0…1 from its top left) is TL + u (TR − TL) + v (BL − TL).
+const toModel = (u, v) => [C[0][0] + u * (C[1][0] - C[0][0]) + v * (C[3][0] - C[0][0]), C[0][1] + u * (C[1][1] - C[0][1]) + v * (C[3][1] - C[0][1])];
+function toMap(x, z) {
+  const ax = C[1][0] - C[0][0], az = C[1][1] - C[0][1], bx = C[3][0] - C[0][0], bz = C[3][1] - C[0][1], dx = x - C[0][0], dz = z - C[0][1];
+  const det = ax * bz - bx * az;
+  return [(dx * bz - bx * dz) / det, (ax * dz - dx * az) / det];
+}
+const svg = document.getElementById("plan-svg"), img = document.getElementById("plan-img");
+function drawMarker() {
+  if (!C || !img.naturalWidth) return;
+  const W = img.naturalWidth, H = img.naturalHeight;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const p = look.mode === "stand" ? camera.position : controls.target;
+  const [u, v] = toMap(p.x, p.z);
+  const yawDir = new THREE.Vector2(dir.x, dir.z).normalize();
+  // the view's two edges, 8 m out, on the map
+  const half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), a0 = Math.atan2(yawDir.y, yawDir.x);
+  const edge = s => { const a = a0 + s * half; return toMap(p.x + Math.cos(a) * 8, p.z + Math.sin(a) * 8); };
+  const [l, r] = [edge(-1), edge(1)];
+  const P = ([u, v]) => `${(u * W).toFixed(1)},${(v * H).toFixed(1)}`;
+  svg.innerHTML = (look.mode === "stand" ? `<polygon points="${P([u, v])} ${P(l)} ${P(r)}" fill="rgba(217,164,65,.35)" stroke="#b07a18" stroke-width="1.5"/>` : "")
+    + `<circle cx="${u * W}" cy="${v * H}" r="${look.mode === "stand" ? 7 : 5}" fill="#d9a441" stroke="#3a2a10" stroke-width="2"/>`;
+}
+img.onload = drawMarker;
+document.getElementById("plan").addEventListener("click", e => {
+  if (!C) return;
+  const r = img.getBoundingClientRect(), [x, z] = free(...toModel((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height));
+  stand(x, z, openYaw(x, z));
+});
+
+const ticks = window.ticks = [];
+// The curtains: each drawn aside or let down (all at once with the buttons, one by a click on it), or none.
+const curtains = {}, cstate = {};
+root.traverse(o => { if (o.userData.curtain != null) (curtains[o.userData.curtain] ??= {})[o.userData.state] = o; });
+let cmode = "open";
+for (const k in curtains) cstate[k] = "open";
+function showCurtains() {
+  const show = cmode !== "none" && !document.getElementById("t-low").checked;
+  if (parts.curtains) parts.curtains.visible = show;
+  if (parts.curtain_rods) parts.curtain_rods.visible = show;
+  for (const k in curtains) for (const st in curtains[k]) curtains[k][st].visible = cstate[k] === st;
+}
+document.getElementById("curtain-mode").onclick = e => {
+  const c = e.target.dataset?.c; if (!c) return;
+  cmode = c; if (c !== "none") for (const k in cstate) cstate[k] = c;
+  document.querySelectorAll("#curtain-mode button").forEach(b => b.classList.toggle("on", b === e.target));
+  showCurtains();
+};
+// The curtains' cloth: plain red, its weave drawn, a soft sheen; moving in the wind (each curtain from its rings:
+// the hem most, the knotted ones below their knot), the "風" slider its strength.
+function clothCanvas(wm) {
+  const H = 1024, W = Math.round(Math.min(1400, Math.max(300, wm * H / 2.6))), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "#c8483c"; g.fillRect(0, 0, W, H);
+  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < H; y += 2) { g.fillStyle = `rgba(60,8,8,${0.04 + r() * 0.08})`; g.fillRect(0, y, W, 1); }
+  for (let x = 0; x < W; x += 2) { g.fillStyle = `rgba(255,170,150,${0.02 + r() * 0.05})`; g.fillRect(x, 0, 1, H); }
+  for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(60,10,10,${r() * 0.08})`; g.fillRect(r() * W, r() * H, 1 + r() * 6, 1); }   // slubs
+  return c;
+}
+const wind = { v: 0.35 };
+{
+  const uni = { uT: { value: 0 }, uWind: { value: wind.v } }, cloths = {};
+  const clothFor = wm => {
+    const key = Math.round(wm * 10) / 10;
+    if (cloths[key]) return cloths[key];
+    const tex = new THREE.CanvasTexture(clothCanvas(key)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.flipY = false;   // (glTF texture coordinates)
+    const cloth = new THREE.MeshPhysicalMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.92, sheen: 1, sheenRoughness: 0.55, sheenColor: new THREE.Color(0x8a3a30) });
+    cloth.onBeforeCompile = shade;
+    return cloths[key] = cloth;
+  };
+  const shade = sh => {
+    Object.assign(sh.uniforms, uni);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute vec3 aDir; attribute vec2 aW; uniform float uT, uWind;\nfloat clothPh(vec3 p) { return uT * 2.3 - p.y * 1.8 + dot(p.xz, vec2(1.7, 1.3)) + aW.y; }\nfloat clothGust() { return 0.55 + 0.45 * sin(uT * 0.31 + aW.y) * sin(uT * 0.17 + 1.3); }")
+      .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
+        { float ph = clothPh(position), a = aW.x * uWind * clothGust();
+          float dy = a * (-1.8) * (0.10 * cos(ph) + 0.0945 * cos(2.7 * ph + 0.6));
+          objectNormal.y -= dot(objectNormal, aDir) * dy; objectNormal = normalize(objectNormal); }`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+        { float ph = clothPh(position), a = aW.x * uWind * clothGust();
+          transformed += aDir * a * (0.10 * sin(ph) + 0.035 * sin(2.7 * ph + 0.6));
+          transformed.y += a * 0.02 * abs(sin(ph)); }`);
+  };
+  for (const k in curtains) for (const st in curtains[k]) {
+    const node = curtains[k][st], F = node.userData.frame; if (!F) continue;
+    const [ox, oy, ax, ay, nx, ny, ztop, zb, kz, w] = F, vk = (ztop - kz) / (ztop - zb);
+    node.traverse(m => {
+      if (!m.isMesh || m.material.name !== "linen") return;
+      const g = m.geometry, p = g.attributes.position, n = p.count;
+      const dir = new Float32Array(n * 3), aw = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        const e = p.getX(i), nn = -p.getZ(i), y = p.getY(i);
+        const v = (ztop - y) / (ztop - zb);
+        dir[3 * i] = nx; dir[3 * i + 2] = -ny;
+        const vv = Math.min(1, Math.max(0, v));
+        aw[2 * i] = st === "closed" ? Math.pow(vv, 1.4) : vv < vk ? 0.15 * Math.sin(Math.PI * vv / vk) : 0.9 * Math.pow((vv - vk) / (1 - vk), 1.2);
+        aw[2 * i + 1] = k * 1.91;
+      }
+      g.setAttribute("aDir", new THREE.BufferAttribute(dir, 3));
+      g.setAttribute("aW", new THREE.BufferAttribute(aw, 2));
+      m.material = m.userData.mat = clothFor(w);
+    });
+  }
+  ticks.push(t => { uni.uT.value = t; uni.uWind.value = wind.v; });
+  document.getElementById("wind").oninput = e => { wind.v = +e.target.value; };
+}
+if (!Object.keys(curtains).length) { document.getElementById("curtain-row").hidden = document.getElementById("curtain-note").hidden = true; }
+{
+  let down = null; const pick = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener("pointerup", e => {
+    const game = locked();
+    if (!game && (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4)) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    if (game) ndc.set(0, 0);
+    pick.setFromCamera(ndc, camera);
+    const shown = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
+    const hit = pick.intersectObjects(meshes.filter(shown), false)[0];
+    let o = hit?.object; while (o && o.userData.curtain == null && o.userData.door == null) o = o.parent;
+    if (!o) {
+      // a click on nothing that opens: the mouse alone looks round from now on
+      if (!game && look.mode === "stand" && e.pointerType === "mouse" && e.button === 0) renderer.domElement.requestPointerLock()?.catch?.(() => {});
+      return;
+    }
+    if (o.userData.door != null) { toggleDoor(o.userData.door); return; }
+    const k = o.userData.curtain; cstate[k] = cstate[k] === "open" ? "closed" : "open"; showCurtains();
+  });
+}
+// The decoration of the columns and walls (conjecture: none is recorded for this house): frescoes in panels, as in
+// Roman houses in general; no stonework imitated. Painted by the walls' own material from two marks on each face
+// (scripts/blender/laberii_house.py): where it lies along its stretch of wall (aRun: metres along, the stretch's
+// length) and the room it looks into (aRoom: index, flags). All shown or hidden together.
+// Schemes: 1 the court's portico and the passages (red and ochre panels with small landscapes, slender candelabra
+// between them), 2 red with green trellis, 3 red with yellow panels and swags, 4 blue, 5 dark red, 6 ochre, 7 yellow.
+const ROOM_SCHEME = { 1: 1, 12: 1, 20: 1, 37: 1, 9: 1, 21: 2, 33: 2, 7: 3, 30: 5, 31: 5, 38: 5, 4: 5, 2: 4, 27: 4, 23: 4, 25: 4, 8: 4, 34: 4,
+  17: 6, 28: 6, 26: 6, 24: 6, 5: 6, 32: 6, 39: 6 };   // the rest: yellow
+const decoOn = { value: 1 };
+{
+  const R = X.rooms || [], N = R.length, marked = meshes.filter(m => m.geometry.attributes.uv1);
+  if (!N || !marked.length) document.getElementById("t-deco").closest("label").hidden = true;
+  else {
+    const LOW = { 1: 1, 21: 1, 33: 1, 7: 1 };       // the rooms under the lower roofs
+    const pics = new THREE.TextureLoader().load("data/sites/roman_pictures.jpg"); pics.colorSpace = THREE.SRGBColorSpace; pics.anisotropy = 8;
+    const uni = {
+      uPics: { value: pics }, uOn: decoOn, uFloorY: { value: A.floor ?? 0.1 }, uDoorH: { value: X.door_h ?? 2.8 },
+      uScheme: { value: new Int32Array([0, ...R.map(r => ROOM_SCHEME[r.name] ?? 7)]) },
+      uTop: { value: new Float32Array([99, ...R.map(r => LOW[r.name] ? A.beam_top ?? 4.14 : A.wall_h ?? 4.8)]) },
+    };
+    const COMMON = `
+      varying vec3 vDw;
+      uniform int uOn; uniform float uFloorY;
+      vec3 rgb(float r, float g, float b) { return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
+      float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+      float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+      float mottle(vec3 p) { return 0.92 + 0.11 * noise(p * 1.7) + 0.05 * noise(p * 9.0); }
+    `;
+    const WALL = `
+      varying vec2 vRun, vRoom;
+      uniform int uScheme[${N + 1}]; uniform float uTop[${N + 1}]; uniform float uDoorH; uniform sampler2D uPics;
+      float fwD;
+      float ln(float d, float w) { return (1.0 - smoothstep(w - fwD * 0.5, w + fwD, abs(d))) * min(1.0, 2.0 * w / fwD); }   // a painted line, fading when thinner than a pixel
+      float fill(float d) { return 1.0 - smoothstep(-fwD * 0.5, fwD * 0.5, d); }
+      float bx(vec2 p, vec2 b) { vec2 q = abs(p) - b; return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)); }
+      vec3 garland(vec3 c, float s, float y, float P, float drop) {   // swags hung from y = 0, a red fruit at each end
+        float t = fract(s / P) * 2.0 - 1.0, d = y + drop * (1.0 - t * t), e = abs(fract(s / P + 0.5) - 0.5) * P;
+        float leaf = 0.022 + 0.014 * sin(s * 95.0) * sin(s * 41.0 + 1.0);
+        c = mix(c, mix(rgb(62.0, 92.0, 44.0), rgb(128.0, 150.0, 66.0), step(0.0, sin(s * 95.0))), fill(abs(d) - leaf));
+        return mix(c, rgb(178.0, 58.0, 38.0), fill(length(vec2(e, y)) - 0.035));
+      }
+      // the outer walls: plain plaster, a painted band at the foot
+      vec3 outer(float y) { return mix(y < 0.8 ? rgb(176.0, 112.0, 88.0) : rgb(222.0, 204.0, 178.0), rgb(130.0, 72.0, 56.0), ln(y - 0.8, 0.02)); }
+      // a tuft of leaves painted on the dado, standing on y = 0
+      vec3 tuft(vec3 c, float x, float y, float h) {
+        for (int i = -2; i <= 2; i++) { float f = float(i), bend = f * 0.16 * h * pow(max(y, 0.0) / h, 1.6) * 2.2, top = h * (1.0 - 0.1 * abs(f));
+          c = mix(c, rgb(112.0, 142.0, 78.0), fill(max(abs(x - bend) - 0.016 * (1.0 - y / top), max(y - top, -y)))); }
+        return c;
+      }
+      // a small picture: one of four Roman landscapes (scripts/laberii_pictures.py), another on each panel
+      vec3 picture(vec2 p, vec2 b, float which, vec2 gx, vec2 gy) {
+        vec2 t = clamp(p / b * 0.5 + 0.5, 0.004, 0.996), cell = vec2(mod(which, 2.0), 1.0 - floor(which * 0.5));
+        return textureGrad(uPics, (t + cell) * 0.5, gx / b * 0.25, gy / b * 0.25).rgb;
+      }
+      vec3 decorate(vec3 c) {
+        int rm = int(vRoom.x + 0.5), fl = int(vRoom.y + 0.5);
+        if (uOn == 0 || (fl & 8) != 0) return c;
+        float s = vRun.x, L = vRun.y, y = vDw.y - uFloorY, dh = uDoorH - uFloorY;
+        // the doorways' surrounds: a painted band along the opening's sides and over it
+        vec3 frame = rgb(236.0, 222.0, 190.0), edge = rgb(128.0, 48.0, 40.0);
+        if (rm == 255) return y < dh + 0.14 ? frame : c;
+        float e = 1e3;
+        if ((fl & 4) != 0) e = y - dh;
+        else { if ((fl & 1) != 0) e = min(e, s); if ((fl & 2) != 0) e = min(e, L - s); if (y > dh + 0.14) e = 1e3; }
+        bool high = rm > 0 && y > uTop[rm] - uFloorY + 0.02;      // above a lower roof: outdoors
+        if (e < 0.14 && !high && y > -0.5) return mix(frame, edge, max(ln(e - 0.128, 0.012), ln(e - 0.085, 0.004)));
+        if (rm == 0) return outer(y);
+        if (high) return rgb(222.0, 204.0, 178.0);
+
+        int k = uScheme[rm];
+        float top = uTop[rm] - uFloorY, fr = dh + 0.18;             // fr: the frieze begins over the doorways
+        vec3 cream = rgb(238.0, 224.0, 184.0);
+        vec3 ground = k <= 3 ? rgb(184.0, 88.0, 66.0) : k == 4 ? rgb(92.0, 150.0, 172.0)
+          : k == 5 ? rgb(144.0, 70.0, 66.0) : k == 6 ? rgb(216.0, 162.0, 118.0) : rgb(214.0, 182.0, 100.0);
+        vec3 line = k == 4 ? rgb(240.0, 208.0, 104.0) : k >= 6 ? rgb(142.0, 66.0, 44.0) : cream;
+        // painted mouldings under the ceiling
+        if (y > top - 0.2) return mix(mix(cream, edge, step(top - 0.07, y)), edge, max(ln(y - top + 0.19, 0.012), ln(y - top + 0.13, 0.005)));
+        // the dado: black with tufts of leaves in the portico, elsewhere a darker tone with a framed field
+        float dado = k == 1 ? 0.8 : 0.62;
+        if (y < dado) {
+          float n = max(1.0, floor(L / 1.3 + 0.5)), x = (fract(s / L * n) - 0.5) * L / n;
+          c = k == 1 ? rgb(58.0, 50.0, 48.0) : k == 4 ? rgb(54.0, 92.0, 112.0) : k >= 6 ? rgb(150.0, 74.0, 52.0) : rgb(92.0, 42.0, 40.0);
+          if (k == 1 && L > 0.5) c = tuft(c, x, y - 0.1, 0.5);
+          c = mix(c, line, 0.8 * ln(bx(vec2(x, y - dado * 0.5), vec2(L / n * 0.5 - 0.06, dado * 0.5 - 0.09)), 0.006));
+          return mix(c, cream, ln(y - dado + 0.02, 0.02));
+        }
+        if (y > fr - 0.02) {
+          c = k == 1 ? rgb(236.0, 226.0, 200.0) : ground;
+          c = mix(c, k == 1 ? edge : line, max(ln(y - fr, 0.02), ln(y - fr - 0.06, 0.005)));
+          float n = max(1.0, floor(L / 0.95 + 0.5));
+          if (k <= 3 && L > 0.5) c = garland(c, s, y - min(top - 0.32, fr + 0.5), L / n, 0.26);
+          return c;
+        }
+        c = ground;
+        // panels: an odd number over the stretch, clear of the doorways' surrounds
+        float a0 = (fl & 1) != 0 ? 0.18 : 0.05, a1 = (fl & 2) != 0 ? 0.18 : 0.05, W = L - a0 - a1;
+        if (W < 0.45) return c;
+        float want = k == 1 ? 1.9 : 1.3, n = max(1.0, floor(W / want + 0.5)); if (mod(n, 2.0) < 0.5) n += W / (n + 1.0) > want * 0.65 ? 1.0 : -1.0;
+        float cw = W / n, i = clamp(floor((s - a0) / cw), 0.0, n - 1.0), y0 = dado + 0.16, y1 = fr - 0.16;
+        vec2 p = vec2(s - a0 - (i + 0.5) * cw, y - (y0 + y1) * 0.5), hb = vec2(cw * 0.5 - (k == 1 ? 0.17 : 0.1), (y1 - y0) * 0.5);
+        bool odd = mod(i, 2.0) > 0.5, green = k == 2 && n > 1.5 && !odd;
+        if (green) hb.x = min(hb.x, 0.36);
+        float d = bx(p, hb);
+        if (k == 1) {
+          // between the panels a dark strip with a slender candelabrum on it; the panels red and ochre by turns
+          c = rgb(58.0, 50.0, 48.0);
+          float q = cw * 0.5 - abs(p.x), t = y - dado;
+          if (cw > 0.9) {
+            c = mix(c, rgb(226.0, 190.0, 104.0), fill(q - 0.012 - 0.022 * pow(abs(sin(t * 9.0)), 12.0)));
+            float yy = fract(t / 0.35) * 0.35; vec2 lf = vec2(q - 0.05, (yy - 0.17) * 0.8 - 0.4 * (q - 0.05));
+            c = mix(c, rgb(120.0, 150.0, 84.0), fill(length(lf * vec2(1.0, 2.2)) - 0.035));
+          }
+          c = mix(c, odd ? rgb(220.0, 176.0, 92.0) : rgb(186.0, 82.0, 60.0), fill(d));
+          c = mix(c, odd ? edge : cream, max(ln(d + 0.09, 0.008), 0.8 * ln(d + 0.13, 0.004)));
+          vec2 pb = vec2(min(0.38, hb.x - 0.2)), pp = p - vec2(0.0, 0.1);
+          vec2 gx = vec2(dFdx(s), dFdx(y)), gy = vec2(dFdy(s), dFdy(y));
+          if (pb.x > 0.15) { float f = bx(pp, pb); c = mix(c, picture(pp, pb, mod(i + floor(L * 7.0), 4.0), gx, gy), fill(f)); c = mix(c, edge, ln(f - 0.02, 0.022)); c = mix(c, cream, ln(f - 0.005, 0.006)); }
+          return c;
+        }
+        if (green) {
+          vec3 g = rgb(116.0, 142.0, 78.0);
+          float x1 = abs(fract((p.x + p.y) / 0.13) - 0.5) * 0.13 * 0.707, x2 = abs(fract((p.x - p.y) / 0.13) - 0.5) * 0.13 * 0.707;
+          g = mix(g, rgb(206.0, 214.0, 152.0), 0.85 * max(ln(x1, 0.006), ln(x2, 0.006)));
+          c = mix(c, g, fill(d + 0.05));
+        } else c = mix(c, k == 3 ? rgb(228.0, 188.0, 100.0) : k == 2 ? rgb(200.0, 98.0, 72.0) : ground * (k == 4 ? 1.18 : 1.12), fill(d + 0.05));
+        c = mix(c, k == 2 ? rgb(132.0, 158.0, 86.0) : line, ln(d + 0.04, 0.013));
+        c = mix(c, line, ln(d + 0.1, 0.005));
+        if (k == 3 && hb.x > 0.3 && d < -0.12) c = garland(c, p.x + hb.x - 0.14, p.y - hb.y + 0.24, (hb.x - 0.14) * 2.0 / max(1.0, floor(hb.x * 2.0 / 0.8)), 0.2);
+        return c;
+      }`;
+    const COLUMN = `
+      vec3 decorate(vec3 c) {   // the columns: white stucco, the lower third of the shaft painted red
+        if (uOn == 0) return c;
+        float y = vDw.y - uFloorY, f = fwidth(y);
+        return mix(rgb(240.0, 236.0, 226.0), rgb(178.0, 72.0, 60.0), smoothstep(0.208 - f * 0.5, 0.208 + f * 0.5, y) * (1.0 - smoothstep(1.3 - f * 0.5, 1.3 + f * 0.5, y)));
+      }`;
+    const painted = (mat, body, isWall) => {
+      const m = mat.clone();
+      m.customProgramCacheKey = () => isWall ? "deco-wall" : "deco-column";
+      m.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, uni);
+        sh.vertexShader = sh.vertexShader
+          .replace("#include <common>", `#include <common>\nvarying vec3 vDw;${isWall ? "\nattribute vec2 aRun, aRoom; varying vec2 vRun, vRoom;" : ""}`)
+          .replace("#include <begin_vertex>", `#include <begin_vertex>\nvDw = (modelMatrix * vec4(position, 1.0)).xyz;${isWall ? " vRun = aRun; vRoom = aRoom;" : ""}`);
+        sh.fragmentShader = sh.fragmentShader
+          .replace("#include <common>", `#include <common>\n${COMMON}${body}`)
+          .replace("#include <color_fragment>", `#include <color_fragment>
+            ${isWall ? "fwD = max(1e-4, max(fwidth(vRun.x), fwidth(vDw.y)));" : ""}
+            diffuseColor.rgb = decorate(diffuseColor.rgb) * (uOn == 0 ? 1.0 : mottle(vDw));`);
+      };
+      return m;
+    };
+    // glTF counts the second coordinate from the other end (Blender's exporter turns it): turned back here
+    const flip = a => { const o = new Float32Array(a.count * 2); for (let i = 0; i < a.count; i++) { o[2 * i] = a.getX(i); o[2 * i + 1] = 1 - a.getY(i); } return new THREE.BufferAttribute(o, 2); };
+    const mats = {};
+    for (const m of meshes) {                     // the masonry piers are walls, not columns
+      const g = m.geometry;
+      if (/^col/.test(nameOf(m)) && nameOf(m) !== "colonnade") m.material = m.userData.mat = mats.c ??= painted(m.material, COLUMN, false);
+      else if (g.attributes.uv1) {
+        g.setAttribute("aRun", flip(g.attributes.uv)); g.setAttribute("aRoom", flip(g.attributes.uv1));
+        m.material = m.userData.mat = mats.w ??= painted(m.material, WALL, true);
+      }
+    }
+  }
+}
+// The court's garden (conjecture: nothing is recorded of its planting), after the same kind of reconstruction
+// drawing: gravel paths round the court and crossing at the basin, four lawns edged with low flowering hedges, a
+// tree, clipped shrubs, a statue (in the model) and a jet of water in the basin. Laid out in the court's own axes:
+// x and z from the colonnade's corner, y from the court's ground. Not stood on, not in the way of the eye's rays.
+// The statue: Polykleitos' Doryphoros, from the scan of a plaster cast (scripts/blender/doryphoros.py), in marble.
+if (X.statue) {
+  const [e, n, y, fe, fn] = X.statue, g = (await new GLTFLoader().loadAsync("data/sites/doryphoros.glb")).scene;
+  g.name = "statue"; g.userData.basis = "conjecture"; g.position.set(e, y, -n); g.rotation.y = Math.atan2(fe, -fn);
+  const marble = new THREE.MeshStandardMaterial({ color: 0xe9e2d4, roughness: 0.55 });
+  g.traverse(o => { if (o.isMesh) { o.material = o.userData.mat = marble; o.castShadow = o.receiveShadow = true; meshes.push(o); } });
+  scene.add(g); parts.statue = g;
+}
+const garden = new THREE.Group(); garden.visible = false; scene.add(garden);
+let courtView = null;
+if (X.colonnade?.length === 8 && parts.basin) {
+  const P = []; for (let i = 0; i < 8; i += 2) P.push(new THREE.Vector3(X.colonnade[i], A.court ?? -0.25, -X.colonnade[i + 1]));
+  const ux = P[1].clone().sub(P[0]), uz = P[2].clone().sub(P[1]), LU = ux.length(), LV = uz.length(); ux.normalize(); uz.normalize();
+  garden.matrixAutoUpdate = false;
+  garden.matrix.makeBasis(ux, new THREE.Vector3(0, 1, 0), uz).setPosition(P[0]); garden.updateMatrixWorld(true);
+  const bc = garden.worldToLocal(new THREE.Box3().setFromObject(parts.basin).getCenter(new THREE.Vector3())), bu = bc.x, bv = bc.z;
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
+  const texture = (W, draw, rep) => {
+    const c = document.createElement("canvas"); c.width = c.height = W; draw(c.getContext("2d"), W);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  };
+  const speckle = (base, cols, n, r0, r1) => (g, W) => { g.fillStyle = base; g.fillRect(0, 0, W, W); for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.beginPath(); g.ellipse(rnd() * W, rnd() * W, rr(r0, r1), rr(r0, r1), rnd() * 3, 0, 7); g.fill(); } };
+  const gravel = texture(512, speckle("#c4ab90", ["#d6c0a6", "#b39678", "#cdb39b", "#a88c72", "#dccab2"], 5200, 1.5, 4.5), true);
+  const lawnT = texture(512, speckle("#68863a", ["#5b7a30", "#789546", "#86a04e", "#4f6d2b"], 7000, 1, 4), true);
+  const flat = (x0, x1, z0, z1, y, map, scale) => {
+    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / scale, uv.getY(i) * (z1 - z0) / scale);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, roughness: 1 })); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; garden.add(m);
+  };
+  flat(0.91, LU - 0.91, 0.91, LV - 0.91, 0.015, gravel, 1.6);
+
+  // Leaves: cards with a spray of leaves drawn on them, set over the surface of each plant, swaying in the wind.
+  const uT = { value: 0 }, uW = { value: 0 };
+  const spray = (cols, n, l, w) => texture(128, (g, W) => {
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * 7, r = Math.sqrt(rnd()) * W * 0.38;
+      g.save(); g.translate(W / 2 + Math.cos(a) * r, W / 2 + Math.sin(a) * r); g.rotate(rnd() * 7);
+      g.fillStyle = cols[i % cols.length]; g.beginPath(); g.ellipse(0, 0, l, w, 0, 0, 7); g.fill();
+      g.strokeStyle = "rgba(225,235,170,.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-l, 0); g.lineTo(l, 0); g.stroke(); g.restore();
+    }
+  });
+  const leafMat = (map, sway) => {
+    const m = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85 });
+    m.customProgramCacheKey = () => "leaf" + sway;
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uT = uT; sh.uniforms.uW = uW;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT, uW;")
+        .replace("#include <begin_vertex>", `#include <begin_vertex>
+          { vec3 q = instanceMatrix[3].xyz; transformed.xy += ${sway.toFixed(3)} * uW * vec2(sin(uT * 1.7 + q.x * 1.3 + q.z) + 0.5 * sin(uT * 4.1 + q.z * 5.0), sin(uT * 2.1 + q.x * 2.0)) / max(0.05, length(instanceMatrix[0].xyz)); }`);
+    };
+    return m;
+  };
+  const card = new THREE.PlaneGeometry(1, 1), O = new THREE.Object3D(), Z = new THREE.Vector3(0, 0, 1), C3 = new THREE.Color();
+  const cards = (list, mat, cast = true) => {   // list: [position, outward normal, size, brightness]
+    const m = new THREE.InstancedMesh(card, mat, list.length);
+    list.forEach(([p, n, s, b], i) => {
+      O.position.copy(p); O.quaternion.setFromUnitVectors(Z, n.clone().add(new THREE.Vector3(rr(-.55, .55), rr(-.35, .55), rr(-.55, .55))).normalize());
+      O.rotateZ(rnd() * 6.28); O.scale.setScalar(s); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.setColorAt(i, C3.setScalar(b));
+    });
+    m.castShadow = cast; m.receiveShadow = true; garden.add(m);
+  };
+  const box = [], tree = [], grass = [], cores = [], blooms = [[], [], []];
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const core = (geo, color, x, y, z) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1 })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; garden.add(m); return m; };
+  const HW = 0.2, HH = 0.36;                     // the hedges' half width and height
+  function hedge(x0, z0, x1, z1) {
+    const L = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / L, dz = (z1 - z0) / L, g = new THREE.BoxGeometry(L + 2 * HW - 0.14, HH - 0.1, 2 * HW - 0.14);
+    core(g, 0x2c4220, (x0 + x1) / 2, (HH - 0.1) / 2, (z0 + z1) / 2).rotation.y = Math.atan2(-dz, dx);
+    for (let i = 0; i < L * 170; i++) {
+      const a = rr(-0.25, Math.PI + 0.25), s = rr(-HW, L + HW), q = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), o = Math.cos(a) / q * HW * 0.95, y = Math.max(0.05, HH * 0.45 + Math.sin(a) / q * HH * 0.48);
+      const p = V(x0 + dx * s - dz * o, y, z0 + dz * s + dx * o), n = V(-dz * Math.cos(a), Math.sin(a), dx * Math.cos(a)).normalize();
+      box.push([p, n, rr(0.11, 0.18), rr(0.75, 1.15)]);
+      if (rnd() < 0.11) blooms[rnd() < 0.66 ? 0 : rnd() < 0.5 ? 1 : 2].push(p.clone().addScaledVector(n, 0.045));
+    }
+  }
+  function shrub(x, z, r, h = 1) {
+    core(new THREE.SphereGeometry(r * 0.9, 16, 12).scale(1, h, 1), 0x2f4a24, x, r * h * 0.85, z);
+    for (let i = 0; i < 420 * r / 0.5; i++) {
+      const n = V(rr(-1, 1), rr(-0.6, 1), rr(-1, 1)); if (n.lengthSq() > 1 || n.lengthSq() < 0.05) { i--; continue; } n.normalize();
+      box.push([V(x + n.x * r, Math.max(0.04, r * h * 0.85 + n.y * r * h), z + n.z * r), n, rr(0.13, 0.2), rr(0.8, 1.15)]);
+    }
+  }
+  // the four beds: lawns inside hedges
+  const beds = [];
+  for (const [x0, x1] of [[1.75, bu - 1.35], [bu + 1.35, LU - 1.75]]) for (const [z0, z1] of [[1.75, bv - 2.15], [bv + 1.75, LV - 1.75]]) {
+    beds.push([x0, x1, z0, z1]);
+    flat(x0, x1, z0, z1, 0.03, lawnT, 2.2);
+    hedge(x0, z0, x1, z0); hedge(x1, z0, x1, z1); hedge(x1, z1, x0, z1); hedge(x0, z1, x0, z0);
+    for (let i = 0; i < (x1 - x0) * (z1 - z0) * 130; i++) {
+      const s = rr(0.07, 0.13); grass.push([rr(x0 + 0.25, x1 - 0.25), s * 0.45, rr(z0 + 0.25, z1 - 0.25), s, rr(0.8, 1.2)]);
+    }
+  }
+  // the tree: in the largest bed, its trunk forking, its crown of leaf clumps
+  {
+    const [x0, x1, z0, z1] = beds[1], tx = (x0 + x1) / 2, tz = z0 + (z1 - z0) * 0.6, bark = new THREE.MeshStandardMaterial({ color: 0x6d523a, roughness: 1 });
+    const limb = (pts, r) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(tx + p[0], p[1], tz + p[2]))), 12, r, 9), bark); m.castShadow = m.receiveShadow = true; garden.add(m); };
+    limb([[0, -0.1, 0], [0.06, 0.8, 0.03], [-0.04, 1.6, 0], [0.03, 2.4, 0.05]], 0.13);
+    const ends = [[1.1, 3.6, 0.3], [-1.0, 3.7, 0.5], [0.2, 3.8, -1.1], [-0.2, 4.4, 0.1], [0.5, 3.5, 1.1]];
+    for (const e of ends) limb([[0.01, 1.9, 0.02], [e[0] * 0.35, 2.7, e[2] * 0.35], e], 0.055);
+    for (const [cx, cy, cz, r] of [...ends.map(e => [...e, 0.95]), [0.9, 4.3, -0.5, 0.85], [-0.9, 4.4, -0.5, 0.85], [0.4, 4.8, 0.4, 0.9], [-1.3, 3.3, -0.4, 0.7], [1.3, 3.2, -0.5, 0.7]])
+      for (let i = 0; i < 190; i++) {
+        const n = V(rr(-1, 1), rr(-1, 1), rr(-1, 1)); if (n.lengthSq() > 1 || n.lengthSq() < 0.05) { i--; continue; } n.normalize();
+        const k = r * rr(0.6, 1.02); tree.push([V(tx + cx + n.x * k, cy + n.y * k * 0.8, tz + cz + n.z * k), n, rr(0.3, 0.46), rr(0.72, 1.2) * (0.85 + 0.15 * n.y)]);
+      }
+    shrub(tx - 1.5, tz - 2.4, 0.55); shrub(tx + 1.5, tz + 1.9, 0.42);
+  }
+  { const [x0, x1, z0, z1] = beds[0]; shrub((x0 + x1) / 2, (z0 + z1) / 2, 0.62, 1.15); for (const [a, c] of [[0.22, 0.22], [0.78, 0.22], [0.22, 0.78], [0.78, 0.78]]) shrub(x0 + (x1 - x0) * a, z0 + (z1 - z0) * c, 0.3); }
+  { const [x0, x1, z0, z1] = beds[2]; shrub((x0 + x1) / 2, (z0 + z1) / 2, 0.5, 1.3); }
+  { const [x0, x1, z0, z1] = beds[3]; for (const c of [0.18, 0.5, 0.82]) shrub((x0 + x1) / 2, z0 + (z1 - z0) * c, 0.45, 1.25); }
+  cards(box, leafMat(spray(["#3f6328", "#527a34", "#648b3f", "#36571f"], 34, 13, 6), 0.012));
+  cards(tree, leafMat(spray(["#5f8434", "#779a41", "#8bab50", "#4c6f2a"], 30, 15, 6), 0.05));
+  {
+    const blade = texture(64, (g, W) => { for (let i = 0; i < 13; i++) { const x = rr(6, W - 6), l = rr(0.45, 0.95) * W, b = rr(-9, 9); g.fillStyle = ["#6f9139", "#83a448", "#5c7c2e"][i % 3]; g.beginPath(); g.moveTo(x - 2.4, W); g.quadraticCurveTo(x, W - l * 0.6, x + b, W - l); g.quadraticCurveTo(x + 2, W - l * 0.5, x + 2.4, W); g.fill(); } });
+    const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), leafMat(blade, 0.01), grass.length), up = m.geometry.attributes.normal;
+    for (let i = 0; i < up.count; i++) up.setXYZ(i, 0, 1, 0);   // lit as the ground is
+    grass.forEach(([x, y, z, s, b], i) => { O.position.set(x, y + 0.03, z); O.rotation.set(0, rnd() * 6.28, 0); O.scale.setScalar(s); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.setColorAt(i, C3.setScalar(b)); });
+    m.receiveShadow = true; garden.add(m);
+  }
+  blooms.forEach((ps, k) => {                    // roses and the like: red, pink, white
+    const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: [0xc02f2a, 0xe08a8e, 0xf1e8dc][k], roughness: 0.8 }), ps.length);
+    ps.forEach((p, i) => { O.position.copy(p); O.rotation.set(rnd() * 6, rnd() * 6, 0); const s = rr(0.013, 0.024); O.scale.set(s, s * 0.75, s); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.setColorAt(i, C3.setScalar(rr(0.8, 1.15))); });
+    m.receiveShadow = true; garden.add(m);
+  });
+  // the jet in the basin: drops thrown up from a small pipe and falling back
+  {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 0.2, 10), new THREE.MeshStandardMaterial({ color: 0x7a5530, metalness: 0.7, roughness: 0.4 })); pipe.position.set(bu, 0.36, bv); garden.add(pipe);
+    const N = 420, g = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), d = [];
+    for (let i = 0; i < N; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.42; d.push([Math.cos(a) * r, rr(2.9, 3.4), Math.sin(a) * r, rnd()]); }
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.boundingSphere = new THREE.Sphere(V(bu, 0.7, bv), 1.5);
+    const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.022, transparent: true, opacity: 0.75, depthWrite: false })); garden.add(m);
+    ticks.push(t => {
+      uT.value = t; uW.value = 0.25 + wind.v; if (!garden.visible) return;
+      for (let i = 0; i < N; i++) { const [vx, vy, vz, ph] = d[i], T = 2 * vy / 9.8 + 0.02, s = ((t / T + ph) % 1) * T; pos[3 * i] = bu + vx * s; pos[3 * i + 1] = Math.max(0.3, 0.46 + vy * s - 4.9 * s * s); pos[3 * i + 2] = bv + vz * s; }
+      g.attributes.position.needsUpdate = true;
+      m.material.color.copy(lightState.amb).multiplyScalar(1.5).add(C3.copy(lightState.sun).multiplyScalar(0.5));
+    });
+  }
+  courtView = () => { const p = garden.localToWorld(V(bu + 0.35, 0, bv + 6.6)), to = garden.localToWorld(V(bu - 0.5, 0, bv)); stand(p.x, p.z, yawTo(p, to), -0.1); };
+}
+
+// Toggles
+const on = id => document.getElementById(id).checked;
+const basisMat = { "plan-position": new THREE.MeshStandardMaterial({ color: 0x7f9bb3, roughness: 0.8 }),
+  conjecture: new THREE.MeshStandardMaterial({ color: 0xd9803f, roughness: 0.8 }) };
+function apply() {
+  for (const k of ROOFS) if (parts[k]) parts[k].visible = on("t-roof") && !on("t-low");
+  for (const k of ["walls", "walls_conjectured", "lintels", "step_walls", "piers", "row_walls"]) if (parts[k]) parts[k].scale.y = on("t-low") ? 1 / (A.wall_h || 4.8) : 1;
+  if (plan) plan.visible = on("t-plan");
+  decoOn.value = on("t-deco") ? 1 : 0;
+  floorArt.visible = on("t-deco");
+  garden.visible = on("t-garden") && !on("t-basis");
+  for (const k of ["statue", "statue_base"]) if (parts[k]) parts[k].visible = on("t-garden");
+  // the curtains and the door's leaves stand to the doorways' full height: away when the walls are cut low
+  showCurtains();
+  root.traverse(o => { if (o.userData.door_open != null) o.visible = !on("t-low"); });
+  document.getElementById("basis-legend").hidden = !on("t-basis");
+  for (const m of meshes) {
+    let n = m; while (n && !n.userData.basis) n = n.parent;
+    m.material = on("t-basis") && n && m.userData.mat.name !== "water" ? basisMat[n.userData.basis] : m.userData.mat;
+  }
+}
+for (const id of ["t-roof", "t-low", "t-plan", "t-basis", "t-deco", "t-garden"]) document.getElementById(id).onchange = apply;
+// The doors' leaves swing on their hinges (90°, inwards): the street doors with their box, the rooms' all at once
+// with the buttons, any one by a click. Shut, they stop the walker.
+const doorOpen = {};
+const leaves = []; root.traverse(o => { if (o.userData.door_open != null) leaves.push({ o, q: o.quaternion.clone(), s: o.userData.door_open, a: 0, d: o.userData.door, street: !!o.userData.street, mid: o.userData.mid }); });
+for (const l of leaves) l.o.traverse(o => { if (o.isMesh) cutLevel(o, () => l.a < 1 && l.o.visible); });
+function toggleDoor(d) {
+  doorOpen[d] = !doorOpen[d];
+  const st = leaves.filter(l => l.street); document.getElementById("t-door").checked = st.length > 0 && st.every(l => doorOpen[l.d]);
+}
+{
+  const Y = new THREE.Vector3(0, 1, 0);
+  document.getElementById("t-door").onchange = e => { for (const l of leaves) if (l.street) doorOpen[l.d] = e.target.checked; };
+  document.getElementById("rdoor-mode").onclick = e => {
+    const m = e.target.dataset?.d; if (!m) return;
+    for (const l of leaves) if (!l.street) doorOpen[l.d] = m === "open";
+    document.querySelectorAll("#rdoor-mode button").forEach(b => b.classList.toggle("on", b === e.target));
+  };
+  if (!leaves.some(l => l.street)) document.getElementById("t-door").closest("label").hidden = true;
+  if (!leaves.some(l => !l.street)) document.getElementById("rdoor-row").hidden = true;
+  let last = 0;
+  ticks.push(t => {
+    const dt = Math.min(0.1, t - last); last = t;
+    for (const l of leaves) {
+      const to = doorOpen[l.d] ? Math.PI / 2 : 0;
+      if (Math.abs(l.a - to) < 1e-3) continue;
+      l.a += Math.sign(to - l.a) * Math.min(Math.abs(to - l.a), dt * 2.2);
+      l.o.quaternion.copy(l.q).multiply(new THREE.Quaternion().setFromAxisAngle(Y, l.s * l.a));
+    }
+  });
+}
+
+// The floors of the house (scripts/laberii_floors.py): one picture of it all from above, a pixel a tessera of 1 cm,
+// laid by place on the model's floor; from near, each stone is shown square with its joint.
+const FLOORS = X.mosaic33 ? await fetch("data/sites/uthina_laberii_floors.json").then(r => r.ok ? r.json() : null) : null;
+const floorArt = new THREE.Group(); scene.add(floorArt);
+const floorTex = async (f, srgb = true) => {
+  const t = await new THREE.TextureLoader().loadAsync(`data/sites/${f}`);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false; t.anisotropy = 16; return t;
+};
+if (FLOORS && parts.floor) {
+  const [tex, stone] = await Promise.all([floorTex("uthina_laberii_floors.jpg"), floorTex("uthina_laberii_floors_stone.png", false)]);
+  stone.magFilter = stone.minFilter = THREE.NearestFilter; stone.generateMipmaps = false;
+  const [o, r, d] = FLOORS.corners.map(([e, n]) => new THREE.Vector2(e, -n)); r.sub(o); d.sub(o);
+  const uni = { uFl: { value: tex }, uSt: { value: stone }, uO: { value: o }, uR: { value: r.divideScalar(r.lengthSq()) }, uD: { value: d.divideScalar(d.lengthSq()) },
+    uSize: { value: new THREE.Vector2(...FLOORS.size) }, uFy: { value: A.floor ?? 0.1 }, uOn: decoOn };
+  let mat = null;
+  for (const m of meshes) if (nameOf(m) === "floor") {
+    if (!mat) {
+      mat = m.material.clone(); mat.roughness = 0.75; mat.customProgramCacheKey = () => "mosaic-floor";
+      mat.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, uni);
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vFw;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFw = (modelMatrix * vec4(position, 1.0)).xyz;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+          varying vec3 vFw; uniform sampler2D uFl, uSt; uniform vec2 uO, uR, uD, uSize; uniform float uFy; uniform int uOn;`)
+          .replace("#include <color_fragment>", `#include <color_fragment>
+          if (uOn == 1 && vFw.y > uFy - 0.01) {
+            vec2 q = vFw.xz - uO, uv = vec2(dot(q, uR), dot(q, uD)), p = uv * uSize;
+            vec3 far = texture2D(uFl, uv).rgb; float w = max(length(dFdx(p)), length(dFdy(p))), near = 1.0 - smoothstep(0.22, 0.6, w);
+            if (near > 0.0 && texture2D(uSt, uv).r > 0.5) {
+              vec2 c = floor(p), f = fract(p) - 0.5, j = fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5) - 0.5;
+              vec2 e = abs(f + j * 0.07); float in_ = 1.0 - smoothstep(0.40 + 0.04 * j.x - w * 0.5, 0.44 + 0.04 * j.x + w * 0.5, max(e.x, e.y));
+              far = mix(far, mix(vec3(0.30, 0.27, 0.22), textureLod(uFl, (c + 0.5) / uSize, 0.0).rgb * 1.06, in_), near);
+            }
+            diffuseColor.rgb = far;
+          }`);
+      };
+    }
+    m.material = m.userData.mat = mat;
+  }
+}
+
+// Room 21's basin: the house's own mosaic of the farm, its fields and its hunts, which lay there (Gauckler, Inventaire,
+// no. 362), seen through the water. The water is a shader: small moving ripples, the mosaic seen by refraction through
+// them, the sun's caustics on it, light lost with the depth, and by Fresnel's law the sky (through the roof's opening)
+// or the room's ceiling reflected.
+if (X.pools?.length && A.pool_floor != null) {
+  const tex = await floorTex("uthina_laberii_rural.jpg");
+  if (parts.pool_water) parts.pool_water.visible = false;
+  const roofY = (A.beam_top ?? 4.14) + 0.26;
+  for (const flat of X.pools) {
+    const P = []; for (let i = 0; i < flat.length; i += 2) P.push(new THREE.Vector3(flat[i], 0, -flat[i + 1]));
+    const U = P[1].clone().sub(P[0]), V = P[3].clone().sub(P[0]);
+    const quad = y => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(P.flatMap(p => [p.x, y, p.z]), 3));
+      g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+      g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals();
+      if (g.attributes.normal.getY(0) < 0) g.setIndex([0, 2, 1, 0, 3, 2]), g.computeVertexNormals();
+      return g;
+    };
+    const bottom = new THREE.Mesh(quad(A.pool_floor + 0.003), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 }));
+    bottom.receiveShadow = true; scene.add(bottom);
+    const uni = {
+      uTime: { value: 0 }, uMap: { value: tex }, uC0: { value: P[0].clone() }, uU: { value: U }, uV: { value: V },
+      uFloor: { value: A.pool_floor }, uRoof: { value: roofY }, uSun: { value: new THREE.Vector3(0, 1, 0) },
+      uAmb: { value: lightState.amb }, uCeil: { value: lightState.ceil }, uSkyC: { value: lightState.sky }, uSunC: { value: lightState.sun },
+    };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: uni, fog: false,
+      vertexShader: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `
+        uniform float uTime, uFloor, uRoof; uniform sampler2D uMap; uniform vec3 uC0, uU, uV, uSun, uAmb, uCeil, uSkyC, uSunC;
+        varying vec3 vW;
+        vec2 toUV(vec3 p) { vec3 d = p - uC0; return vec2(dot(d, uU) / dot(uU, uU), dot(d, uV) / dot(uV, uV)); }
+        float inside(vec2 uv, float soft) { vec2 e = smoothstep(vec2(-soft), vec2(soft), uv) * smoothstep(vec2(-soft), vec2(soft), 1.0 - uv); return e.x * e.y; }
+        // light through the roof's opening (about the basin's own rectangle, at the low roof's top)
+        float sky(vec3 p, vec3 d) { if (d.y <= 0.02) return 0.0; return inside(toUV(p + d * (uRoof - p.y) / d.y), 0.04); }
+        vec2 waves(vec2 p, float t) {   // the slope of the water: a few small moving ripples
+          vec2 g = vec2(0.0);
+          vec3 W[5]; W[0] = vec3(0.83, 0.55, 7.0); W[1] = vec3(-0.6, 0.8, 11.0); W[2] = vec3(0.2, -0.98, 17.0); W[3] = vec3(-0.9, -0.43, 23.0); W[4] = vec3(0.98, -0.2, 31.0);
+          for (int i = 0; i < 5; i++) { vec2 k = W[i].xy * W[i].z; float w = sqrt(9.8 * W[i].z) * 0.35; g += k * (0.0068 / W[i].z * 7.0) * cos(dot(k, p) - w * t + float(i) * 1.7); }
+          return g;
+        }
+        float caustic(vec2 uv, float time) {
+          vec2 p = mod(uv * 6.28318, 6.28318) - 250.0, i = p; float c = 1.0, inten = 0.005;
+          for (int n = 0; n < 4; n++) {
+            float t = time * (1.0 - 3.5 / float(n + 1));
+            i = p + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x));
+            c += 1.0 / length(vec2(p.x / (sin(i.x + t) / inten), p.y / (cos(i.y + t) / inten)));
+          }
+          c /= 4.0; c = 1.17 - pow(c, 1.4); return pow(abs(c), 8.0);
+        }
+        void main() {
+          vec2 s = waves(vW.xz, uTime);
+          vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
+          vec3 v = normalize(vW - cameraPosition);
+          // through the surface to the floor (or a side of the basin)
+          vec3 r = refract(v, n, 1.0 / 1.333);
+          float L = (uFloor - vW.y) / min(r.y, -0.05);
+          vec3 q = vW + r * L; vec2 uv = toUV(q);
+          float onFloor = inside(uv, 0.002);
+          vec3 base = mix(vec3(0.42, 0.38, 0.32), texture2D(uMap, clamp(uv, 0.0, 1.0)).rgb, onFloor);
+          float sunUp = max(uSun.y, 0.0);
+          float lit = sky(q, uSun) * sky(vW, uSun);
+          float cs = caustic(q.xz * 0.7 + s * 3.0, uTime * 0.45) + 0.6 * caustic(q.xz * 1.3 + 2.1, uTime * 0.38);
+          vec3 light = uAmb + uSunC * lit * sunUp * 0.9 * (0.45 + 2.2 * cs);
+          vec3 below = base * light * exp(-L * vec3(1.1, 0.34, 0.24)) + vec3(0.015, 0.05, 0.055) * (1.0 - exp(-L * 2.0));
+          // reflected: the sky through the opening, else the ceiling and walls round it
+          vec3 rd = reflect(v, n);
+          vec3 up = mix(uCeil, uSkyC * 1.4, sky(vW, rd));
+          float F = 0.02 + 0.98 * pow(1.0 - max(dot(-v, n), 0.0), 5.0);
+          F = min(1.0, F * 1.6);   // the surface a little more visible than the bare law gives (no other reflection here)
+          vec3 col = mix(below, up, F) + uSunC * 6.0 * pow(max(dot(rd, uSun), 0.0), 600.0) * lit;
+          gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    scene.add(new THREE.Mesh(quad(A.pool_water), mat));
+    ticks.push(t => { uni.uTime.value = t; uni.uSun.value.copy(sun.position).sub(sun.target.position).normalize(); });
+  }
+}
+
+// Room 33's mosaic, found in this house: Dionysos giving the vine to Ikarios (scripts/laberii_mosaic.py), on the panel
+// Gauckler's plan draws between the columns. Its own proportions kept (the plan's panel is a little broader): as
+// long as the panel, the strips left at its sides in white tesserae with a dark line.
+let mosaicView = null;
+if (X.mosaic33) {
+  const P = []; for (let i = 0; i < 8; i += 2) P.push(new THREE.Vector3(X.mosaic33[i], (A.floor ?? 0.1) + 0.004, -X.mosaic33[i + 1]));
+  const tex = await new THREE.TextureLoader().loadAsync("data/sites/uthina_ikarios.jpg"); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  const U = P[1].clone().sub(P[0]), V = P[3].clone().sub(P[0]), wide = U.length(), long = V.length(), mid = P[0].clone().add(P[2]).multiplyScalar(0.5);
+  U.normalize(); V.normalize();
+  const slab = (w, l, y, mat, order) => {
+    const at = (a, b) => mid.clone().addScaledVector(U, a * w / 2).addScaledVector(V, b * l / 2).setY(mid.y + y), c = [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(c.flatMap(p => p.toArray()), 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
+    g.setIndex([0, 3, 2, 0, 2, 1]); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.renderOrder = order; floorArt.add(m); return m;
+  };
+  const plain = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
+  slab(wide + 0.1, long + 0.1, 0, plain(0x3a332c), 0); slab(wide, long, 0.004, plain(0xd9ceb4), 0);
+  slab(long * tex.image.width / tex.image.height, long, 0.008, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), 0);
+  if (FLOORS?.hunt) {   // the hunt on the threshold of the great bay (no. 375), the same way up
+    const h = FLOORS.hunt, t = await new THREE.TextureLoader().loadAsync("data/sites/uthina_laberii_hunt.jpg"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
+    const m = slab(h.size[0], h.size[1], 0.008, new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }), 0);
+    m.position.set(h.at[0] - mid.x, 0, -h.at[1] - mid.z);
+  }
+  mosaicView = () => { const eye = mid.clone().addScaledVector(V, long / 2 + 0.5); stand(eye.x, eye.z, yawTo(eye, mid), -0.62); };
+}
+
+// Viewpoints: from above (orbit), and standing in the court and in the portico.
+const box = new THREE.Box3().setFromObject(parts.walls || root), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+const basin = parts.basin ? new THREE.Box3().setFromObject(parts.basin).getCenter(new THREE.Vector3()) : c.clone();
+const yawTo = (from, to) => Math.atan2(-(to.x - from.x), -(to.z - from.z));
+const pairs = f => { const a = X[f] || []; const out = []; for (let i = 0; i < a.length; i += 2) out.push(new THREE.Vector3(a[i], 0, -a[i + 1])); return out; };
+const views = [
+  ["俯瞰", () => orbit([c.x - size.x * 0.55, size.x * 0.9, c.z + size.z * 0.75], [c.x, 0, c.z])],
+  ["真上から", () => orbit([c.x, size.x * 1.25, c.z + 0.01], [c.x, 0, c.z])],
+  ["中庭に立つ", () => courtView ? courtView() : stand(basin.x - 4, basin.z + 6, 0)],
+];
+// In the portico: halfway between a long side of the colonnade and the back wall, looking along it.
+{
+  const Cc = pairs("colonnade"), Pp = pairs("portico");
+  if (Cc.length === 4 && Pp.length === 4) {
+    const i = Cc[0].distanceTo(Cc[1]) > Cc[1].distanceTo(Cc[2]) ? 0 : 1, a = Cc[i], bb = Cc[i + 1];
+    const mid = a.clone().add(bb).multiplyScalar(0.5);
+    const back = [0, 1, 2, 3].map(k => Pp[k].clone().add(Pp[(k + 1) % 4]).multiplyScalar(0.5)).sort((p, q) => p.distanceTo(mid) - q.distanceTo(mid))[0];
+    const half = mid.clone().add(back).multiplyScalar(0.5), dir = bb.clone().sub(a).normalize();
+    const eye = half.clone().addScaledVector(dir, -mid.distanceTo(a) * 0.85), to = half.clone().addScaledVector(dir, mid.distanceTo(a));
+    views.push(["柱廊に立つ", () => stand(eye.x, eye.z, yawTo(eye, to))]);
+  }
+}
+// Lamps for the night (where they stood is not known: one bronze lampstand, a candelabrum with an oil lamp on it,
+// in each room, more in the large ones). Every flame glows; the eight nearest the eye also light the rooms, with
+// shadows (so that no light passes through a wall), moved to the nearest lamps as the eye goes.
+if (X.origin_lonlat) { LAT = X.origin_lonlat[1]; }
+if (X.lamps?.length) {
+  const bronze = new THREE.MeshStandardMaterial({ color: 0x7a5530, metalness: 0.7, roughness: 0.4 });
+  const stand = new THREE.Group();
+  const add = (geo, y) => { const m = new THREE.Mesh(geo, bronze); m.position.y = y; stand.add(m); };
+  for (let k = 0; k < 3; k++) {   // three lion's-paw feet
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.03, 0.16), bronze);
+    f.position.set(Math.sin(k * 2.094) * 0.07, 0.015, Math.cos(k * 2.094) * 0.07); f.rotation.y = k * 2.094; stand.add(f);
+  }
+  add(new THREE.CylinderGeometry(0.035, 0.05, 0.08, 10), 0.07);
+  add(new THREE.CylinderGeometry(0.014, 0.018, 1.15, 8), 0.68);
+  add(new THREE.CylinderGeometry(0.09, 0.07, 0.02, 16), 1.265);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 8), bronze); lamp.scale.set(1, 0.42, 0.75); lamp.position.y = 1.295; stand.add(lamp);
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.06, 8), bronze); nozzle.rotation.z = Math.PI / 2; nozzle.position.set(0.065, 1.3, 0); stand.add(nozzle);
+  const FLAME = new THREE.Vector3(0.09, 1.335, 0);
+  const glowTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,240,200,1)"); gr.addColorStop(0.18, "rgba(255,190,90,0.85)"); gr.addColorStop(0.5, "rgba(255,130,40,0.18)"); gr.addColorStop(1, "rgba(255,120,30,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+  })();
+  const flameMat = new THREE.MeshBasicMaterial({ color: 0xffd08a, toneMapped: false });
+  const group = new THREE.Group(); group.visible = false; scene.add(group);
+  const lamps = [];
+  const L = X.lamps;
+  for (let i = 0; i < L.length; i += 2) {
+    const x = L[i], z = -L[i + 1], y = floorAt(x, z);
+    const s = stand.clone(); s.position.set(x, y, z); s.rotation.y = (i * 1.37) % (2 * Math.PI); group.add(s);
+    const fp = FLAME.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), s.rotation.y).add(s.position);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.045, 8), flameMat); flame.position.copy(fp); group.add(flame);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, fog: false }));
+    glow.scale.setScalar(0.42); glow.position.copy(fp); group.add(glow);
+    lamps.push({ p: fp, flame, glow, ph: i * 0.73 });
+  }
+  const lights = [];
+  for (let k = 0; k < 8; k++) {
+    const l = new THREE.PointLight(0xff9a4a, 0, 11, 2);
+    l.castShadow = true; l.shadow.mapSize.set(256, 256); l.shadow.camera.near = 0.08; l.shadow.bias = -0.004;
+    group.add(l); lights.push(l);
+  }
+  let lastPos = new THREE.Vector3(1e9, 0, 0), owner = [];
+  const assign = () => {
+    const at = look.mode === "stand" ? camera.position : controls.target;
+    if (at.distanceTo(lastPos) < 0.5) return; lastPos.copy(at);
+    // the lamps in sight first (a lamp behind a wall lights a room not seen), then by distance
+    const seen = p => { const d = p.clone().sub(at), L = d.length(); ray.set(at, d.normalize()); ray.far = L - 0.15; const h = ray.intersectObjects(solid, false).length === 0; ray.far = Infinity; return h; };
+    owner = lamps.map((l, i) => [l.p.distanceToSquared(at) + (seen(l.p) ? 0 : 400), i]).sort((a, b) => a[0] - b[0]).slice(0, lights.length).map(x => x[1]);
+    owner.forEach((li, k) => lights[k].position.copy(lamps[li].p).add(new THREE.Vector3(0, 0.04, 0)));
+  };
+  lampHooks.push(() => { group.visible = lightState.lamps > 0.01; });
+  ticks.push(t => {
+    if (!group.visible) return;
+    assign();
+    const on = lightState.lamps;
+    lamps.forEach((l, i) => {
+      const f = 0.82 + 0.1 * Math.sin(t * 9.1 + l.ph) + 0.08 * Math.sin(t * 23.7 + l.ph * 2.3);
+      l.flame.scale.set(1, f, 1); l.glow.material.opacity = on * (0.75 + 0.25 * f); l.flame.visible = on > 0.3;
+      l.f = f;
+    });
+    owner.forEach((li, k) => { lights[k].intensity = 2.4 * on * lamps[li].f; });
+  });
+}
+setTime();
+
+// Over room 21's basin: in the portico round it, just past the columns on the side away from the wall, between
+// two of them, looking down into the water.
+if (X.pools?.length) {
+  const f = X.pools[0], P = []; for (let i = 0; i < f.length; i += 2) P.push(new THREE.Vector3(f[i], 0, -f[i + 1]));
+  const mid = P[0].clone().add(P[2]).multiplyScalar(0.5), edge = P[2].clone().add(P[3]).multiplyScalar(0.5);
+  const eye = edge.clone().addScaledVector(edge.clone().sub(mid).normalize(), 1.0).addScaledVector(P[1].clone().sub(P[0]).normalize(), -1.15);
+  views.push(["水盤をのぞく", () => stand(eye.x, eye.z, yawTo(eye, mid), -0.55)]);
+}
+if (mosaicView) views.push(["部屋33のモザイク", mosaicView]);
+document.getElementById("views").innerHTML = views.map((v, i) => `<button data-v="${i}">${v[0]}</button>`).join("");
+document.getElementById("views").onclick = e => { const i = e.target.dataset?.v; if (i != null) views[+i][1](); };
+views[0][1](); look.ready = true;
+window.viewer = { stand, setTime, orbit, look, camera, walls, leaves, controls };   // for scripted views
+controls.addEventListener("change", () => { if (look.mode === "orbit") drawMarker(); });
+
+document.getElementById("about").innerHTML = `
+  <p>ゴークレールの平面図（1896）から壁と柱を画像処理で書き起こし、Blender で立ち上げたもの。平面図の位置は詳細マップの重ね合わせと同じ。</p>
+  <dl class="f">
+    <dt>平面図による</dt><dd>壁の位置と厚さ、出入口、柱と柱脚の位置、中庭の列柱、中庭の泉水（47）</dd>
+    <dt>出土品</dt><dd>部屋33の床のモザイク「ブドウの木をイカリオスに授けるディオニュソス」（バルド博物館蔵）。平面図で柱の間に描かれた区画に、モザイク自身の縦横比のまま敷いた。欠損は直していない。上下の端は白黒の写真に色を補ったもの。絵の向き（広い戸口から入って正しく見える向き）と寸法の細部は推定。
+      戸口の敷居の「狩り」（猟犬エデラトゥスとムステラ）と、部屋21の水盤の底の「農園と狩りの風景」も、この家の実物の写真を正面に直したもの（農園の図は写真2枚をつなぎ、どちらにも写らない左下隅は無地、まわりの組紐は描き直し）</dd>
+    <dt>記録による床</dt><dd>各部屋の床の割り付けと文様の種類は、全室のモザイクを描き込んだサドゥーの平面図（『ギリシア・ローマ古代事典』1904、図5249）と、ゴークレールの目録（1910、348〜380番）による。部屋12は敷石、14は大理石の板。柱廊の東寄りは、のちに敷き直された八角形と四角形の粗い床</dd>
+    <dt>推定</dt><dd>壁の高さ（${esc(A.wall_h)}m、平屋）、柱の形（トスカナ式）と高さ、柱の上の梁（上端${esc(A.beam_top)}m）、
+      屋根（平らな陸屋根。棟は壁の上、柱廊と部屋21・33・7の小さな中庭のまわりは梁の上に一段低く。部屋21だけは中央を吹き抜けに、部屋33・7は柱の上まで屋根で覆う）、部屋46の壁（図では輪郭線と斜線で描かれる。凡例では斜線は改修）、戸口を閉じるもの（幅1.6mまでの戸口には木の扉。小さい方の部屋へ開き、1.1mを超えるものは両開き。それより広い間口には、戸口の内側に渡した棒から輪で吊る赤い無地のカーテン。セネカ『書簡』81、ヘルクラネウムの鉄のカーテン棒などによる。玄関は外壁の2本の半円の付け柱の間の両開きの扉と、脇の片開きの扉）、夜のランプ（青銅の燭台に油のランプ。置き場所は分からないため、各部屋に一つ、広い部屋には45m²ごとに一つ）、部屋21の水盤（図で柱の間から奥の壁際まで描かれたほぼ正方形のモザイクの区画を、床から3.5cm下げ、水面は床の1cm下で水の深さ2.5cm。その上は奥の壁まで屋根を開ける）、
+      床のモザイクの色（この家の残っている作品の色にならった）と文様の細部、円や四角の中の鳥・獣と部屋7・17の魚・舟（どの動物がどこにいたかは分からないため、同じ一族の浴場の「オルフェウス」、この家の農園の図、ウティナの「漁をするクピドの浴場」の実物の写真から借りた）、記述のない部屋10・11・13・15・16の白い床と部屋20のモルタルの床、
+      部屋17・30・38の柱の列の上の梁と、その上の屋根までの壁、柱と壁の装飾（この家の壁画や柱の彩色は、ここで使った資料では分からない。ローマの住宅の一般的な例にならった例示で、部屋ごとの色の割り当ても仮のもの。柱廊の小さな風景画は、カンパニアのローマ壁画4点の写真をはめ込んだもので、この家の絵ではない）、中庭の庭（植栽・砂利の小道・像・噴水。記録はなく、一般的な復元図にならった例示。像はポリュクレイトスの《ドリュフォロス》で、ローマ世界で広く模刻された作品の例。ウティナの出土品ではない）、戸口の高さ（2.8m。その上は壁。戸口は図の壁の切れ目から取り出した）、壁ぎわ・入口の単独の柱脚を屋根までの石積みの柱としたこと、床と中庭の高さ、
+      中庭の柱廊の東の外壁（図では細い二重線だけで、壁が残っていない。本文の「家は通りに面した入口でしか外とつながっていなかった」による）、中庭の南の列柱の2本（図ではのちの改変の斜線の範囲で描かれていない。北の列の間隔で補った）</dd>
+    <dt>まだないもの</dt><dd>使える画像が見つからなかった中央の絵（エウロペ、セレネとエンデュミオン、ケレス、ヘリオス、アテナ、バッコス、ファウヌス、シレノス。枠の中を無地にした）、部屋33の前の柱廊のアカンサスの間の獣、壁の窓、浴場</dd>
+  </dl>
+  <p class="note">屋根：ローマ時代のアフリカの住宅では、瓦の勾配屋根と平らな陸屋根のどちらも考えられ、この邸宅の屋根を示す記録はない。ここでは乾燥した気候の地域の伝統に合わせて陸屋根とした。</p>
+  <p class="note">${esc(b.desc)}</p>`;
+document.getElementById("foot").innerHTML = `平面図：${esc(X.source || "")}（HathiTrust のスキャン、パブリックドメイン）。書き起こし：scripts/laberii_plan.py、モデル：scripts/blender/laberii_house.py。
+  部屋33のモザイク：写真 Pascal Radigue（<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Mosaique_de_Dionysos_faisant_don_de_la_vigne_%C3%A0_Ikarios.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>、<a style="color:var(--accent)" href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）と Merlin『Guide du musée Alaoui』図版III（パブリックドメイン）を合成・補色（合成した画像も CC BY-SA 4.0）。
+  床：scripts/laberii_floors.py（サドゥーの図はパブリックドメイン）。写真 Tracey Hind（<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Detail_from_the_agricultural_themed_Laberii_House_mosaics_(52764231280).jpg" target="_blank" rel="noopener">農園</a>、<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Doug_admiring_mosaics_in_the_Laberii_House,_Uthina_Roman_Ruins_(52764076669).jpg" target="_blank" rel="noopener">狩り</a>、<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Some_close_up_detail_of_the_Cupid_Fishing_Baths_mosaics,_Uthina._(52764230970).jpg" target="_blank" rel="noopener">漁1</a>、<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Close_up_detail_of_The_Fishing_Cupid_Baths,_Uthina,_Tunisia_(52764230905).jpg" target="_blank" rel="noopener">漁2</a>、CC BY-SA 2.0）、Ahmed Ben Yaghlene（<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Mosa%C3%AFque_maison_Laberii_05.jpg" target="_blank" rel="noopener">農園</a>、CC BY-SA 3.0）、Carole Raddato（<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Mosaic_of_Orpheus_Taming_the_Animals,_mosaic_made_by_Masurus,_from_the_frigidarium_of_the_Baths_of_the_Laberii_at_Uthina_(Oudna),_dated_2nd-3rd_century_AD,_National_Museum_of_Bardo,_Tunisia_(54378117003).jpg" target="_blank" rel="noopener">オルフェウス</a>、CC BY-SA 2.0）を切り抜き・正面化・補色。できた床の画像3点も CC BY-SA 4.0。
+  柱廊の風景画：ボスコトレカーゼのアグリッパ・ポストゥムスの別荘とポンペイのイシス神殿の壁画、写真 Gary Todd（<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Roman_Fresco_Idyllic_rural_landscape;_from_Boscotrecase,_Villa_of_Agrippa_Postumus_(48452369781).jpg" target="_blank" rel="noopener">Wikimedia Commons</a>、パブリックドメイン）。像：石膏コピー KAS11 の3Dスキャン、デンマーク国立美術館（<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:Spydb%C3%A6reren_(doryforos)_-_KAS11.stl" target="_blank" rel="noopener">Wikimedia Commons</a>、CC0）`;
+apply();
+</script>
+</body>
+</html>
