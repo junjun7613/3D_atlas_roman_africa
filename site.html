@@ -35,6 +35,9 @@
   ul.blist li:hover { background: #2e261c; }
   ul.blist li .n { margin-left: auto; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
   .pill { display: inline-block; padding: 0 6px; border-radius: 8px; background: #3a2e1c; color: var(--accent); font-size: 11px; margin-left: 4px; }
+  .model-btn { display: inline-block; margin: 4px 0 8px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent);
+    text-decoration: none; font-size: 13px; }
+  .model-btn:hover { background: #3a2e1c; }
   .back2 { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 10px 0 0; font-size: 12.5px; }
   .photo { margin: 10px 0 4px; }
   .photo img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #120f0b; display: block; }
@@ -444,6 +447,7 @@ function showBuilding(id) {
     <span class="kind"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.kind_ja)}${b.la ? ` · <i>${esc(b.la)}</i>` : ""}${b.date ? ` · ${esc(b.date)}` : ""}</span>
     ${b.img ? `<div class="photo"><a href="${filePage(b.img)}" target="_blank" rel="noopener"><img src="${thumb(b.img, 640)}" alt=""></a><a href="${filePage(b.img)}" target="_blank" rel="noopener">写真：Wikimedia Commons（作者・ライセンスはリンク先）↗</a></div>` : ""}
     <p>${esc(b.desc)}</p>
+    ${b.model ? `<a class="model-btn" href="model.html?site=${encodeURIComponent(key)}&b=${encodeURIComponent(b.id)}" target="_blank" rel="noopener">3Dモデルを開く ↗</a>` : ""}
     <div class="src">出典：${b.src.map(esc).join("、")}${b.wikidata ? ` · <a style="color:var(--accent)" href="https://www.wikidata.org/wiki/${b.wikidata}" target="_blank" rel="noopener">Wikidata ${b.wikidata} ↗</a>${b.wd_label ? `（${esc(b.wd_label)}）` : ""}` : ""}</div>
     <div class="src">形：${b.outline ? esc(b.outline) + (b.outline.startsWith("OSM") ? " の遺構の図形" : "") : b.op ? "専門家が指定した位置" : "輪郭の記録なし（Wikidata の位置）"}</div>
     ${EDIT.credit(b.edits)}
