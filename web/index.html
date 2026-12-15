@@ -695,7 +695,7 @@ async function flatRivers(z, x, y, tile) {
   }
   return out ? { px: out, w, h } : tile;
 }
-// The water level under a point of river leg ix (the nearest point of the river's line).
+// The water level of river f at a point (the nearest point of its line) and the distance there (m).
 function riverLevel(f, ll) {
   const c = f.geometry.coordinates, Z = f.properties.z;
   if (!Z) return null;
@@ -706,7 +706,7 @@ function riverLevel(f, ll) {
     const t = Math.max(0, Math.min(1, (px * vx + py * vy) / (vx * vx + vy * vy || 1))), d = Math.hypot(px - t * vx, py - t * vy);
     if (d < bd) { bd = d; bz = Z[k] + t * (Z[k + 1] - Z[k]); }
   }
-  return bz;
+  return { z: bz, d: bd * 110950 };
 }
 maplibregl.addProtocol("demclean", async (params, abort) => {
   const m = params.url.match(/\/(\d+)\/(\d+)\/(\d+)\.png$/);
@@ -1720,7 +1720,7 @@ const eyeAltitude = ll => {
   // passed under the bumps of the near ground in front.
   const s = nearActive() ? nearLayer.surface(ll) : null;
   // On a river the boat stays on the water level (look.trip.ground: groundAt), not on the near ground.
-  if (s != null && look.trip?.kind !== "river") g = look.trip ? s : Math.max(g + NEAR.LIFT, s);
+  if (s != null && !(look.trip?.kind === "river" && look.trip.afloat)) g = look.trip ? s : Math.max(g + NEAR.LIFT, s);
   return (look.ground = Math.max(g, 0)) + look.eye;
 };
 // MapLibre draws the terrain as a mesh of 128×128 cells per tile (~15 m near an eye-level camera, at
@@ -3278,7 +3278,8 @@ function startTrip() {
   setupLook();
   document.body.classList.add("traveling");
   const T = look.trip = { s: 0, playing: false, heading: headingAt(0), t: performance.now(), marksAt: -1e9, sightAt: 0, uiAt: 0,
-    ground: groundAt(0, tripRoute.coords[0]) ?? 0 };
+    ground: 0 };
+  T.ground = groundAt(0, tripRoute.coords[0]) ?? 0;
   look.ll = posAt(0);
   look.bearing = T.heading; look.pitch = LOOK_LEVEL;
   T.hour = tripHour(0, look.ll[1]); applySun(T);
@@ -3312,10 +3313,17 @@ function setLegView(kind) {
 }
 const legKind = l => l.kind ?? (l.sea ? "sea" : "land");
 // Under the eye: on a river its water level (also where the terrain tiles shown are too coarse to be flat).
+// A river leg begins and ends with the walk between the town and the river (merged into it): there, more than
+// the river's half width from its line, the ground is the terrain and no boat is shown (look.trip.afloat).
 function groundAt(s, ll) {
   const l = tripRoute.legs ? legAt(s) : null;
-  if (l?.kind === "river" && inlandGraph && l.riverIx != null) { const z = riverLevel(inlandGraph.rivers[l.riverIx], ll); if (z != null) return z; }
-  return map.queryTerrainElevation(ll);
+  let afloat = false, g = null;
+  if (l?.kind === "river" && inlandGraph && l.riverIx != null) {
+    const f = inlandGraph.rivers[l.riverIx], r = riverLevel(f, ll);
+    if (r && r.d < (RIVER_HALF_W[f.properties.key] ?? 60) + 20) { afloat = true; g = r.z; }
+  }
+  if (look?.trip) look.trip.afloat = afloat || legKind(l ?? {}) === "sea";
+  return g ?? map.queryTerrainElevation(ll);
 }
 function endTrip() {
   if (!look?.trip) return;
@@ -3388,7 +3396,7 @@ function updateTripUI() {
   const T = look.trip, R = tripRoute;
   const day = Math.floor(dayPos(T.s)) + (T.night && T.hour >= 24 ? 1 : 0), leg = legAt(T.s);
   const set = sunTimes(look.ll[1])[1];
-  const kind = legKind(leg), how = kind === "sea" ? "海路" : kind === "river" ? `川船・${leg.down ? "下り" : "上り"}` : "陸路";
+  const kind = legKind(leg), how = kind === "sea" ? "海路" : kind === "river" ? (T.afloat ? `川船・${leg.down ? "下り" : "上り"}` : "陸路・川岸との間") : "陸路";
   const what = (R.legs.length > 1 ? `${how}（${esc(leg.label)}） · ` : "") + (T.night ? (kind === "land" ? "夜営・宿泊" : "停泊（夜）") : `日没 ${fmtHour(set)}`);
   document.getElementById("trip-clock").innerHTML =
     (R.year != null ? `<span class="yr">${fmtYear(R.year)} · </span>` : "") + `<span class="yr">${SEASONS[tripSeason][0]} · </span>` +
@@ -3569,7 +3577,7 @@ async function showShip(on) {
     },
     render(gl, args) {
       const T = look?.trip;
-      if (!T?.boat) return;
+      if (!T?.boat || (T.kind === "river" && !T.afloat)) return;
       // Ship centre ahead of the eye along the course; it bobs gently.
       const h = T.heading * Math.PI / 180, t = performance.now() / 1000;
       const lat = look.ll[1], kx = 111320 * Math.cos(lat * Math.PI / 180);
