@@ -226,7 +226,9 @@ SITES = {
              "desc": ("ユピテル・ユノ・ミネルウァを祀る3つの神殿からなる。中央のユピテルの神殿は43×27mで、町を見下ろす非常に高い基壇の上に建ち、"
                       "途中に踊り場のある2段の大階段で上る。各段の下には大きなヴォールト天井の部屋がある。ローマ領アフリカで最大級の神殿の一つ。"
                       "神殿そのものは残らず、中央神殿の正面の柱が残り、コリント式の柱頭が一つ元の位置に戻されている。"),
-             "src": [FR_WIKI], "findspot": r"Kapitol"},
+             "src": [FR_WIKI], "findspot": r"Kapitol",
+             # 3D model after Golvin's drawings (web/monument.html): scripts/blender/uthina_capitol.py
+             "model": "uthina_capitolium", "model_page": "monument.html", "photo": True},
             {"id": "amphitheatre", "name": "円形闘技場", "la": "Amphitheatrum", "kind": "spectacle",
              "wikidata": "Q13429354", "osm": "relation/1399868", "date": "ハドリアヌス帝の時代（117–138年）",
              "desc": ("町の北にある楕円形の闘技場。外形110（または113）×90m、闘技場の床（アレナ）は58×35m。"
@@ -249,7 +251,7 @@ SITES = {
              "src": [FR_WIKI], "finds": {"Q137787246": "応接間（" + FR_WIKI + "）"},
              # 3D model (web/model.html): walls and columns from Gauckler's plan, scripts/laberii_plan.py and
              # scripts/blender/laberii_house.py
-             "model": "uthina_laberii"},
+             "model": "uthina_laberii", "photo": True},
             {"id": "laberii-baths", "name": "ラベリイ家の浴場", "la": "Thermae Laberiorum", "kind": "baths",
              "wikidata": "Q42600313",
              "desc": "ラベリイ家の邸宅の南にある浴場（Wikidata の登録名による）。",
@@ -277,6 +279,13 @@ SITES = {
         # come either from control points (similarity fit: shift, turn, scale, to monuments whose places are known)
         # or from "place": a point of the plan put on a known spot, with the plan's up direction and its scale.
         "overlays": [{
+            # the 3D model from above (scripts/capitol_top.mjs), 300 m across, north up, its middle at the model's origin
+            "id": "capitolium", "file": "uthina_capitolium_top.png", "building": "capitolium",
+            "title": "カピトリウムとフォルムの復元（3Dモデルを真上から見た図）",
+            "corners": [[10.170897, 36.6059761], [10.174254, 36.6059761], [10.174254, 36.6032721], [10.170897, 36.6032721]], "legend": [],
+            "note": ("J.-C. ゴルヴァンの平面図・立面図と俯瞰の再現図による3Dモデル。神殿は縮尺付きの平面図を衛星写真の遺構に重ねて置いた（誤差は約2m）。"
+                     "フォルムとバシリカは再現図から測ったもので、数m以上の誤差がある。東の貯水槽の輪郭は OpenStreetMap による。"),
+        }, {
             "id": "driant", "file": "uthina_driant.png",
             "title": "ウドナ遺跡平面図（大尉ドリアン実測）",
             "cite": ("Plan des ruines d'Oudna, relevé de M. le capitaine Driant. Atlas archéologique de la Tunisie au 1/50 000, "
@@ -924,19 +933,20 @@ def build(key, site):
            "center": site["center"], "zoom": site["zoom"], "intro": site["intro"], "intro_src": site["intro_src"],
            "buildings": buildings, "unlocated": unloc, **({"survey": site["survey"]} if site.get("survey") else {}),
            "overlays": [{**{k: v for k, v in o.items() if k not in ("frame", "page_png", "place", "control")},
-                         **(place_overlay(o) if "place" in o else fit_overlay(o))} for o in site.get("overlays", [])], "inscriptions": city_inscr, "finds": city_finds,
+                         **({} if "corners" in o else place_overlay(o) if "place" in o else fit_overlay(o))} for o in site.get("overlays", [])], "inscriptions": city_inscr, "finds": city_finds,
            "features": {"type": "FeatureCollection", "features": feats},
            "sources": ["建物の輪郭：© OpenStreetMap contributors（ODbL）", "建物と出土物の記録：Wikidata（CC0）",
                        "碑文：LIRE v3.0（CC BY 4.0, doi:10.5281/zenodo.8431452）、本文は EDCS / EDH",
                        "説明：" + "、".join(site["intro_src"])]
-                      + [f"古い平面図：{o['cite']}（スキャン：{o['scan']}）" for o in site.get("overlays", [])]
+                      + [f"古い平面図：{o['cite']}（スキャン：{o['scan']}）" for o in site.get("overlays", []) if "scan" in o]
                       + ([f"ローマ時代の都市図：{DRC_CITE}"] if site.get("drc") else [])
                       + ([f"周辺の遺跡：{site['survey']['cite']}"] if site.get("survey") else [])
                       + ([f"市壁と区域の位置：{site['plan_cite']} を OpenStreetMap に合わせて書き起こし（図そのものは載せていない）"] if site.get("plan") else [])}
     dst = ROOT / "web" / "data" / "sites"
     dst.mkdir(parents=True, exist_ok=True)
     for o in site.get("overlays", []):
-        overlay_image(key, o)
+        if "scan" in o:
+            overlay_image(key, o)
     if site.get("drc"):   # in a file of its own, loaded with the page
         fc, counts = drc_layers(raw / site["drc"])
         # structures that belong to a building of the list: tied both ways; a building with no outline of its own

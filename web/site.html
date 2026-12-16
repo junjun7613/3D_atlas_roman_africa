@@ -35,7 +35,7 @@
   ul.blist li:hover { background: #2e261c; }
   ul.blist li .n { margin-left: auto; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
   .pill { display: inline-block; padding: 0 6px; border-radius: 8px; background: #3a2e1c; color: var(--accent); font-size: 11px; margin-left: 4px; }
-  .model-btn { display: inline-block; margin: 4px 0 8px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent);
+  .model-btn { display: inline-block; margin: 10px 0 8px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent);
     text-decoration: none; font-size: 13px; }
   .model-btn:hover { background: #3a2e1c; }
   .back2 { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 10px 0 0; font-size: 12.5px; }
@@ -69,7 +69,7 @@
   dl.f { display: grid; grid-template-columns: 74px 1fr; gap: 4px 10px; font-size: 12.5px; margin: 8px 0; }
   dl.f dt { color: var(--muted); } dl.f dd { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
   .en { font-family: "Palatino", "Georgia", serif; font-size: 13.5px; line-height: 1.6; }
-  footer { border-top: 1px solid var(--line); padding: 8px 18px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  footer { border-top: 1px solid var(--line); padding: 8px 18px; flex: none; max-height: 22vh; overflow-y: auto; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
   .maplibregl-popup-content { background: var(--panel); color: var(--text); font-size: 12.5px; padding: 6px 10px; border: 1px solid var(--line); }
   .maplibregl-popup-tip { display: none; }
   /* Phones and tablets: sheet.js */
@@ -379,7 +379,7 @@ function drcApply() {
   }
 }
 async function drcLoad(color) {
-  const fc = await (await fetch(`data/sites/${S.drc.file}`)).json();
+  const fc = await (await fetch(`data/sites/${S.drc.file}`, { cache: "no-cache" })).json();
   for (const f of fc.features) if (f.properties.L === "conj" || f.properties.L === "wall" && f.properties.ev !== "confirmed" && f.properties.ev !== "field evidence") f.properties.dash = 1;   // placed on limited evidence: dashed
   DRC.data = fc;
   map.addSource("drc", { type: "geojson", data: fc });
@@ -432,13 +432,13 @@ function showDrc(f) {
 const ov = { on: {}, opacity: 0.85 };
 function overlayHtml(list = S.overlays || []) {
   if (!list.length) return "";
-  return `<h2>古い平面図を重ねる</h2>` + list.map(o => `
+  return `<h2>${list.every(o => o.note) ? "復元図を重ねる" : "平面図を重ねる"}</h2>` + list.map(o => `
     <label class="ovrow"><input type="checkbox" data-ov="${o.id}" ${ov.on[o.id] ? "checked" : ""}> ${esc(o.title)}</label>
     <div class="ovbody" ${ov.on[o.id] ? "" : "hidden"}>
       <label class="ovrow">濃さ <input type="range" min="0.2" max="1" step="0.05" value="${ov.opacity}" data-op="${o.id}"></label>
       ${o.legend.length ? `<div class="legend2">${o.legend.map(([k, t]) => `<div><b>${esc(k)}</b>${esc(t)}</div>`).join("")}</div>` : ""}
-      <p class="note">${esc(o.cite)}。スキャン：${esc(o.scan)}。紙の白を透明にして重ねている。位置合わせ：${esc(o.how)}
-      ${o.residual_m ? `基準点のずれ ${Object.values(o.residual_m).join("・")} m、縮尺 ${o.m_per_px} m/画素（図の目盛りでは ${o.scale_bar_m_per_px.toFixed(3)}）。` : ""}</p>
+      <p class="note">${o.note ? esc(o.note) : `${esc(o.cite)}。スキャン：${esc(o.scan)}。紙の白を透明にして重ねている。位置合わせ：${esc(o.how)}
+      ${o.residual_m ? `基準点のずれ ${Object.values(o.residual_m).join("・")} m、縮尺 ${o.m_per_px} m/画素（図の目盛りでは ${o.scale_bar_m_per_px.toFixed(3)}）。` : ""}`}</p>
     </div>`).join("");
 }
 function setOverlay(id, on) {
@@ -457,9 +457,10 @@ function showBuilding(id) {
     <button class="back2" id="ov">← ${esc(S.title_ja)}の概要</button>
     <h3>${esc(b.name)}</h3>
     <span class="kind"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.kind_ja)}${b.la ? ` · <i>${esc(b.la)}</i>` : ""}${b.date ? ` · ${esc(b.date)}` : ""}</span>
+    ${b.model ? `<div><a class="model-btn" href="${b.model_page || "model.html"}?site=${encodeURIComponent(key)}&b=${encodeURIComponent(b.id)}" target="_blank" rel="noopener">3Dモデルを開く ↗</a></div>` : ""}
+    ${b.photo ? `<div><a class="model-btn" href="photo.html?site=${encodeURIComponent(key)}&b=${encodeURIComponent(b.id)}" target="_blank" rel="noopener">写実版を見る（360°画像） ↗</a></div>` : ""}
     ${b.img ? `<div class="photo"><a href="${filePage(b.img)}" target="_blank" rel="noopener"><img src="${thumb(b.img, 640)}" alt=""></a><a href="${filePage(b.img)}" target="_blank" rel="noopener">写真：Wikimedia Commons（作者・ライセンスはリンク先）↗</a></div>` : ""}
     <p>${esc(b.desc)}</p>
-    ${b.model ? `<a class="model-btn" href="model.html?site=${encodeURIComponent(key)}&b=${encodeURIComponent(b.id)}" target="_blank" rel="noopener">3Dモデルを開く ↗</a>` : ""}
     <div class="src">出典：${b.src.map(esc).join("、")}${b.wikidata ? ` · <a style="color:var(--accent)" href="https://www.wikidata.org/wiki/${b.wikidata}" target="_blank" rel="noopener">Wikidata ${b.wikidata} ↗</a>${b.wd_label ? `（${esc(b.wd_label)}）` : ""}` : ""}</div>
     <div class="src">形：${b.outline ? esc(b.outline) + (b.outline.startsWith("OSM") ? " の遺構の図形" : "") : b.op ? "専門家が指定した位置" : "輪郭の記録なし（Wikidata の位置）"}</div>
     ${EDIT.credit(b.edits)}
@@ -498,7 +499,7 @@ function setSelected(id) {
 
 async function main() {
   document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "説明・一覧" });
-  S = await (await fetch(`data/sites/${key}.json`)).json();
+  S = await (await fetch(`data/sites/${key}.json`, { cache: "no-cache" })).json();
   await EDIT.init();
   applySiteOps(await EDIT.ops(`site-${key}`));
   EDIT.widget(document.getElementById("edit-login"));

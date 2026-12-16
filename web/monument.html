@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3Dモデル · Roman West 3D Atlas</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #1b1712; --panel: rgba(32, 27, 21, 0.95); --line: #4a3f31;
+    --text: #efe6d6; --muted: #b3a58e; --accent: #d9a441; --plan: #7f9bb3; --conj: #d9803f;
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+  #view { position: absolute; inset: 0 400px 0 0; }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #view canvas:active { cursor: grabbing; }
+  aside { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; background: var(--panel); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; }
+  header { padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+  header a.back { color: var(--accent); font-size: 12px; text-decoration: none; }
+  header a.back:hover { text-decoration: underline; }
+  h1 { font: 600 20px/1.25 "Palatino", "Georgia", serif; margin: 6px 0 0; }
+  h1 small { display: block; font: 12px/1.5 "Hiragino Sans", system-ui, sans-serif; color: var(--muted); margin-top: 2px; }
+  #body { overflow-y: auto; padding: 4px 18px 20px; flex: 1; }
+  h2 { font-size: 11px; letter-spacing: .1em; color: var(--muted); margin: 16px 0 6px; font-weight: 600; }
+  p { font-size: 13px; line-height: 1.7; margin: 6px 0; }
+  .note { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .seg { display: inline-flex; margin-left: auto; }
+  .seg button { background: #2a231a; color: var(--text); border: 1px solid var(--line); padding: 2px 8px; font-size: 12px; cursor: pointer; }
+  .seg button + button { border-left: none; }
+  .seg button:first-child { border-radius: 5px 0 0 5px; } .seg button:last-child { border-radius: 0 5px 5px 0; }
+  .seg button.on { color: var(--accent); border-color: var(--accent); }
+  .val { font-size: 12px; color: var(--accent); min-width: 4.5em; text-align: right; }
+  .row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 5px 0; cursor: pointer; }
+  .row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .row input[type=checkbox] { accent-color: var(--accent); }
+  .views { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .views button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 4px 9px; font-size: 12.5px; cursor: pointer; }
+  .views button:hover { border-color: var(--accent); color: var(--accent); }
+  #plan { position: relative; background: #ebe2cf; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: crosshair; }
+  #plan img { display: block; width: 100%; user-select: none; -webkit-user-drag: none; }
+  #plan svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,.4); vertical-align: -1px; margin-right: 4px; }
+  dl.f { display: grid; grid-template-columns: 92px 1fr; gap: 5px 10px; font-size: 12.5px; margin: 8px 0; }
+  dl.f dt { color: var(--muted); } dl.f dd { margin: 0; line-height: 1.55; }
+  #msg { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); color: var(--muted); font-size: 14px; }
+  #hint { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: var(--muted); background: rgba(27,23,18,.75); padding: 4px 8px; border-radius: 5px; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.8); box-shadow: 0 0 2px #000; pointer-events: none; }
+  footer { max-height: 110px; overflow-y: auto; flex: none; border-top: 1px solid var(--line); padding: 8px 18px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  /* Phones and tablets: sheet.js; a stick to walk with and a way back to the view from above */
+  html.sheet #view { inset: 0 0 var(--peek) 0; } html.side.small #view { right: var(--aw); } html.folded #view { right: 0 !important; }
+  #stick, #up { display: none; }
+  html.touch #stick { display: block; position: absolute; left: 18px; bottom: 18px; width: 116px; height: 116px; border-radius: 50%; background: rgba(27,23,18,.38); border: 2px solid rgba(239,230,214,.45);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #stick::after { content: "歩く"; position: absolute; left: 0; right: 0; top: -22px; text-align: center; font-size: 11px; color: #fff; text-shadow: 0 0 4px #000; }
+  #stick i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(239,230,214,.75); box-shadow: 0 1px 5px rgba(0,0,0,.4); }
+  html.touch #up:not([hidden]) { display: block; position: absolute; left: 12px; top: 12px; min-height: 42px; padding: 0 16px; border-radius: 21px; background: var(--panel); color: var(--accent); border: 1px solid var(--accent); font: inherit; font-size: 13.5px; }
+  html.touch #hint { left: 150px; right: auto; margin-right: 12px; bottom: 18px; transition: opacity .6s; pointer-events: none; }
+  html.touch #hint.old { opacity: 0; }
+  html.touch .keys { display: none; } html:not(.touch) .fingers { display: none; }
+  #plan { background: #b9a88a; } #plan img { aspect-ratio: 1; }
+  .seg { margin: 4px 0; display: flex; } .seg button { flex: 1; padding: 6px 8px; line-height: 1.4; }
+  #place a { color: var(--accent); }
+  #inscr .item { border-top: 1px solid var(--line); padding: 7px 0; font-size: 12.5px; line-height: 1.6; } #inscr .item b { display: block; } #inscr .txt { font-family: Georgia, "Times New Roman", serif; color: #f3e3c2; margin: 3px 0; overflow-wrap: anywhere; }
+  #inscr .note { margin: 3px 0; } #inscr a { color: var(--accent); margin-right: 8px; } #inscr button { background: #2a231a; color: var(--accent); border: 1px solid var(--accent); border-radius: 5px; padding: 4px 9px; font-size: 12.5px; cursor: pointer; margin: 3px 0; }
+  html.touch #inscr button { padding: 10px 14px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+               "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js" } }
+</script>
+</head>
+<body>
+<div id="view"><div id="msg">読み込み中…</div><div id="hint"></div><div id="cross" hidden></div><div id="stick" aria-label="歩く"><i></i></div><button id="up" type="button" hidden>↑ 俯瞰に戻る</button></div>
+<aside>
+  <header><a class="back" id="back" href="site.html">← 詳細マップ</a><h1 id="title"></h1></header>
+  <div id="body">
+    <h2>神殿の復元案</h2>
+    <div class="seg" id="variant"><button data-g="view" class="on">再現図の案</button><button data-g="plan">平面図・立面図の案</button></div>
+    <div class="note" id="variant-note"></div>
+    <h2>上から見た図（選んだ場所に立つ。上が北）</h2>
+    <div id="plan"><img id="plan-img" alt=""><svg id="plan-svg"></svg></div>
+    <h2>視点</h2>
+    <div class="note fingers">左下の丸を倒した向きに歩く（いっぱいに倒すと早足）。画面をなぞると見回し、2本指で拡大。俯瞰で床を2回続けてタップすると、そこに立つ</div>
+    <div class="note keys">W A S D（矢印キー）で歩く。Shift で早足。俯瞰で床をダブルクリックすると、そこに立つ。立っているときに画面をクリックすると、マウスだけで見回せる（Esc で戻る）</div>
+    <div class="views" id="views"></div>
+    <div id="inscr" hidden></div>
+    <h2>表示</h2>
+    <label class="row"><input type="checkbox" id="t-town" checked> まわりの町並み（想像）</label>
+    <label class="row"><input type="checkbox" id="t-statues" checked> 像（推定）</label>
+    <label class="row"><input type="checkbox" id="t-osm"> 今の遺跡の輪郭（OpenStreetMap）を重ねる</label><label class="row"><input type="checkbox" id="t-lines"> 地面の等高線（標高5mごと）</label>
+    <h2>今の地図で見る</h2>
+    <div class="note" id="place"></div>
+    <h2>日付と時刻</h2>
+    <label class="row">日付 <input type="range" id="day" min="1" max="365" step="1" value="105"> <span id="day-l" class="val"></span></label>
+    <label class="row">時刻 <input type="range" id="hour" min="0" max="24" step="0.1" value="10"> <span id="hour-l" class="val"></span></label>
+    <div class="note" id="sun-l"></div>
+    <div class="views"><button id="play">▶ 時間を進める</button><button data-t="9">朝</button><button data-t="12">正午</button><button data-t="dusk">日没</button></div>
+    <h2>このモデルについて</h2>
+    <div id="about"></div>
+  </div>
+  <footer id="foot"></footer>
+</aside>
+<script src="sheet.js"></script>
+<script type="module">
+// A monument out of doors, walked round and into (web/model.html is for a house, with its rooms and floors).
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { masonry, limestonePicture } from "./stone.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { computeBoundsTree, acceleratedRaycast } from "three-mesh-bvh";
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "capitolium";
+$("back").href = `site.html?site=${encodeURIComponent(key)}`;
+const EYE = 1.6;
+document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "視点・設定" });
+
+// Scene: x east, y up (0: the forum's paving), z south; metres.
+const host = $("view"), hint = $("hint");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+host.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xc9d6df); scene.fog = new THREE.Fog(0xc9d6df, 700, 42000);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2500);
+camera.rotation.order = "YXZ";
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2 - 0.02; controls.minDistance = 3; controls.maxDistance = 900;
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
+sun.castShadow = true; sun.shadow.mapSize.setScalar(SHEET.small ? 2048 : 4096);
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.06;
+scene.add(sun, sun.target);
+// The land to the horizon, the sky and the stars (layer 1) are drawn first, by a camera that sees far; the near scene over them.
+const farCam = new THREE.PerspectiveCamera(50, 1, 40, 60000); farCam.layers.set(1); renderer.autoClear = false;
+function draw() {
+  farCam.fov = camera.fov; farCam.aspect = camera.aspect; farCam.updateProjectionMatrix(); farCam.position.copy(camera.position); farCam.quaternion.copy(camera.quaternion);
+  const bg = scene.background; renderer.shadowMap.autoUpdate = false; renderer.render(scene, farCam);
+  scene.background = null; renderer.clearDepth(); renderer.shadowMap.autoUpdate = true; renderer.render(scene, camera); scene.background = bg;
+}
+
+// The sun from the date and the time of day (local solar time, as a sundial at Uthina shows it): its declination
+// with the obliquity of about AD 200 (23.7°), its hour angle, at the site's latitude. Dates by our calendar, for
+// the season.
+const RAD = Math.PI / 180;
+let LAT = 36.61;
+const sunAt = { az: 180, el: 45, day: 105, hour: 14, rise: 6, set: 18 };
+function solar(day, hour) {
+  const dec = 23.7 * RAD * Math.sin(2 * Math.PI * (284 + day) / 365), H = 15 * (hour - 12) * RAD, phi = LAT * RAD;
+  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.sin(phi) * Math.cos(H));
+  const h0 = Math.acos(Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(dec)))) / RAD / 15;
+  return { el: el / RAD, az: (az / RAD + 360) % 360, rise: 12 - h0, set: 12 + h0 };
+}
+const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const dateOf = day => { let m = 0; while (day > MONTHS[m]) day -= MONTHS[m++]; return `${m + 1}月${day}日`; };
+const hm = h => `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.round(h % 1 * 60) % 60).padStart(2, "0")}`;
+// The Roman hours: the daylight in twelve hours from sunrise, the night in four watches (vigiliae) from sunset.
+function romanHour(h, rise, set) {
+  if (h >= rise && h < set) return `昼の第${Math.floor((h - rise) / ((set - rise) / 12)) + 1}時`;
+  const n = (h - set + 24) % 24, len = 24 - (set - rise);
+  return `夜の第${Math.min(4, Math.floor(n / (len / 4)) + 1)}夜警時（vigilia）`;
+}
+
+// Day, dusk and night: the sky, the daylight from it, the sun's colour low down, a faint moonlight (a constant
+// light, without the moon's phases), the lamps lit from dusk; stars.
+const hemi = new THREE.HemisphereLight(0xe8eef2, 0xb09878, 1.25), amb = new THREE.AmbientLight(0xfff4e6, 0.45);
+const moon = new THREE.DirectionalLight(0x9fb4d8, 0); moon.position.set(-40, 70, 30);
+scene.add(hemi, amb, moon);
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const COL = { day: new THREE.Color(0xd0dbe2), dusk: new THREE.Color(0xe2a17a), night: new THREE.Color(0x0f1a2e) };
+const stars = (() => {
+  const g = new THREE.BufferGeometry(), p = [];
+  let seed = 3; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1400; i++) {
+    const u = r() * 2 * Math.PI, v = Math.asin(0.05 + 0.95 * r()), R = 900;
+    p.push(Math.cos(v) * Math.cos(u) * R, Math.sin(v) * R, Math.cos(v) * Math.sin(u) * R);
+  }
+  g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
+  m.visible = false; scene.add(m); return m;
+})();
+// the sky: a dome, from the colour at the horizon to that at the zenith
+const SKY = { day: [0x86a9c6, 0xd0dbe2], dusk: [0x34426a, 0xe2a17a], night: [0x040814, 0x0f1a2e] };
+const dome = new THREE.Mesh(new THREE.SphereGeometry(950, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } },
+  vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 uZen, uHor; varying vec3 vP; void main() { float h = clamp(normalize(vP).y, 0.0, 1.0);
+    gl_FragColor = vec4(mix(uHor, uZen, pow(h, 0.55)), 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`,
+}));
+dome.renderOrder = -1; scene.add(dome);
+for (const o of [dome, stars]) o.layers.set(1);
+for (const o of [sun, hemi, amb, moon]) o.layers.enable(1);
+const lightState = { amb: new THREE.Color(), ceil: new THREE.Color(), sky: new THREE.Color(), sun: new THREE.Color(), lamps: 0 };
+const lampHooks = [];
+function setLight(el) {
+  const d = sm(-6, 10, el), s = sm(-1, 6, el), night = 1 - sm(-8, 1, el);
+  sun.intensity = 2.6 * s;
+  sun.color.set(0xff8a48).lerp(new THREE.Color(0xfff0d8), sm(2, 30, el));
+  hemi.intensity = 0.06 + 1.19 * d;
+  hemi.color.set(0x44557d).lerp(new THREE.Color(0xe8eef2), d);
+  hemi.groundColor.set(0x17140f).lerp(new THREE.Color(0xb09878), d);
+  amb.intensity = 0.025 + 0.425 * d;
+  moon.intensity = 0.22 * night;
+  const bg = COL.night.clone().lerp(COL.dusk, sm(-12, -2, el)).lerp(COL.day, sm(0, 14, el));
+  scene.background.copy(bg); scene.fog.color.copy(bg);
+  const mixC = i => new THREE.Color(SKY.night[i]).lerp(new THREE.Color(SKY.dusk[i]), sm(-12, -2, el)).lerp(new THREE.Color(SKY.day[i]), sm(0, 14, el));
+  dome.material.uniforms.uZen.value.copy(mixC(0)); dome.material.uniforms.uHor.value.copy(mixC(1));
+  dome.position.copy(camera.position);
+  stars.visible = el < -3; stars.material.opacity = 1 - sm(-12, -3, el);
+  renderer.toneMappingExposure = 1.05 + 0.45 * (1 - d);
+  lightState.lamps = 1 - sm(-4, 4, el);
+  // for the water's own shading
+  lightState.amb.setRGB(0.46, 0.5, 0.53).multiplyScalar(0.06 + 0.94 * d).add(new THREE.Color(0.13, 0.07, 0.03).multiplyScalar(lightState.lamps));
+  lightState.ceil.setRGB(0.34, 0.29, 0.23).multiplyScalar(0.05 + 0.95 * d).add(new THREE.Color(0.10, 0.055, 0.025).multiplyScalar(lightState.lamps));
+  lightState.sky.copy(bg);
+  lightState.sun.copy(sun.color).multiplyScalar(s);
+  for (const f of lampHooks) f();
+}
+function setTime(day = sunAt.day, hour = sunAt.hour) {
+  const S_ = solar(day, hour);
+  Object.assign(sunAt, { day, hour }, S_);
+  const a = S_.az * RAD, e = Math.max(S_.el, -10) * RAD, r = 100;
+  shade.dir.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
+  setLight(S_.el);
+  document.getElementById("day").value = day; document.getElementById("hour").value = hour;
+  document.getElementById("day-l").textContent = dateOf(day);
+  document.getElementById("hour-l").textContent = hm(hour);
+  document.getElementById("sun-l").textContent = S_.el > -0.8
+    ? `太陽の高さ ${S_.el.toFixed(0)}°、方位 ${S_.az.toFixed(0)}°（北から時計回り）。${romanHour(hour, S_.rise, S_.set)}。日の出 ${hm(S_.rise)}、日の入り ${hm(S_.set)}`
+    : `夜（太陽は地平線の下 ${(-S_.el).toFixed(0)}°）。${romanHour(hour, S_.rise, S_.set)}`;
+}
+document.getElementById("day").oninput = e => setTime(+e.target.value, undefined);
+document.getElementById("hour").oninput = e => setTime(undefined, +e.target.value);
+const playing = { on: false };
+document.getElementById("play").onclick = e => { playing.on = !playing.on; e.target.textContent = playing.on ? "■ 止める" : "▶ 時間を進める"; };
+document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
+  const t = b.dataset.t; setTime(undefined, t === "dusk" ? sunAt.set + 0.35 : +t);
+});
+
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(host); resize();
+
+// Two ways of looking: from above, round a point ("orbit"), and at eye level ("stand").
+const look = { mode: "orbit", yaw: 0, pitch: 0, drag: null, keys: new Set(), ready: false, moved: false, floor: 0, stick: [0, 0] };
+const locked = () => document.pointerLockElement === renderer.domElement;
+let hintT; const say = t => { hint.textContent = t; hint.classList.remove("old"); clearTimeout(hintT); if (SHEET.touch) hintT = setTimeout(() => hint.classList.add("old"), 7000); };
+function standHint() {
+  say(SHEET.touch ? "左下の丸で歩く・なぞって見回す・2本指で拡大" : locked() ? "マウスで見回す・W A S D で歩く・Shift で早足・Esc で終わる"
+    : "W A S D（矢印キー）で歩く・Shift で早足・ドラッグで見回す・クリックするとマウスだけで見回す・ホイールで拡大");
+}
+// The sun's shadows: sharp round the walker, over the whole from above.
+function shade() {
+  const stand = look.mode === "stand", c = stand ? camera.position : new THREE.Vector3(5, 0, 5), r = stand ? 55 : 150, k = sun.shadow.camera;
+  const s = `${stand}${Math.round(c.x / 12)},${Math.round(c.z / 12)}`;
+  if (s !== shade.s) { shade.s = s; shade.c = c.clone(); k.left = k.bottom = -r; k.right = k.top = r; k.near = 1; k.far = 700; k.updateProjectionMatrix(); }
+  sun.target.position.copy(shade.c); sun.position.copy(shade.c).add(shade.dir.clone().multiplyScalar(350));
+}
+shade.dir = sun.position.clone().normalize();
+// (a chosen spot facing a wall close by: turned to where it is open)
+function openYaw(x, y, z, yaw) {
+  const far = a => cast(new THREE.Vector3(x, y + 1.2, z), new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a)), 60)[0]?.distance ?? 60;
+  if (far(yaw) > 5) return yaw;
+  let best = yaw, d = 0; for (let i = 0; i < 24; i++) { const a = yaw + i * Math.PI / 12, f = far(a); if (f > d + 0.5) { d = f; best = a; } }
+  return best;
+}
+function stand(x, y, z, yaw = look.yaw, pitch = 0) {
+  look.mode = "stand"; controls.enabled = false; $("up").hidden = false;
+  look.yaw = yaw; look.pitch = pitch; look.floor = y; camera.position.set(x, y + EYE, z);
+  camera.fov = 65; camera.updateProjectionMatrix(); standHint(); drawMarker();
+}
+function orbit(p, t) {
+  look.mode = "orbit"; controls.enabled = true; $("up").hidden = true;
+  if (locked()) document.exitPointerLock();
+  camera.fov = 45; camera.updateProjectionMatrix();
+  camera.position.set(...p); controls.target.set(...t); controls.update();
+  say(SHEET.touch ? "なぞって回転・2本指で拡大と移動・2回タップした所に立つ" : "ドラッグで回転・右ドラッグで移動・ホイールで拡大・ダブルクリックした所に立つ");
+  drawMarker();
+}
+const cv = renderer.domElement;
+// (one finger or the mouse turns the view, two fingers narrow or widen it)
+const fingers = new Map();
+function grab() {
+  const P = [...fingers.values()];
+  look.drag = P.length === 1 ? [...P[0], look.yaw, look.pitch] : null;
+  look.pinch = P.length === 2 ? [Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]), camera.fov] : null;
+}
+cv.addEventListener("pointerdown", e => { if (look.mode !== "stand" || locked()) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); grab(); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (look.mode !== "stand") return;
+  const k = (camera.fov * Math.PI / 180) / cv.clientHeight;   // a pixel's angle
+  if (locked()) {
+    look.yaw -= e.movementX * k * 1.5; look.pitch = Math.max(-1.3, Math.min(1.3, look.pitch - e.movementY * k * 1.5));
+    look.moved = true; return;
+  }
+  if (!fingers.has(e.pointerId)) return;
+  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (look.pinch) {
+    const [a, b] = [...fingers.values()];
+    camera.fov = Math.max(25, Math.min(90, look.pinch[1] * look.pinch[0] / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); camera.updateProjectionMatrix(); return;
+  }
+  if (!look.drag) return;
+  look.yaw = look.drag[2] + (e.clientX - look.drag[0]) * k;
+  look.pitch = Math.max(-1.3, Math.min(1.3, look.drag[3] + (e.clientY - look.drag[1]) * k));
+});
+for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => { fingers.delete(e.pointerId); grab(); drawMarker(); });
+cv.addEventListener("wheel", e => {
+  if (look.mode !== "stand") return;
+  e.preventDefault();
+  camera.fov = Math.max(25, Math.min(90, camera.fov * Math.exp(e.deltaY * 0.001))); camera.updateProjectionMatrix();
+}, { passive: false });
+document.addEventListener("pointerlockchange", () => {
+  document.getElementById("cross").hidden = !locked(); look.drag = null;
+  if (look.mode === "stand") standHint();
+});
+// (by the key's place, so that they work with a Japanese input method on and on other layouts)
+const WALK = { KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r" };
+addEventListener("keydown", e => {
+  const k = WALK[e.code];
+  if (!k || e.metaKey || e.ctrlKey || e.altKey || !look.ready) return;
+  // (the sliders keep the arrow keys)
+  if (e.code.startsWith("Arrow") && e.target.closest?.("input[type=range], select")) return;
+  e.preventDefault(); look.keys.add(k); toFeet();
+});
+// From above to one's feet, near the point the view turns about
+function toFeet() {
+  if (look.mode !== "orbit") return;
+  const d = new THREE.Vector3(); camera.getWorldDirection(d);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), h = Math.hypot(d.x, d.z) > 0.1 ? d : up;
+  for (let r = 0; r < 14; r += 1.5) for (let a = 0; a < 6.28; a += r ? 0.8 : 7) {
+    const x = controls.target.x + r * Math.cos(a), z = controls.target.z + r * Math.sin(a), y = placeAt(x, z);
+    if (y !== null && clear(x, y, z)) return stand(x, y, z, Math.atan2(-h.x, -h.z));
+  }
+}
+// The stick: pushed from its middle, the way and the pace (its full reach a quick step).
+{
+  const st = document.getElementById("stick"), knob = st.firstElementChild; let id = null;
+  const move = e => {
+    const r = st.getBoundingClientRect(), R = r.width / 2 - 12; let x = (e.clientX - r.left - r.width / 2) / R, y = (e.clientY - r.top - r.height / 2) / R;
+    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    knob.style.transform = `translate(${x * R}px, ${y * R}px)`; look.stick = l < 0.12 ? [0, 0] : [x, -y];
+  };
+  const stop = e => { if (e && e.pointerId !== id) return; id = null; look.stick = [0, 0]; knob.style.transform = ""; };
+  st.addEventListener("pointerdown", e => { if (id !== null || !look.ready) return; id = e.pointerId; st.setPointerCapture(id); e.preventDefault(); toFeet(); move(e); });
+  st.addEventListener("pointermove", e => { if (e.pointerId === id) move(e); });
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) st.addEventListener(t, stop);
+  st.addEventListener("contextmenu", e => e.preventDefault());
+  addEventListener("blur", () => stop());
+}
+addEventListener("keyup", e => { look.keys.delete(WALK[e.code]); });
+for (const ev of ["keydown", "keyup"]) addEventListener(ev, e => { look.fast = e.shiftKey; });
+addEventListener("blur", () => look.keys.clear());
+
+
+// The model: its groups, the materials' textures (drawn here, in metres on each face: the script's UVs)
+const S = await (await fetch(`data/sites/${key}.json`, { cache: "no-cache" })).json();
+const b = S.buildings.find(x => x.id === bid);
+if (!b?.model) { $("msg").textContent = "この建物の3Dモデルはありません"; throw new Error("no model"); }
+document.title = `${b.name} · 3Dモデル`;
+$("title").innerHTML = `${esc(b.name)}<small>${esc(S.title_ja)} · ${b.la ? `<i>${esc(b.la)}</i> · ` : ""}3Dモデル（試作）</small>`;
+const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/"));
+const gltf = await loader.parseAsync(await (await fetch(`data/sites/${b.model}.glb`, { cache: "no-cache" })).arrayBuffer(), "data/sites/");
+const root = gltf.scene, X = root.userData; scene.add(root);
+LAT = X.origin_lonlat[1];
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, c) => a + (c - a) * rnd();
+function texture(metres, W, draw, H = W) {
+  const c = document.createElement("canvas"); c.width = W; c.height = H; draw(c.getContext("2d"), W, H);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / metres, 1 / (metres * H / W)); return t;
+}
+const grain = (g, W, H, n, dark = "90,70,45", a = 0.05) => { for (let i = 0; i < n; i++) { g.fillStyle = rnd() < 0.5 ? `rgba(${dark},${a * rnd()})` : `rgba(255,250,235,${a * rnd()})`; const r = rr(0.5, 5); g.fillRect(rnd() * W, rnd() * H, r, r); } };
+const blocks = (rows, cols, joint, vary) => (g, W, H) => {          // coursed blocks, every other row shifted by half
+  const h = H / rows, w = W / cols; g.fillStyle = joint; g.fillRect(0, 0, W, H);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    let k; const l = rr(1 - vary, 1), x = (i + (j % 2) / 2) * w, c = `rgb(${255 * l | 0},${255 * l * (1 - 0.02 * (k = rnd())) | 0},${255 * l * (1 - 0.07 * k) | 0})`;
+    g.fillStyle = c; for (const s of [0, -W]) g.fillRect(x + s + 1.5, j * h + 1.5, w - 3, h - 3);
+  }
+  grain(g, W, H, 9000);
+};
+const tiles = (g, W, H) => {                                        // flat tiles and the round ones over their joints
+  for (let i = 0; i < 8; i++) {
+    const w = W / 8, gr = g.createLinearGradient(i * w, 0, (i + 1) * w, 0);
+    for (const [p, c] of [[0, "#8d8580"], [0.08, "#d8cfc8"], [0.55, "#d8cfc8"], [0.62, "#5d5551"], [0.7, "#c9bfb8"], [0.8, "#fffaf5"], [0.92, "#b5aba4"], [1, "#5d5551"]]) gr.addColorStop(p, c);
+    g.fillStyle = gr; g.fillRect(i * w, 0, w, H);
+    for (let j = 0; j < 4; j++) { g.fillStyle = `rgba(${rnd() < 0.5 ? "60,25,15" : "255,220,190"},${rnd() * 0.2})`; g.fillRect(i * w, j * H / 4, w, H / 4); g.fillStyle = "rgba(40,20,15,.55)"; g.fillRect(i * w, (j + 1) * H / 4 - 3, w, 3); }
+  }
+  grain(g, W, H, 3000);
+};
+const plain = n => (g, W, H) => {          // (soft patches, drawn over the edges so that the picture repeats without a seam)
+  g.fillStyle = "#f4f1ea"; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) {
+    const X0 = rnd() * W, Y0 = rnd() * H, r = rr(20, 90), c = rnd() < 0.5 ? "150,125,95" : "255,255,250";
+    for (const x of [X0 - W, X0, X0 + W]) for (const y of [Y0 - H, Y0, Y0 + H]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},.05)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  }
+  grain(g, W, H, n);
+};
+const T_ = { ashlar: texture(4.8, 1024, blocks(8, 4, "#a3937c", 0.14)), stone: texture(4, 512, plain(6000)), stucco: texture(7, 512, plain(5000)), marble: texture(4.8, 1024, blocks(4, 3, "#d9d0c0", 0.035)), tile: texture(2.8, 512, tiles),
+  paving: texture(7.2, 1024, blocks(8, 6, "#9c8f7b", 0.12)), floor: texture(6, 1024, blocks(5, 5, "#b8afa0", 0.10)), wood: texture(2.4, 512, (g, W, H) => { blocks(8, 1, "#5a4a3c", 0.25)(g, W, H); }),
+  earth: texture(14, 1024, (g, W, H) => { plain(26000)(g, W, H); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${rnd() < 0.6 ? "96,104,58" : "120,95,60"},${rr(.1, .35)})`; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, rr(1, 6), rr(1, 5), rnd() * 3, 0, 7); g.fill(); } }) };
+T_.step = T_.stone; T_.riser = texture(0.29, 64, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); for (const [p, c] of [[0, "#fff"], [0.16, "#fff"], [0.2, "#8d8372"], [0.34, "#d8cfbf"], [1, "#efe8da"]]) gr.addColorStop(p, c); g.fillStyle = gr; g.fillRect(0, 0, W, H); }); T_.housetile = T_.tile; T_.house = T_.stucco; T_.terrace = T_.stone;
+const COLR = { stone: 0xd9ccb2, ashlar: 0xd6c19a, stucco: 0xe9dec8, marble: 0xebe4d6, tile: 0xb27a62, step: 0xe6dcc8, riser: 0xd3c5a9, paving: 0xd2c8b4, floor: 0xd8cfc0, wood: 0x7d5a3c, dark: 0x1c1714, earth: 0xb7a27c, house: 0xe3d5bb, housetile: 0xbd9078, terrace: 0xcbbca4, water: 0x4c7480 };
+// The stonework (stone.js): courses, lengths and joints in metres
+const STONE = {
+  ashlar: { course: 0.58, length: 1.15, uneven: 0.45, joint: 0.005, edge: 0.022, shades: 0.32, relief: 1 },
+  podium: { course: 0.435, length: 0.85, uneven: 0.4, joint: 0.003, edge: 0.014, shades: 0.26, relief: 0.8 },
+  dressed: { course: 0.58, length: 1.45, uneven: 0.2, joint: 0.002, edge: 0.009, shades: 0.17, relief: 0.5, roughness: 0.72 },
+  marble: { mode: "slabs", length: 2.1, uneven: 0.2, joint: 0.0015, edge: 0.006, shades: 0.08, relief: 0.4, roughness: 0.65 },
+  stone: { mode: "slabs", length: 1.5, uneven: 0.3, joint: 0.003, edge: 0.014, shades: 0.16, relief: 0.8 },
+  paving: { course: 0.9, length: 1.3, uneven: 0.6, joint: 0.005, edge: 0.02, shades: 0.28, relief: 0.75, roughness: 0.8 },
+  floor: { course: 0.75, length: 0.75, uneven: 0, shift: 0, joint: 0.002, edge: 0.007, shades: 0.2, relief: 0.35, roughness: 0.55 },
+  step: { mode: "steps", course: 0.29, length: 1.45, uneven: 0.4, joint: 0.003, edge: 0.014, shades: 0.17, relief: 0.8 },
+  base: { mode: "round", shades: 0, relief: 0.35, roughness: 0.62 },
+  terrace: { mode: "plain", shades: 0, relief: 0.5 }, house: { mode: "plaster", course: 0, length: 0, shades: 1, relief: 1 },
+  // lime plaster; "dado" painted red to 1.3 m above the floor (course: the floor's height, length: the dado's)
+  plaster: { mode: "plaster", course: 0, length: 0, shades: 1, relief: 0.8, roughness: 0.9 }, dado: { mode: "plaster", course: 0, length: 1.3, shades: 1, relief: 0.8, roughness: 0.82 },
+};
+STONE.riser = STONE.step; STONE.dadot = { ...STONE.dado, course: X.temple_floor };
+for (const [i, c] of [0xd9ccb2, 0xcdbf9f, 0xe0d5bf, 0xc9bda3].entries()) { STONE["block" + i] = { mode: "plain", shades: 0, relief: 1 }; COLR["block" + i] = c; }
+COLR.dressed = 0xe6dcc7; COLR.podium = COLR.stucco; COLR.plaster = COLR.dado = COLR.dadot = 0xf1e9db; COLR.mortar = 0x75674f; COLR.base = 0xe9e4d9; COLR.riser = COLR.step;
+// Contours, every 5 m of height above the sea (each fifth one stronger), drawn by the ground's material
+const contours = { value: 0 }, LAND = new THREE.MeshStandardMaterial({ vertexColors: true, map: T_.earth, roughness: 1 });
+LAND.onBeforeCompile = p => {
+  p.uniforms.uLines = contours; p.uniforms.uSea = { value: X.sea };
+  p.vertexShader = p.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.0)).xyz;");
+  p.fragmentShader = p.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt; uniform float uLines, uSea;").replace("#include <map_fragment>", `#include <map_fragment>
+    if (uLines > 0.0) {
+      float h = (vAt.y + uSea + dot(vAt.xz, vAt.xz) * 0.87 / 12742000.0) / 5.0, w = fwidth(h), five = step(abs(mod(h + 0.5, 5.0) - 0.5), 0.5);
+      float line = 1.0 - smoothstep(0.6, 1.4 + five, abs(fract(h - 0.5) - 0.5) / max(w, 1e-5));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.28, 0.12, 0.04), line * (0.45 + 0.3 * five) * (1.0 - smoothstep(0.15, 0.4, w)));
+    }`);
+};
+// The land: the ground's colour, greener on the slopes and in patches as of fields, the sea blue (the colours are guesses)
+function landColour(o) {
+  const P = o.geometry.attributes.position, N = o.geometry.attributes.normal, C = new Float32Array(P.count * 3), c = new THREE.Color(), hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const soft = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = sm(0, 1, x - i), g = sm(0, 1, y - j); return (hash(i, j) * (1 - f) + hash(i + 1, j) * f) * (1 - g) + (hash(i, j + 1) * (1 - f) + hash(i + 1, j + 1) * f) * g; };
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), r = Math.hypot(x, z), up = y + X.sea + r * r * 0.87 / 12742000, n = soft(x / 260, z / 260) * 0.5 + soft(x / 1500, z / 1500) * 0.5, k = 0.35 + 0.65 * sm(150, 900, r);
+    if (up < 0.8 && r > 6000) c.set(0x5d7f8e); else c.set(0xb7a27c).lerp(new THREE.Color(n > 0.5 ? 0x9a9a62 : 0xc0a878), Math.abs(n - 0.5) * 2.2 * k).lerp(new THREE.Color(0x6f7a4c), k * Math.min(0.8, sm(0.995, 0.93, N.getY(i)) * 0.8));
+    c.toArray(C, 3 * i);
+  }
+  o.geometry.setAttribute("color", new THREE.BufferAttribute(C, 3)); if (o.material.name === "land") o.layers.set(1);
+  o.material = LAND;
+}
+const MATS = {}, groups = {}, meshes = [];
+root.traverse(o => {
+  if (["forum", "view", "plan", "town", "ground"].includes(o.name)) groups[o.name] = o;
+  if (!o.isMesh) return;
+  if (o.material.name === "land") { landColour(o); return; }
+  const n = o.material.name, round = /_s$/.test(o.name), key = STONE[n] && round ? n + "_s" : n; o.castShadow = n !== "dark" && n !== "earth"; o.receiveShadow = true; o.userData.kind = n; meshes.push(o);
+  o.material = MATS[key] ??= STONE[n] ? masonry({ ...STONE[n], color: COLR[n] ?? COLR.stone, small: SHEET.small, ...(round ? { mode: "round" } : {}) }) : new THREE.MeshStandardMaterial({ color: COLR[n] ?? 0xcccccc, map: T_[n] || null, bumpMap: ["tile", "housetile", "ashlar", "paving"].includes(n) ? T_[n] : null, bumpScale: n.includes("tile") ? 3 : 1, roughness: n === "water" ? 0.08 : n === "marble" || n === "floor" ? 0.6 : 0.92, polygonOffset: n === "dark", polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  if (n === "earth") landColour(o);
+  o.geometry.computeBoundsTree();
+});
+root.updateMatrixWorld(true);
+// From the model's own axes (u to the temple's right, v to its back, height) to the scene
+const BR = X.bearing * RAD, at = (u, v, y = 0) => new THREE.Vector3(u * Math.cos(BR) + v * Math.sin(BR), y, u * Math.sin(BR) - v * Math.cos(BR));
+const yawOf = (u, v) => { const d = at(u, v); return Math.atan2(-d.x, -d.z); };
+const shown = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
+const solid = () => meshes.filter(shown);
+const ray = new THREE.Raycaster();
+const cast = (o, d, far = Infinity) => { ray.set(o, d); ray.far = far; return ray.intersectObjects(solid(), false); };
+const DOWN = new THREE.Vector3(0, -1, 0), UPW = new THREE.Vector3(0, 1, 0);
+const steep = h => h.face.normal.clone().transformDirection(h.object.matrixWorld).y;
+const ROOF = /tile|wood/;
+// The walker: the surface under the feet (no more than a step up, nor a drop of over 1.2 m), and a body of 30 cm
+// kept off what stands round it at the height of the shin and of the chest.
+function under(x, y, z, drop = 1.2) { const h = cast(new THREE.Vector3(x, y + 0.5, z), DOWN, 0.5 + drop)[0]; return h && steep(h) > 0.6 && !ROOF.test(h.object.userData.kind) ? h.point.y : null; }
+// The floor to stand on at a place seen from above: the first that is no roof and has room over it
+function placeAt(x, z, top = 100) {
+  for (const h of cast(new THREE.Vector3(x, top, z), DOWN)) if (steep(h) > 0.6 && !ROOF.test(h.object.userData.kind) && !cast(h.point.clone().addScaledVector(UPW, 0.05), UPW, 2)[0]) return h.point.y;
+  return null;
+}
+const DIRS = [...Array(12).keys()].map(i => new THREE.Vector3(Math.cos(i * Math.PI / 6), 0, Math.sin(i * Math.PI / 6)));
+const clear = (x, y, z, r = 0.5) => DIRS.every(d => !cast(new THREE.Vector3(x, y + 1, z), d, r)[0]);
+const BODY = 0.3;
+function walk(dx, dz) {
+  const p = camera.position, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.15)); let y = look.floor;
+  const go = (x, z) => {
+    for (let pass = 0; pass < 2; pass++) for (const h0 of [0.6, 1.4]) for (const d of DIRS) {
+      const h = cast(new THREE.Vector3(x, y + h0, z), d, BODY)[0];
+      if (h) { const N = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (N.dot(d) > 0) N.negate(); N.y = 0; if (N.lengthSq() > 0.01) { N.normalize(); const k = (BODY - h.distance) * Math.abs(N.dot(d)) + 1e-3; x += N.x * k; z += N.z * k; } }
+    }
+    const to = under(x, y, z); if (to === null || to > y + 0.45 || cast(new THREE.Vector3(x, to + 0.7, z), UPW, 0.9)[0]) return false;
+    if (Math.hypot(x - p.x, z - p.z) > 0.6) return false;
+    p.x = x; p.z = z; y = to; return true;
+  };
+  for (let i = 0; i < n; i++) { const a = dx / n, c = dz / n; if (!go(p.x + a, p.z + c) && !go(p.x + a, p.z) && !go(p.x, p.z + c)) break; }
+  return y;
+}
+
+// Statues on the bases: Polykleitos' Doryphoros stands for them (scripts/blender/doryphoros.py)
+const statues = new THREE.Group(); scene.add(statues);
+loader.loadAsync("data/sites/doryphoros.glb").then(g => {
+  const st = g.scene, box = new THREE.Box3().setFromObject(st), h = box.max.y - box.min.y, m = new THREE.MeshStandardMaterial({ color: 0x8a6a3c, metalness: 0.75, roughness: 0.42 });
+  st.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = o.receiveShadow = true; } });
+  for (let i = 0; i < X.statues.length; i += 4) {
+    const [u, v, y, H] = X.statues.slice(i, i + 4), s = st.clone(), G = new THREE.Group(); s.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2); G.add(s);
+    G.position.copy(at(u, v, y)); G.scale.setScalar(H / h); const to = v < -40 ? at(0, 1) : at(0, -1); G.rotation.y = Math.atan2(to.x, to.z); statues.add(G);
+  }
+});
+
+// The inscriptions found here, cut on statue bases (the model's) at places supposed for them: a field within a moulded
+// frame over most of the front, narrow capitals with a V-shaped cut, centred. What the editors restore is only drawn.
+const inscr = new THREE.Group(); scene.add(inscr);
+async function inscriptions() {
+  const res = await fetch(`data/sites/${b.model}_inscriptions.json`, { cache: "no-cache" }); if (!res.ok) return;
+  const data = await res.json(), list = data.panels.map(p => { const [u, v, w, d, h] = p.base; return { ...p, W: p.slab?.[0] ?? w - 0.2, H: p.slab?.[1] ?? h - 0.82, u, v: v - d / 2 - (p.slab ? 0.006 : 0), y: p.slab_at ?? 0.09 + h / 2, rec: (b.inscriptions || []).find(i => i.edh === p.edh) || {} }; });
+  try { document.fonts.add(await new FontFace("Cinzel", "url(https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5.2.5/files/cinzel-latin-500-normal.woff2)").load()); } catch { /* the system's own capitals */ }
+  const lime = limestonePicture(SHEET.small), faces = [];
+  for (const p of list) {
+    const k = Math.min(p.slab ? 5000 : 1400, (SHEET.small ? 1400 : 2400) / p.W), w = Math.round(p.W * k), h = Math.round(p.H * k);
+    const layer = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d", { willReadFrequently: true }); }, cut = layer(), drawn = layer();
+    const m = Math.min(0.03, p.W * 0.07) * k, sum = p.lines.reduce((a, l) => a + l[0], 0) * k, gap = Math.min((h - 2 * m - sum) / p.lines.length, 0.75 * sum / p.lines.length); let y = (h - sum - gap * (p.lines.length - 1)) / 2;
+    for (const [size, line] of p.lines) {
+      const px = size * k; for (const c of [cut, drawn]) c.font = `500 ${px / 0.7}px Cinzel, "Trajan Pro", "Times New Roman", serif`;
+      const runs = line.split(/(\[[^\]]*\])/).filter(Boolean).map(s => ({ kept: s[0] !== "[", s: s.replace(/[[\]]/g, "").replace(/—/g, "– – –").replace(/(?<=\p{L}) (?=\p{L})/gu, " · ") }));
+      for (const r of runs) r.w = cut.measureText(r.s).width;
+      const full = runs.reduce((a, r) => a + r.w, 0), f = Math.min(0.76, (w - 2 * m) / full); y += px;
+      for (const c of [cut, drawn]) { c.save(); c.translate((w - full * f) / 2, y); c.scale(f, 1); c.fillStyle = "#fff"; }
+      let x = 0; for (const r of runs) { (r.kept ? cut : drawn).fillText(r.s, x, 0); x += r.w; }
+      for (const c of [cut, drawn]) c.restore(); y += gap;
+    }
+    // the depth of the cut: the letters' shapes, softened to the middle of the strokes; its slopes as a normal map
+    const A = cut.getImageData(0, 0, w, h).data, B = drawn.getImageData(0, 0, w, h).data, n = w * h; let z = new Float32Array(n), t = new Float32Array(n); for (let i = 0; i < n; i++) z[i] = A[4 * i + 3] / 255;
+    const mask = z.slice(), R = Math.max(1, Math.round(sum / p.lines.length * 0.027));
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 0; j < h; j++) { let s = 0; for (let i = -R; i < w; i++) { if (i + R < w) s += z[j * w + i + R]; if (i - R - 1 >= 0) s -= z[j * w + i - R - 1]; if (i >= 0) t[j * w + i] = s / (2 * R + 1); } }
+      for (let i = 0; i < w; i++) { let s = 0; for (let j = -R; j < h; j++) { if (j + R < h) s += t[(j + R) * w + i]; if (j - R - 1 >= 0) s -= t[(j - R - 1) * w + i]; if (j >= 0) z[j * w + i] = s / (2 * R + 1); } }
+    }
+    const g = layer(), g2 = layer(); g.fillStyle = "#f3f1ec"; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "multiply"; g.globalAlpha = 0.5; const q = Math.max(k, 700); for (let X0 = 0; X0 < w; X0 += q) for (let Y0 = 0; Y0 < h; Y0 += q) g.drawImage(lime, X0, Y0, q, q); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; { const im = g.getImageData(0, 0, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) { const v = (d[i] + d[i + 1] + d[i + 2]) / 3; d[i] = v * 1.075; d[i + 1] = v * 1.05; d[i + 2] = v * 1.0; } g.putImageData(im, 0, 0); }
+    const pic = g.getImageData(0, 0, w, h), nor = g2.createImageData(w, h), P = pic.data, N = nor.data, red = g.createImageData(w, h), Q = red.data;
+    for (let j = 0, i = 0; j < h; j++) for (let x = 0; x < w; x++, i++) {
+      const dx = (z[i + (x < w - 1 ? 1 : 0)] - z[i - (x ? 1 : 0)]) * 2.6 * R, dy = (z[i + (j < h - 1 ? w : 0)] - z[i - (j ? w : 0)]) * 2.6 * R, l = Math.hypot(dx, dy, 1), o = 4 * i;
+      N[o] = 127.5 + 127.5 * dx / l; N[o + 1] = 127.5 - 127.5 * dy / l; N[o + 2] = 127.5 + 127.5 / l; N[o + 3] = 255;
+      const s = 1 - 0.62 * mask[i] * (0.35 + 0.65 * z[i]) - 0.10 * z[i], e = B[o + 3] / 255 * 0.5, a = mask[i] * 0.85;
+      for (let c = 0; c < 3; c++) { const v = P[o + c]; Q[o + c] = (v * (1 - a) + [138, 44, 26][c] * a) * (1 - 0.15 * z[i]) * (1 - e) + [150, 132, 105][c] * e; P[o + c] = v * (s - (1 - s) * 0.12 * c) * (1 - e) + [150, 132, 105][c] * e; }
+      Q[o + 3] = 255;
+    }
+    g.putImageData(pic, 0, 0); g2.putImageData(nor, 0, 0); const g3 = layer(); g3.putImageData(red, 0, 0);
+    const tex = [g, g3, g2].map((c, i) => { const t = new THREE.CanvasTexture(c.canvas); t.anisotropy = 16; if (i < 2) t.colorSpace = THREE.SRGBColorSpace; return t; });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(p.W, p.H), new THREE.MeshStandardMaterial({ map: tex[0], normalMap: tex[2], roughness: 0.62 })), to = at(0, -1);
+    o.position.copy(at(p.u, p.v - 0.0015, p.y)); o.rotation.y = Math.atan2(to.x, to.z); o.receiveShadow = true; inscr.add(o);
+    if (p.slab) for (const [e, out, c] of [[0, 0.006, 0xe6e1d6], [0.004, 0.0012, 0x6d604b]]) {      // the slab's edges, standing a little out of the base, and the mortar round it
+      const s = new THREE.Mesh(new THREE.BoxGeometry(p.W + 2 * e, p.H + 2 * e, p.slab[2]), new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+      s.position.copy(at(p.u, p.v + 0.006 - out + p.slab[2] / 2, p.y)); s.rotation.y = o.rotation.y; s.castShadow = s.receiveShadow = true; inscr.add(s);
+    } faces.push([o.material, tex]);
+  }
+  const yr = n => n < 0 ? `前${-n}` : `${n}`;
+  $("inscr").hidden = false;
+  $("inscr").innerHTML = `<h2>ここで出た碑文（${list.length}件。置いた場所は仮のもの）</h2><label class="row"><input type="checkbox" id="t-inscr" checked> 碑文を表示する</label>
+    <label class="row"><input type="checkbox" id="t-red"> 彫った文字に赤を入れる（古代の彩色の例による推定）</label>
+    <div class="note">彫り込んだ文字は石に残っている部分、薄く書いた文字は研究者が補った部分。</div>` + list.map((p, i) => `<div class="item"><b>${esc(p.title)}</b>${p.rec.nb != null ? `${yr(p.rec.nb)}〜${yr(p.rec.na)}年` : ""}
+    <div><button data-i="${i}">この碑文の前に立つ</button></div>
+    ${p.rec.text ? `<div class="txt" lang="la">${esc(p.rec.text)}</div>` : ""}<div>試訳：${esc(p.tr)}</div>
+    <div class="note">仮の場所：${esc(p.place)}</div><div class="note">石：${esc(p.made)}</div>
+    <a href="https://edh.ub.uni-heidelberg.de/edh/inschrift/${p.edh}" target="_blank" rel="noopener">EDH ${p.edh} ↗</a>${p.rec.edcs ? `<a href="https://db.edcs.eu/epigr/epi_url.php?s_sprache=en&p_edcs_id=${p.rec.edcs}" target="_blank" rel="noopener">${p.rec.edcs} ↗</a>` : ""}</div>`).join("")
+    + `<div class="note">EDH に3件の写真はない。台座の形、碑面の枠、文字の組み方は、チュニジアに残る像の台座の写真を参考にした（写真は載せていない）：${data.models.map(([n, by, l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>（${esc(by)}、${esc(l)}）`).join("、")}</div>`;
+  $("t-inscr").onchange = e => { inscr.visible = e.target.checked; };
+  $("t-red").onchange = e => { for (const [m, t] of faces) m.map = t[+e.target.checked]; };
+  const read = i => { const p = list[i], T = Math.tan(camera.fov * RAD / 2); inscr.visible = $("t-inscr").checked = true; const d = Math.max(p.slab ? 0.55 : 0.9, p.W * 0.56 / T / camera.aspect, p.H * 0.6 / T); eye(p.u, p.v - d, 0, 0, 1, Math.atan2(p.y - EYE, d)); toView(); };
+  $("inscr").onclick = e => { const i = e.target.dataset?.i; if (i != null) read(+i); };
+  window.viewer.read = read; window.viewer.inscr = inscr;
+}
+
+// OpenStreetMap's outlines of the remains, laid over the model
+const osm = new THREE.Group(); osm.visible = false; scene.add(osm);
+for (const w of JSON.parse(X.osm)) {
+  const P = []; for (let i = 0; i < w.xyz.length; i += 3) P.push(new THREE.Vector3(w.xyz[i], w.xyz[i + 2], -w.xyz[i + 1]));
+  const V = [], cy = w.way === 97379923 ? 5.8 : w.way === 97380029 ? 9.2 : null;
+  for (let i = 0; i + 1 < P.length; i++) {
+    const d = P[i + 1].clone().sub(P[i]).setY(0).normalize().multiplyScalar(0.45), n = new THREE.Vector3(-d.z, 0, d.x), a = P[i].clone().sub(d), c = P[i + 1].clone().add(d);
+    const [A, B, C, D] = [a.clone().add(n), a.clone().sub(n), c.clone().sub(n), c.clone().add(n)]; for (const p of [A, B, C, A, C, D]) V.push(p.x, cy ?? p.y + 0.4, p.z);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(V, 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff3d2e, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.85, toneMapped: false, fog: false })); m.renderOrder = 5; osm.add(m);
+}
+
+const NOTE = {
+  view: "ゴルヴァンの俯瞰の再現図による。基壇の上の神域を壁と列柱廊が囲み、正面に切妻の門、奥に後陣のついた小ぶりの神殿が建つ。北東にアーチの並ぶ中庭、南西に列柱のある中庭がつく。",
+  plan: "ゴルヴァンの縮尺付きの平面図と東側立面図（第3期、遅くともセウェルス朝）による。高さ約17mの円柱6本を正面に並べたユピテルの神殿の両脇に、小さな神殿が一つずつ建つ。今も遺跡に立つ6本の円柱は、この案の正面の柱に当たる。" };
+let variant = "view";
+function show(v) {
+  variant = v; groups.view.visible = v === "view"; groups.plan.visible = v === "plan";
+  document.querySelectorAll("#variant button").forEach(x => x.classList.toggle("on", x.dataset.g === v)); $("variant-note").textContent = NOTE[v];
+  $("plan-img").src = `data/sites/${b.model}_${v}.jpg`;
+  if (look.mode === "stand" && look.ready) { const p = camera.position, y = under(p.x, look.floor, p.z); if (y === null || !clear(p.x, y, p.z, 0.25)) VIEWS[0][1](); }
+}
+$("variant").onclick = e => { const v = e.target.dataset.g; if (v) show(v); };
+$("t-town").onchange = e => { groups.town.visible = e.target.checked; };
+$("t-statues").onchange = e => { statues.visible = e.target.checked; };
+$("t-lines").onchange = e => { contours.value = +e.target.checked; };
+$("t-osm").onchange = e => { osm.visible = e.target.checked; };
+
+// The map from above (scripts/capitol_top.mjs): 300 m across, north up, its middle at the origin
+const MAP = 300, svg = $("plan-svg"); svg.setAttribute("viewBox", "0 0 300 300");
+const here = () => look.mode === "stand" ? camera.position : controls.target;
+let placeS = "";
+function drawMarker() {
+  const p = here(), x = p.x + MAP / 2, z = p.z + MAP / 2;
+  const yaw = look.mode === "stand" ? look.yaw : Math.atan2(camera.position.x - p.x, camera.position.z - p.z), a = r => [x - Math.sin(yaw + r) * 26, z - Math.cos(yaw + r) * 26].map(n => n.toFixed(1)).join(" ");
+  svg.innerHTML = `<path d="M${x} ${z} L${a(-.5)} L${a(.5)}Z" fill="rgba(255,120,40,.45)"/><circle cx="${x}" cy="${z}" r="4" fill="#e2401c" stroke="#fff" stroke-width="1.2"/>`;
+  const [lo, la] = [X.origin_lonlat[0] + p.x / (111320 * Math.cos(LAT * RAD)), X.origin_lonlat[1] - p.z / 110950].map(n => n.toFixed(6));
+  if (placeS !== la + lo) { placeS = la + lo; $("place").innerHTML = `${look.mode === "stand" ? "いま立っている所" : "画面の中心"}：北緯 ${la}、東経 ${lo}<br>${look.mode === "stand" ? `足もとの標高 約${Math.round(look.floor + X.sea)} m<br>` : ""}<a href="https://www.google.com/maps/@?api=1&map_action=map&center=${la}%2C${lo}&zoom=19&basemap=satellite" target="_blank" rel="noopener">Google マップの衛星写真 ↗</a>　<a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=19/${la}/${lo}" target="_blank" rel="noopener">OpenStreetMap ↗</a>`; }
+}
+const toView = () => { if (SHEET.on) SHEET.aside.set("peek"); else if (SHEET.side && SHEET.small) SHEET.aside.fold(true); };
+function standNear(x, z, yaw) {
+  for (let r = 0; r < 6; r += 0.8) for (let a = 0; a < 6.28; a += r ? 0.8 : 7) { const X_ = x + r * Math.cos(a), Z = z + r * Math.sin(a), y = placeAt(X_, Z); if (y !== null && clear(X_, y, Z)) { stand(X_, y, Z, openYaw(X_, y, Z, yaw)); return true; } }
+  return false;
+}
+// (the facing: to the temple's front)
+const toTemple = (x, z) => { const c = at(0, 10); return Math.atan2(x - c.x, z - c.z); };
+$("plan").onclick = e => { const r = $("plan").getBoundingClientRect(), x = ((e.clientX - r.left) / r.width - 0.5) * MAP, z = ((e.clientY - r.top) / r.height - 0.5) * MAP; if (standNear(x, z, toTemple(x, z))) toView(); };
+let tapped = null;
+cv.addEventListener("pointerdown", e => { cv._d = [e.clientX, e.clientY, e.timeStamp]; });
+cv.addEventListener("pointerup", e => {
+  const d = cv._d; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 12 || e.timeStamp - d[2] > 500) return;
+  if (look.mode === "stand") { if (!SHEET.touch && e.pointerType === "mouse" && !locked()) cv.requestPointerLock?.(); return; }
+  if (!tapped || e.timeStamp - tapped[2] > 450 || Math.hypot(e.clientX - tapped[0], e.clientY - tapped[1]) > 30) { tapped = [e.clientX, e.clientY, e.timeStamp]; return; }
+  tapped = null; const r = cv.getBoundingClientRect(); ray.far = Infinity;
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera);
+  const h = ray.intersectObjects(solid(), false)[0], D = new THREE.Vector3(); camera.getWorldDirection(D); const yaw = Math.atan2(-D.x, -D.z);
+  if (!h) return;
+  if (steep(h) > 0.6 && !ROOF.test(h.object.userData.kind) && clear(h.point.x, h.point.y, h.point.z)) stand(h.point.x, h.point.y, h.point.z, openYaw(h.point.x, h.point.y, h.point.z, yaw)); else standNear(h.point.x, h.point.z, yaw);
+});
+
+const F = () => X.temple_floor, back = () => Math.max(1, 1.25 / camera.aspect);
+const over = (u, v, y, tu, tv, ty = 0) => { const t = at(tu, tv, ty), p = at(u, v, y).sub(t).multiplyScalar(back()).add(t); orbit(p.toArray(), t.toArray()); };
+const eye = (u, v, y, du, dv, pitch = 0) => { const p = at(u, v); const g = under(p.x, y + 0.4, p.z, 3) ?? y; stand(p.x, g, p.z, yawOf(du, dv), pitch); };
+const groundAt = (u, v) => { const p = at(u, v); return placeAt(p.x, p.z) ?? -5; };
+const VIEWS = [
+  ["再現図の視点", () => over(-118, 168, 118, 3, -12)],
+  ["フォルムの上から", () => over(60, -150, 75, 0, -5, 4)],
+  ["真上から", () => { const t = at(0, -8); orbit([t.x, 250 * back(), t.z + 0.05], t.toArray()); }],
+  ["フォルムに立つ", () => eye(6, -47, 0, -6, 47, 0.12)],
+  ["大階段の下", () => eye(5, -30, 0, -4, 30, 0.3)],
+  ["神殿の正面から町を見下ろす", () => eye(0, -2.4, F(), 0.15, -1, -0.12)],
+  ["神殿の中", () => variant === "plan" ? eye(0, 14, F(), 0, 1, 0.1) : eye(0, 34, F() + .9, 0, 1, 0.05)],
+  ["神域の中庭／小神殿の前", () => variant === "plan" ? eye(27.5, 1.0, F(), -1, 0.45, 0.2) : eye(9.5, 9, F(), -.45, 1, 0.12)],
+  ["後陣を見上げる", () => eye(-14, 82, groundAt(-14, 82), 14, -34, 0.2)],
+  ["西の谷から丘を見る", () => over(-330, 130, 12, 0, 0, 2)],
+  ["丘と南の山並み", () => over(-130, 330, 75, 0, 0, 0)],
+];
+$("views").innerHTML = VIEWS.map((v, i) => `<button data-v="${i}">${v[0]}</button>`).join("");
+$("views").onclick = e => { const i = e.target.dataset?.v; if (i != null) { VIEWS[+i][1](); toView(); } };
+$("up").onclick = () => VIEWS[0][1]();
+controls.addEventListener("change", () => { if (look.mode === "orbit") drawMarker(); });
+
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (look.mode === "stand") {
+    const K = look.keys, f = K.has("f") - K.has("b") + look.stick[1], r = K.has("r") - K.has("l") + look.stick[0];
+    if (f || r) {
+      const l = Math.hypot(...look.stick), v = (look.fast ? 8 : l ? 3 * l + 3 * Math.max(0, l - 0.8) / 0.2 : 3) * dt / Math.hypot(f, r), sy = Math.sin(look.yaw), cy = Math.cos(look.yaw);
+      look.floor = walk((-sy * f + cy * r) * v, (-cy * f - sy * r) * v); look.moved = true;
+    }
+    const dy = look.floor + EYE - camera.position.y;                // (the eye rises and sinks smoothly on the stairs)
+    camera.position.y = Math.abs(dy) < 1e-3 ? look.floor + EYE : camera.position.y + dy * (1 - Math.exp(-12 * dt));
+    camera.rotation.set(look.pitch, look.yaw, 0);
+    if (look.moved) { look.moved = false; drawMarker(); }
+  } else controls.update();
+  if (playing.on) setTime(undefined, (sunAt.hour + dt * 0.25) % 24);
+  shade(); dome.position.copy(camera.position); stars.position.copy(camera.position);
+  draw();
+});
+setTime(105, 10); show(q.get("v") === "plan" ? "plan" : "view");
+$("msg").remove(); VIEWS[0][1](); look.ready = true;
+window.viewer = { scene, renderer, camera, controls, look, stand, orbit, setTime, show, groups, statues, osm, VIEWS, at, eye, over, under, placeAt, shade, draw, extras: X };   // for scripted views
+
+inscriptions();
+$("about").innerHTML = `
+  <p>考古学者・建築家 J.-C. ゴルヴァンの図をもとに Blender で組み立てたもの。神殿の復元は図によって違うため、二つの案を切り替えられる。</p>
+  <dl class="f">
+    <dt>平面図・立面図による</dt><dd>基壇の形と高さ（フォルムから神殿の床まで8.7m、背後の地面まで13.7m）、後ろの半円の張り出し、下の階のアーチの列、大階段、「平面図・立面図の案」の神殿の平面と高さ</dd>
+    <dt>再現図による</dt><dd>フォルム、バシリカ、二つの中庭、「再現図の案」の神殿と囲い。再現図は寸法のない俯瞰図なので、基壇と貯水槽を手がかりに視点を計算して測った。数m以上の誤差がある</dd>
+    <dt>今の地図による</dt><dd>位置と向き（平面図を衛星写真の遺構に重ねた。誤差は約2m）、フォルムの東の貯水槽の輪郭（OpenStreetMap）</dd>
+    <dt>地形</dt><dd>アトラスと同じ標高データ（Mapzen Terrain Tiles、SRTM、約30m間隔）を同じ処理で使い、地平線（約36km）まで実際の高さで表示。高さの強調はしていない。今の地形なので、ローマ時代の段々の造成や、その後の堆積・掘削は分からない。フォルムの高さは標高約132.5mとした。遠くの土地の色は想像</dd>
+    <dt>推定</dt><dd>石の大きさ・積み方・色、漆喰の壁と赤い腰壁（高さ1.3m。ローマ建築の一般例による。ウティナの壁の仕上げは確認していない）、瓦の色と質感、柱頭や軒の細部、フォルムの柱廊とバシリカの高さ、貯水槽の高さ、神殿の内部、建物のまわり約40mの地面のならし方、台座の像（《ドリュフォロス》の模刻を仮に置いた。ウティナの出土品ではない。騎馬像は台座だけ）、まわりの家並み</dd>
+    <dt>碑文</dt><dd>この建物の出土と記録された3件を、仮の場所に置いた。本文は EDCS / EDH による。EDH に写真はなく、3件とも薄い石板と記録されている。アエクイタスの碑文は実寸の石板を台座にはめ込み、断片の2件は、チュニジアに残る像の台座にならって、大理石の台座の碑面に彫った姿で作った。台座の形と大きさ、書体は推定</dd>
+    <dt>まだないもの</dt><dd>神像、彫刻、基壇の中の部屋、バシリカの内部、再現図の右奥に見える別の神殿や市場</dd>
+  </dl>
+  <p class="note">${esc(b.desc)}</p>`;
+$("foot").innerHTML = `参照した図：J.-C. Golvin による俯瞰の再現図、平面図（神殿の階、基壇の上の階・下の階）、東側立面図。平面図と立面図は <a style="color:var(--accent)" href="https://www.inp2020.tn/en/2020/03/10/oudhna/" target="_blank" rel="noopener">Institut national du patrimoine « Oudhna »</a> に掲載。原図はここには載せていない。
+  遺跡の輪郭：© OpenStreetMap contributors（ODbL）。モデル：scripts/blender/uthina_capitol.py。像：デンマーク国立美術館 KAS11 の3Dスキャン（CC0）。`;
+</script>
+</body>
+</html>

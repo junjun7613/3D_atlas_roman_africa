@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写実版 · Roman West 3D Atlas</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #1b1712; --panel: rgba(32, 27, 21, 0.95); --line: #4a3f31;
+    --text: #efe6d6; --muted: #b3a58e; --accent: #d9a441; --plan: #7f9bb3; --conj: #d9803f;
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+  #view { position: absolute; inset: 0 400px 0 0; }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #view canvas:active { cursor: grabbing; }
+  aside { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; background: var(--panel); border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; }
+  header { padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+  header a.back { color: var(--accent); font-size: 12px; text-decoration: none; }
+  header a.back:hover { text-decoration: underline; }
+  h1 { font: 600 20px/1.25 "Palatino", "Georgia", serif; margin: 6px 0 0; }
+  h1 small { display: block; font: 12px/1.5 "Hiragino Sans", system-ui, sans-serif; color: var(--muted); margin-top: 2px; }
+  #body { overflow-y: auto; padding: 4px 18px 20px; flex: 1; }
+  h2 { font-size: 11px; letter-spacing: .1em; color: var(--muted); margin: 16px 0 6px; font-weight: 600; }
+  p { font-size: 13px; line-height: 1.7; margin: 6px 0; }
+  .note { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .seg { display: inline-flex; margin-left: auto; }
+  .seg button { background: #2a231a; color: var(--text); border: 1px solid var(--line); padding: 2px 8px; font-size: 12px; cursor: pointer; }
+  .seg button + button { border-left: none; }
+  .seg button:first-child { border-radius: 5px 0 0 5px; } .seg button:last-child { border-radius: 0 5px 5px 0; }
+  .seg button.on { color: var(--accent); border-color: var(--accent); }
+  .val { font-size: 12px; color: var(--accent); min-width: 4.5em; text-align: right; }
+  .row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 5px 0; cursor: pointer; }
+  .row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .row input[type=checkbox] { accent-color: var(--accent); }
+  .views { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .views button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 4px 9px; font-size: 12.5px; cursor: pointer; }
+  .views button:hover { border-color: var(--accent); color: var(--accent); }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,.4); vertical-align: -1px; margin-right: 4px; }
+  dl.f { display: grid; grid-template-columns: 92px 1fr; gap: 5px 10px; font-size: 12.5px; margin: 8px 0; }
+  dl.f dt { color: var(--muted); } dl.f dd { margin: 0; line-height: 1.55; }
+  #msg { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); color: var(--muted); font-size: 14px; }
+  #hint { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: var(--muted); background: rgba(27,23,18,.75); padding: 4px 8px; border-radius: 5px; }
+  #cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.8); box-shadow: 0 0 2px #000; pointer-events: none; }
+  footer { max-height: 110px; overflow-y: auto; flex: none; border-top: 1px solid var(--line); padding: 8px 18px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  /* Phones and tablets: sheet.js; a stick to walk with and a way back to the view from above */
+  html.sheet #view { inset: 0 0 var(--peek) 0; } html.side.small #view { right: var(--aw); } html.folded #view { right: 0 !important; }
+  html.touch .keys { display: none; } html:not(.touch) .fingers { display: none; }
+  #spots { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .spot { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; color: #fff; }
+  .spot i { position: absolute; inset: 9px; border-radius: 50%; border: 3px solid #fff; background: rgba(255,255,255,.28); box-shadow: 0 0 6px rgba(0,0,0,.6); transition: transform .15s; }
+  .spot:hover i, .spot:focus-visible i { transform: scale(1.25); background: rgba(217,164,65,.6); }
+  .spot span { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); white-space: nowrap; font: 12px/1.4 "Hiragino Sans", system-ui, sans-serif; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+  #list button { display: block; width: 100%; padding: 0; margin: 0 0 10px; background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; cursor: pointer; text-align: left; font: inherit; }
+  #list button:hover, #list button.on { border-color: var(--accent); } #list button.on b { color: var(--accent); }
+  #list img { display: block; width: 100%; aspect-ratio: 5 / 2; object-fit: cover; } #list b { display: block; font-size: 13px; padding: 7px 10px 0; } #list span { display: block; font-size: 11.5px; line-height: 1.55; color: var(--muted); padding: 2px 10px 8px; }
+  #body a, footer a { color: var(--accent); }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="view"><div id="spots"></div><div id="hint"><span class="keys">ドラッグ（矢印キー）で見回す・ホイールで拡大・丸印を押すとそこへ移る</span><span class="fingers">なぞって見回す・2本指で拡大・丸印でそこへ移る</span></div><div id="msg">読み込んでいます…</div></div>
+<aside>
+  <header><a class="back" id="back">← 詳細マップ</a><h1 id="title"></h1></header>
+  <div id="body"><div class="seg" id="alt" style="margin-top:12px"></div><h2>見る場所</h2><div id="list"></div><div id="about"></div></div>
+  <footer id="foot"></footer>
+</aside>
+<script src="sheet.js"></script>
+<script type="module">
+// Photographs all round (spheres rendered with Cycles, scripts/blender/photo.py), looked about in and passed between.
+import * as THREE from "three";
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const q = new URLSearchParams(location.search), site = (q.get("site") || "uthina").replace(/[^\w-]/g, ""), id = (q.get("b") || "capitolium").replace(/[^\w-]/g, "");
+const res = await fetch(`data/sites/photo/${site}_${id}.json`, { cache: "no-cache" });
+if (!res.ok) { $("msg").textContent = "この建物の写実版はありません。"; throw new Error("no data"); }
+const D = await res.json(), P = D.points;
+document.title = `${D.title}（写実版） · Roman West 3D Atlas`;
+$("title").innerHTML = `${esc(D.title)}<small>${esc(D.sub)}</small>`; $("back").href = `site.html?site=${site}&b=${D.back || id}`;
+if (D.alt) { $("alt").innerHTML = D.alt.map(([k, n]) => `<button data-b="${esc(k)}" class="${k === id ? "on" : ""}">${esc(n)}</button>`).join(""); $("alt").onclick = e => { const k = e.target.dataset?.b; if (k && k !== id) location.search = `?site=${site}&b=${k}&p=${P[Math.max(0, at)].id}`; }; }
+$("about").innerHTML = D.about.map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("") + `<p><a href="${esc(D.model)}">歩ける3Dモデルを開く</a></p>`; $("foot").textContent = D.credit;
+$("list").innerHTML = P.map((p, i) => `<button data-i="${i}"><img src="data/sites/photo/${p.img}_t.jpg" alt="" loading="lazy"><b>${esc(p.title)}</b><span>${esc(p.note)}</span></button>`).join("");
+document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "見る場所" });
+
+const view = $("view"), renderer = new THREE.WebGLRenderer({ antialias: false }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); view.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(70, 1, 0.1, 10); camera.rotation.order = "YXZ";
+const big = renderer.capabilities.maxTextureSize >= 8192 && !SHEET.small, U = { a: { value: null }, b: { value: null }, k: { value: 1 } };
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(5, 64, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U,
+  vertexShader: "varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+  fragmentShader: "varying vec3 d; uniform sampler2D a, b; uniform float k; void main() { vec3 n = normalize(d); vec2 p = vec2(.5 + atan(n.x, -n.z) / 6.2831853, .5 + asin(n.y) / 3.14159265); gl_FragColor = vec4(mix(texture2D(a, p).rgb, texture2D(b, p).rgb, k), 1.); }" })));
+const keep = new Map();
+function picture(p, small) {
+  const key = p.img + (small ? "_s" : ""); if (keep.has(key)) return keep.get(key);
+  const t = new THREE.TextureLoader().loadAsync(`data/sites/photo/${key}.jpg`).then(t => { t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; return t; });
+  keep.set(key, t); t.catch(() => keep.delete(key));
+  for (const [k, v] of keep) { if (keep.size <= 4) break; if (k !== key) { keep.delete(k); v.then(x => { if (x !== U.a.value && x !== U.b.value) x.dispose(); }, () => {}); } }
+  return t;
+}
+let at = -1, yaw = 0, pitch = 0, fov = 72, vy = 0, vp = 0, turn = 0, spots = [];
+async function go(i, face) {
+  const mine = ++turn, p = P[i]; $("msg").hidden = false;
+  try {
+    const first = await picture(p, true); if (mine !== turn) return;
+    U.a.value = U.b.value || first; U.b.value = first; U.k.value = at < 0 ? 1 : 0; at = i; $("msg").hidden = true;
+    if (face || U.k.value) { [yaw, pitch] = p.look.map(x => x * Math.PI / 180); yaw = -yaw; }
+    $("list").querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i));
+    $("spots").innerHTML = ""; spots = P.map((o, j) => ({ o, j })).filter(({ o, j }) => j !== i && (p.to ? p.to.includes(o.id) : true)).map(({ o, j }) => {
+      const b = document.createElement("button"); b.className = "spot"; b.innerHTML = `<i></i><span>${esc(o.title)}</span>`; b.onclick = () => go(j, true); $("spots").append(b);
+      const d = new THREE.Vector3(o.at[0] - p.at[0], o.at[2] - 1.5 - p.at[2], -(o.at[1] - p.at[1])); const flat = Math.hypot(d.x, d.z); if (flat) d.y = Math.max(d.y, -flat * 0.5); return [b, d.normalize()]; });
+    history.replaceState(null, "", `?site=${site}&b=${id}&p=${p.id}`);
+    if (big) { const t = await picture(p, false); if (mine === turn) { U.a.value = U.k.value >= 1 ? t : U.a.value; U.b.value = t; } }
+  } catch { if (mine === turn) { $("msg").hidden = false; $("msg").textContent = "画像を読み込めませんでした。もう一度お試しください。"; } }
+}
+$("list").onclick = e => { const b = e.target.closest("button"); if (b) { go(+b.dataset.i, true); if (SHEET.on) SHEET.aside.set("peek"); else if (SHEET.side && SHEET.small) SHEET.aside.fold(true); } };
+const el = renderer.domElement, F = new Map(); let gap = 0;
+el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); F.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; vy = vp = 0; });
+el.addEventListener("pointermove", e => {
+  const o = F.get(e.pointerId); if (!o) return; const s = fov * Math.PI / 180 / el.clientHeight;
+  if (F.size === 1) { vy = (e.clientX - o[0]) * s; vp = (e.clientY - o[1]) * s; yaw += vy; pitch += vp; }
+  F.set(e.pointerId, [e.clientX, e.clientY]);
+  if (F.size === 2) { const [a, b] = [...F.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; }
+});
+for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, e => { F.delete(e.pointerId); gap = 0; });
+const zoom = k => { fov = Math.min(90, Math.max(22, fov * k)); };
+el.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+const K = new Set(); addEventListener("keydown", e => { if (e.key.startsWith("Arrow")) { K.add(e.key); e.preventDefault(); } }); addEventListener("keyup", e => K.delete(e.key)); addEventListener("blur", () => K.clear());
+let last = performance.now(); const v = new THREE.Vector3();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.1, (now - last) / 1000), w = view.clientWidth, h = view.clientHeight; last = now;
+  if (el.width !== Math.floor(w * renderer.getPixelRatio()) || el.height !== Math.floor(h * renderer.getPixelRatio())) renderer.setSize(w, h, false);
+  if (!F.size) { yaw += vy; pitch += vp; const f = Math.exp(-5 * dt); vy *= f; vp *= f; }
+  yaw += (K.has("ArrowLeft") - K.has("ArrowRight")) * dt * 1.2; pitch = Math.max(-1.5, Math.min(1.5, pitch + (K.has("ArrowUp") - K.has("ArrowDown")) * dt));
+  U.k.value = Math.min(1, U.k.value + dt * 1.8); camera.aspect = w / h; camera.fov = fov; camera.rotation.set(pitch, yaw, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  for (const [b, d] of spots) { v.copy(d).applyMatrix4(camera.matrixWorldInverse); const on = v.z < -0.05; b.style.display = on ? "" : "none"; if (on) { v.applyMatrix4(camera.projectionMatrix); b.style.transform = `translate(${(v.x + 1) / 2 * w}px, ${(1 - v.y) / 2 * h}px)`; } }
+  if (U.b.value) renderer.render(scene, camera);
+});
+go(Math.max(0, P.findIndex(p => p.id === q.get("p"))), true);
+window.photo = { go, set: (y, p, f) => { yaw = y; pitch = p; if (f) fov = f; }, get at() { return at; }, P };
+</script>
+</body>
+</html>
