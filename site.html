@@ -72,7 +72,10 @@
   footer { border-top: 1px solid var(--line); padding: 8px 18px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
   .maplibregl-popup-content { background: var(--panel); color: var(--text); font-size: 12.5px; padding: 6px 10px; border: 1px solid var(--line); }
   .maplibregl-popup-tip { display: none; }
-  @media (max-width: 800px) { #map { inset: 0 0 45% 0; } aside { top: 55%; width: 100%; border-left: 0; border-top: 1px solid var(--line); } }
+  /* Phones and tablets: sheet.js */
+  html.sheet #map { inset: 0; } html.side.small #map { right: var(--aw); } html.folded #map { right: 0 !important; }
+  html.sheet .maplibregl-ctrl-bottom-left { bottom: var(--peek); }
+  html.touch .maplibregl-ctrl-group button { width: 40px; height: 40px; }
 </style>
 </head>
 <body>
@@ -87,6 +90,7 @@
   <footer id="foot"></footer>
 </aside>
 <script src="edit.js"></script>
+<script src="sheet.js"></script>
 <script>
 // City detail map: buildings (outline from OSM where one is mapped, else a point), each with its description,
 // the inscriptions found in it (EDH findspot) and the finds whose place of discovery is recorded (Wikidata).
@@ -158,7 +162,7 @@ function overview() {
     <p class="note">LIRE（年代のある碑文）に含まれるものだけ。年代のない碑文は EDCS で「${esc(S.title)}」を検索すると見られる。</p>
     <h2>建物のわからない出土物</h2>
     ${findsHtml(S.finds, true)}`;
-  document.getElementById("body").scrollTop = 0;
+  document.getElementById("body").scrollTop = document.querySelector("aside").scrollTop = 0;
 }
 
 // --- Expert edits of this city (data/edits/site-<key>.json, edit.js), replayed over the built data before the map
@@ -213,9 +217,17 @@ function applySiteOps(ops) {
   }
 }
 // The next click on the map gives a position (for an edit form) instead of selecting.
-function pickPoint(cb) { pickPoint.cb = cb; map.getCanvas().style.cursor = "crosshair"; }
+function pickPoint(cb) {
+  const p = SHEET.aside, was = p.pos; if (SHEET.on) p.set("peek");   // (the map in sight while a place on it is asked for)
+  pickPoint.cb = ll => { if (SHEET.on) p.set(was); cb(ll); }; map.getCanvas().style.cursor = "crosshair";
+}
+// What was chosen, from its top; on a phone with the panel half open, the map above it.
+function toPanel() {
+  document.getElementById("body").scrollTop = document.querySelector("aside").scrollTop = 0;
+  if (SHEET.on) SHEET.aside.set("half"); else SHEET.aside.fold(false);
+}
 const bOptions = (none = true) => [...(none ? [["", "（建物なし・都市全体）"]] : []), ...S.buildings.map(b => [b.id, b.name])];
-const editTo = (el = document.getElementById("body")) => (el.scrollTop = 0, el);
+const editTo = (el = document.getElementById("body")) => (toPanel(), el);
 async function sendOp(op, back) { await EDIT.propose(`site-${key}`, op); location.hash = back || ""; location.reload(); }
 const splitCh = ch => { const { src, note, ...set } = ch; return [set, { src, ...(note ? { note } : {}) }]; };
 function editBuilding(id) {
@@ -308,9 +320,9 @@ function showRus(id) {
     <dl class="f">${RUS_PERIODS.map((ja, i) => `<dt>${ja}</dt><dd${+p.p[i] ? "" : ' style="opacity:.5"'}>${RUS_LEVEL[+p.p[i]]}</dd>`).join("")}</dl>
     <p class="note">時期は踏査で集めた土器と、年代のわかる構造物・碑文によるもので、その時期ずっと使われていた証拠ではない。</p>
     <div class="src"><a style="color:var(--accent)" href="https://rusafricum.org/en/thuggasurvey/${encodeURIComponent(p.id)}/" target="_blank" rel="noopener">調査の記録（写真・出土物の一覧）↗</a><br>出典：${esc(S.survey.cite)}</div>`;
-  document.getElementById("body").scrollTop = 0;
+  toPanel();
   document.getElementById("ov").onclick = overview;
-  map.easeTo({ center: RUS.fc.features.find(f => f.properties.id === id).geometry.coordinates, zoom: Math.max(map.getZoom(), 15.5), duration: 900 });
+  map.easeTo({ center: RUS.fc.features.find(f => f.properties.id === id).geometry.coordinates, zoom: Math.max(map.getZoom(), 15.5), offset: SHEET.offset, duration: 900 });
 }
 async function rusLoad() {
   RUS.fc = await (await fetch(`data/${S.survey.file}`)).json();
@@ -412,7 +424,7 @@ function showDrc(f) {
     <dl class="f">${row("年代", p.dates)}${row("時代", p.period)}${row("種類", p.type || p.fn)}${row("地区", p.district)}${row("確からしさ", p.ev)}
       ${row("説明", p.desc, "en")}${row("根拠", p.basis, "en")}${row("注", p.notes, "en")}${row("発掘", p.exc)}${row("図版", p.att)}${row("出典", p.src)}</dl>
     <p class="note">原文（英語）のまま。欄の長さで文が切れているものがある。全文と発掘図面の画像は <a style="color:var(--accent)" href="${DRC_SITE}" target="_blank" rel="noopener">Digital Roman Carthage の地図 ↗</a>。<br>出典：${esc(d.cite)}</p>`;
-  document.getElementById("body").scrollTop = 0;
+  toPanel();
   document.getElementById("ov").onclick = owner ? () => showBuilding(owner.id) : overview;
 }
 
@@ -435,7 +447,7 @@ function setOverlay(id, on) {
   const o = S.overlays.find(o => o.id === id);
   if (on && o.building) {   // a building's own plan: go to it
     const bb = new maplibregl.LngLatBounds(); o.corners.forEach(c => bb.extend(c));
-    map.fitBounds(bb, { padding: 40, maxZoom: 20, duration: 900 });
+    map.fitBounds(bb, { padding: SHEET.pad(40, 20), maxZoom: 20, duration: 900 });
   }
 }
 function showBuilding(id) {
@@ -459,12 +471,12 @@ function showBuilding(id) {
     ${b.inscriptions.length ? `<p class="note">EDH の出土場所の記録で、この建物と結び付けたもの。</p>` : ""}${inscrHtml(b.inscriptions)}
     <h2>出土物（${b.finds.length}件）</h2>
     ${findsHtml(b.finds)}`;
-  document.getElementById("body").scrollTop = 0;
+  toPanel();
   document.getElementById("ov").onclick = overview;
   const bb = boundsOf(S.features.features.filter(f => f.properties.b === id));
   const big = bb.getNorthEast().distanceTo(bb.getSouthWest()) > 150;
-  if (big) map.fitBounds(bb, { padding: 60, maxZoom: 18, duration: 900 });
-  else map.easeTo({ center: b.label, zoom: Math.max(map.getZoom(), 17), duration: 900 });
+  if (big) map.fitBounds(bb, { padding: SHEET.pad(60, 30), maxZoom: 18, duration: 900 });
+  else map.easeTo({ center: b.label, zoom: Math.max(map.getZoom(), 17), offset: SHEET.offset, duration: 900 });
 }
 
 // Bounds of features of any geometry type (points, outlines, multi-part outlines, lines).
@@ -485,6 +497,7 @@ function setSelected(id) {
 }
 
 async function main() {
+  document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "説明・一覧" });
   S = await (await fetch(`data/sites/${key}.json`)).json();
   await EDIT.init();
   applySiteOps(await EDIT.ops(`site-${key}`));
@@ -496,7 +509,7 @@ async function main() {
   const labels = { type: "FeatureCollection", features: S.buildings.map(b => ({ type: "Feature", geometry: { type: "Point", coordinates: b.label }, properties: { b: b.id, name: b.name, kind: b.kind, n: count(b) } })) };
   const color = ["match", ["get", "kind"], ...Object.entries(KIND).flatMap(([k, [, c]]) => [k, c]), "#999"];
   map = new maplibregl.Map({
-    container: "map", center: S.center, zoom: S.zoom, maxZoom: 21, minZoom: 13, attributionControl: false,
+    container: "map", clickTolerance: SHEET.touch ? 10 : 3, center: S.center, zoom: S.zoom, maxZoom: 21, minZoom: 13, attributionControl: false,
     style: {
       version: 8, glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
       sources: {
@@ -528,8 +541,10 @@ async function main() {
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-left");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
   // Clicks go to the topmost building or Roman structure within a few pixels (the plans' lines are thin).
-  const pick = e => {
-    const r = 4, box = [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]];
+  // (under a finger: within 14 px, where nothing lies nearer)
+  const pick = e => pickIn(e, 4) || (SHEET.byFinger ? pickIn(e, 14) : undefined);
+  const pickIn = (e, r) => {
+    const box = [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]];
     const layers = ["lab", "pt", "rus", "line", "fill", "drc-bldg", "drc-conj", "drc-water", "drc-infra", "drc-wall"].filter(l => map.getLayer(l));
     return map.queryRenderedFeatures(box, { layers }).find(f => f.properties.b || f.source === "drc" || f.source === "rus");
   };
@@ -545,7 +560,7 @@ async function main() {
   map.on("mouseleave", "fill", () => pop.remove());
   // Frame every building and remain at first.
   // (lines such as an aqueduct run out of the city: framed on the buildings without them)
-  map.fitBounds(boundsOf(S.features.features.filter(f => !f.geometry.type.includes("Line"))), { padding: 50, duration: 0 });
+  map.fitBounds(boundsOf(S.features.features.filter(f => !f.geometry.type.includes("Line"))), { padding: SHEET.pad(50), duration: 0 });
   map.on("load", () => {
     for (const o of S.overlays || []) {
       map.addSource("ov-" + o.id, { type: "image", url: `data/sites/${o.file}`, coordinates: o.corners });

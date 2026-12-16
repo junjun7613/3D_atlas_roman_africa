@@ -236,6 +236,35 @@
   #detail .ep-filter a { color: #cdeedd; }
   #detail ol.ep li .ep-h b { font-size: 13px; }
   #detail details.ep-other summary { cursor: pointer; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  /* Phones and tablets (sheet.js): the map's buttons above the folded panel; the look-around view with its controls
+     folded behind a button, the small map above them. */
+  .trip-mode[hidden], .trip-ports[hidden] { display: none; }
+  #look-more { display: none; }
+  html.sheet .maplibregl-ctrl-bottom-right { bottom: var(--peek); }
+  html.touch .maplibregl-ctrl-group button { width: 40px; height: 40px; }
+  html.touch #detail .close, html.sheet #detail .close { top: 10px; line-height: 1; right: 8px; width: 44px; height: 44px; font-size: 26px; z-index: 4; }
+  html.sheet #detail .close { position: fixed; top: auto; bottom: auto; margin-top: 2px; }
+  html.sheet #detail-body > h3:first-child { position: sticky; top: 22px; z-index: 2; background: #201b15; margin: 0 -16px; padding: 6px 132px 10px 16px; min-height: 46px; }
+  html.sheet #detail .sh-btn { top: 12px; }
+  html.side.small #detail { width: min(340px, 46vw); }
+  html body.looking aside, html body.looking .sh-tab { display: none !important; }
+  html.touch .looking #map canvas, html.touch .looking .maplibregl-canvas-container { touch-action: none; }
+  html.touch #tags .tag { font-size: 13px; line-height: 23px; padding: 0 7px; border-radius: 5px; }
+  html.sheet .looking .maplibregl-ctrl-bottom-right, html.small .looking .maplibregl-ctrl-bottom-right { display: none; }
+  html.sheet body.looking #lookbar, html.small body.looking #lookbar { left: 0; right: 0; bottom: 0; transform: none; max-width: none; border-width: 1px 0 0; border-radius: 12px 12px 0 0; padding: 8px 12px 10px; gap: 6px 8px; max-height: 60%; overflow-y: auto; }
+  html.sheet #look-more, html.small #look-more { display: inline-block; }
+  html.sheet #look-name, html.small #look-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.sheet #lookbar .hint, html.small #lookbar .hint { display: none; }
+  html.small #lookbar .dir { display: none; }   /* (the compass above says it) */
+  html.sheet #lookbar .grp, html.small #lookbar .grp { flex-basis: 100%; flex-wrap: wrap; }
+  html.sheet #lookbar:not(.open) .grp, html.small #lookbar:not(.open) .grp, html.sheet #lookbar:not(.open) #look-spin, html.small #lookbar:not(.open) #look-spin { display: none; }
+  html.sheet #trip-clock, html.small #trip-clock { flex: 1; min-width: 12em; font-size: 12px; }
+  html.sheet #minimap, html.small #minimap { width: 128px; height: 92px; left: 8px; bottom: calc(var(--lookh, 60px) + 8px); }
+  html.sheet #tripcards, html.small #tripcards { top: auto; bottom: calc(var(--lookh, 60px) + 108px); left: 8px; width: calc(100% - 16px); max-width: 420px; max-height: 24%; }
+  html.side.small #tripcards { left: 144px; bottom: calc(var(--lookh, 60px) + 8px); width: 46%; max-height: 40%; }
+  html.sheet #voyage .vh span, html.small #voyage .vh span { flex: 1; }
+  html.sheet #voyage, html.side #voyage { z-index: 6; }
+  html.touch #voyage .vh button { min-height: 38px; padding: 2px 12px; }
 </style>
 </head>
 <body>
@@ -337,7 +366,7 @@
 
     <h2>地形</h2>
     <label class="row">起伏の強調 <input type="range" id="exag" min="1" max="4" step="0.5" value="2" style="flex:1"><span class="n" id="exag-v">×2</span></label>
-    <p class="hint">右ドラッグ（Macは Ctrl＋ドラッグ）で回転・傾斜。地点をクリックすると詳細を表示します。海岸線と河川は現代の地形です。</p>
+    <p class="hint">右ドラッグ（Macは Ctrl＋ドラッグ）で回転・傾斜。タッチ画面では、2本指でひねると回転、そろえて上下に動かすと傾斜。地点をクリックすると詳細を表示します。海岸線と河川は現代の地形です。</p>
   </div>
   <div class="credits">
     <a href="video/" style="color:var(--accent)">▶ 紹介動画（日本語・English）</a> ·
@@ -371,6 +400,7 @@
   <span class="grp">視野
     <button data-fov="12" title="望遠">望遠</button><button data-fov="37" title="標準">標準</button><button data-fov="60" title="広角">広角</button></span>
   <button id="look-spin">⟳ 一周</button>
+  <button id="look-more" aria-expanded="false">操作 ▲</button>
   <button id="look-exit">✕ 地図に戻る</button>
   <div class="triprow">
     <button id="trip-play">❚❚ 停止</button>
@@ -382,10 +412,11 @@
     <button id="trip-front" title="進行方向を向く（Fキー）">前を向く</button>
     <span id="trip-near"></span>
   </div>
-  <p class="hint">ドラッグで見回す · ホイールで視野（ズーム）· ←→↑↓キーでも操作、Escで戻る · 地形は実寸（起伏の強調なし）。地名の線は地上の位置を指します（破線＝地形の陰で見えない推定、標高データによる概算）。地名をクリックすると詳細を表示。地形は現代のもの。</p>
+  <p class="hint">ドラッグで見回す · ホイールや2本指で視野（ズーム）· ←→↑↓キーでも操作、Escで戻る · 地形は実寸（起伏の強調なし）。地名の線は地上の位置を指します（破線＝地形の陰で見えない推定、標高データによる概算）。地名をクリックすると詳細を表示。地形は現代のもの。</p>
 </div>
 
 <script src="edit.js"></script>
+<script src="sheet.js"></script>
 <script>
 const CATS = [
   ["settlement", "都市・集落", "#f2d06b"],
@@ -809,8 +840,9 @@ maplibregl.addProtocol("osmres", async (params, abort) => {
   return { data: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) };
 });
 
+SHEET.init({ label: "検索・設定", at: "left" });
 const map = new maplibregl.Map({
-  container: "map",
+  container: "map", clickTolerance: SHEET.touch ? 10 : 3,   // (a finger slips a little in a tap)
   ...INITIAL,
   maxPitch: 80,
   hash: true,
@@ -1044,7 +1076,13 @@ map.on("load", async () => {
 
   map.on("click", e => {
     if (pickPoint.cb) { const cb = pickPoint.cb; pickPoint.cb = null; map.getCanvas().style.cursor = ""; return cb([e.lngLat.lng, e.lngLat.lat]); }
-    const hits = map.queryRenderedFeatures(e.point, { layers: ["places", "text-anchors-label", "regions-label", "miles", "rus", "roads-hit", "palaeo-prev", "palaeo-sea"].filter(l => map.getLayer(l)) });
+    const layers = ["places", "text-anchors-label", "regions-label", "miles", "rus", "roads-hit", "palaeo-prev", "palaeo-sea"].filter(l => map.getLayer(l));
+    let hits = map.queryRenderedFeatures(e.point, { layers });
+    if (SHEET.byFinger) {   // a fingertip covers some 14 px round the point: what lies under it, the nearest first
+      const r = 14, { x, y } = e.point, far = f => { if (f.geometry.type !== "Point") return 0; const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - x, p.y - y); };
+      const near = map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: layers.filter(l => !l.startsWith("palaeo")) });
+      hits = [...hits, ...near.map(f => [far(f), f]).sort((a, b) => a[0] - b[0]).map(a => a[1])];
+    }
     const place = hits.find(f => f.layer.id === "places");
     if (place) return select(place.id);
     const ta = hits.find(f => f.layer.id === "text-anchors-label" || f.layer.id === "regions-label");
@@ -1169,6 +1207,7 @@ function buildControls() {
     select(null);
     vpanel.classList.add("open");
     if (!placed) { placeDefault(); placed = true; }
+    if (SHEET.on || SHEET.small) { vpanel.classList.add("max"); document.getElementById("voyage-max").textContent = "元の大きさ"; }
     if (!vframe.src) vframe.src = `voyage/index.html?season=${tripSeason}`; // same season as the overland trip
     vframe.focus();
     const sc = await fetch("voyage/data/scene.json").then(r => r.json());
@@ -1176,7 +1215,7 @@ function buildControls() {
       geometry: { type: "LineString", coordinates: sc.route.map(p => [p.lon, p.lat]) } });
     // Keep the gulf visible to the left of the player panel.
     const w = vpanel.getBoundingClientRect().width;
-    map.fitBounds([[9.95, 36.8], [10.45, 37.2]], { padding: { top: 40, bottom: 40, left: 330, right: w + 30 }, pitch: 0, bearing: 0, duration: 2000 });
+    map.fitBounds([[9.95, 36.8], [10.45, 37.2]], { padding: SHEET.pad({ top: 40, bottom: 40, left: 330, right: w + 30 }), pitch: 0, bearing: 0, duration: 2000 });
   });
   document.getElementById("voyage-close").addEventListener("click", () => {
     vpanel.classList.remove("open", "max");
@@ -1192,7 +1231,7 @@ function buildControls() {
 
   document.getElementById("go-utica").addEventListener("click", () => {
     select(null);
-    map.flyTo({ center: [10.075, 37.095], zoom: 11.6, pitch: 55, bearing: -20, duration: 2500, essential: true });
+    map.flyTo({ center: [10.075, 37.095], zoom: 11.6, pitch: 55, bearing: -20, offset: SHEET.offset, duration: 2500, essential: true });
   });
   document.getElementById("t-bounds").addEventListener("change", e =>
     map.setLayoutProperty("bounds", "visibility", e.target.checked ? "visible" : "none"));
@@ -1210,10 +1249,15 @@ function buildControls() {
     results.innerHTML = hits.map(f => `<li data-id="${f.id}">${esc(f.properties.title)}<span>${esc(f.properties.types)}</span></li>`).join("")
       || `<li style="color:var(--muted);cursor:default">該当なし</li>`;
   });
+  // On a phone the panel folds when what was chosen in it happens on the map
+  document.querySelector("aside").addEventListener("click", e => {
+    if (!e.target.closest("#results li[data-id], #presets button, #go-utica, #voyage-open, #trip-go:not(:disabled)")) return;
+    q.blur(); if (SHEET.on) SHEET.aside.set("peek"); else if (SHEET.side && SHEET.small) SHEET.aside.fold(true);
+  }, true);
   results.addEventListener("click", e => { const li = e.target.closest("li[data-id]"); if (li) select(+li.dataset.id); });
   document.querySelector("#detail .close").addEventListener("click", () => select(null));
   document.getElementById("detail").addEventListener("click", e => {
-    const b = e.target.closest("button.look[data-look]"); if (b) enterLook(+b.dataset.look);
+    const b = e.target.closest("button.look[data-look]"); if (b) { const id = +b.dataset.look; if (SHEET.on || SHEET.side) select(null); enterLook(id); }
     const t = e.target.closest("button[data-trip]"); if (t) setTripEnd(t.dataset.trip, +t.dataset.id);
   });
   initLook();
@@ -1537,7 +1581,7 @@ function select(id, zoom) {
     <p style="font-size:11px;color:var(--muted)">Pleiades 編集者: ${esc(p.authors)}</p>` : `<p style="font-size:11px;color:var(--muted)">Pleiades にない地点（専門家による追加）</p>`}`;
   box.style.display = "block";
   if (look) return; // keep the viewpoint; the button in the detail panel moves it
-  map.flyTo({ center: places[id].geometry.coordinates, zoom: zoom || Math.max(map.getZoom(), 11), pitch: 60, duration: 2200, essential: true });
+  map.flyTo({ center: places[id].geometry.coordinates, zoom: zoom || Math.max(map.getZoom(), 11), pitch: 60, offset: SHEET.on ? [0, -innerHeight * 0.23] : [0, 0], duration: 2200, essential: true });
 }
 
 // --- Expert edits of the places (data/edits/places.json, edit.js): replayed over Pleiades before the map is made.
@@ -1565,7 +1609,10 @@ function applyPlaceOps(fc, ops) {
   }
 }
 // The next click on the map gives a position (for an edit form) instead of selecting.
-function pickPoint(cb) { pickPoint.cb = cb; map.getCanvas().style.cursor = "crosshair"; }
+function pickPoint(cb) {
+  const p = SHEET.detail, was = p.pos; if (SHEET.on) p.set("peek");   // (the map in sight while a place on it is asked for)
+  pickPoint.cb = ll => { if (SHEET.on) p.set(was); cb(ll); }; map.getCanvas().style.cursor = "crosshair";
+}
 const placeForm = (p, coord) => [
   { k: "title", label: "名前", type: "text", req: true },
   { k: "category", label: "地点の種類", type: "select", options: CATS.map(([k, ja]) => [k, ja]) },
@@ -2013,7 +2060,7 @@ function drawCompass() {
   // a place that finds no room is not tagged but counted on the placed tag above it ("+3"; its tooltip names
   // them, a click zooms in there). Places hidden by the terrain beyond TAG_HID_M get no tag, only a count,
   // unless they are principal cities; far minor places are drawn smaller and fainter (as the haze).
-  const top0 = 62, rowH = 19, nRows = Math.max(2, Math.min(TAG_ROWS, Math.floor((h * 0.42 - top0) / rowH)));
+  const top0 = 62, rowH = SHEET.touch ? 28 : 19, nRows = Math.max(2, Math.min(TAG_ROWS, Math.floor((h * 0.42 - top0) / rowH)));
   const rows = Array.from({ length: nRows }, () => []), placed = [];
   const order = look.marks.filter(m => Math.cos(rel(m.b)) > 0.05)
     .sort((a, b) => ((a.vis === false) - (b.vis === false)) || (b.p.major - a.p.major) || a.d - b.d);
@@ -2034,12 +2081,12 @@ function drawCompass() {
     const az = Math.round(m.b) % 360;
     const far = !m.p.major && m.ms == null && m.d > TAG_FAR_M;
     const half = ((m.p.major ? 7.4 : far ? 6.2 : 6.8) * m.p.title.length + 7 * (String(km).length + String(az).length) + 50 + 26) / 2;
-    const ri = rows.findIndex((row, i) => top0 + i * rowH + 26 < pt.y && row.every(([a, b]) => pt.x + half < a || pt.x - half > b));
+    const ri = rows.findIndex((row, i) => top0 + i * rowH + rowH + 7 < pt.y && row.every(([a, b]) => pt.x + half < a || pt.x - half > b));
     if (ri < 0) { overflow(m, pt.x); continue; }
     rows[ri].push([pt.x - half, pt.x + half]);
     const y = top0 + ri * rowH, t = { x: pt.x, x0: pt.x - half, x1: pt.x + half, more: [], i: placed.length };
     placed.push(t);
-    lines += `<line x1="${pt.x.toFixed(1)}" y1="${y + 16}" x2="${pt.x.toFixed(1)}" y2="${(pt.y - r).toFixed(1)}"${hid ? ' class="hid"' : ""}/>`;
+    lines += `<line x1="${pt.x.toFixed(1)}" y1="${y + rowH - 3}" x2="${pt.x.toFixed(1)}" y2="${(pt.y - r).toFixed(1)}"${hid ? ' class="hid"' : ""}/>`;
     tags += `<div class="tag${m.p.major ? " major" : ""}${m.ms != null ? " ms" : ""}${hid ? " hid" : ""}${far ? " far" : ""}" data-id="${m.id}"${m.ms != null ? ` data-ms="${m.ms}"` : ""} style="left:${pt.x.toFixed(1)}px;top:${y}px"
       title="${esc(m.p.title)} · ${DIRS16[Math.round(m.b / 22.5) % 16]} ${az}° · ${km} km${hid ? " · 地形の陰（推定）" : ""}">${esc(m.p.title)}<small>${km} km · ${az}°</small>\u0000${t.i}\u0000</div>`;
   }
@@ -2059,15 +2106,26 @@ function drawCompass() {
 
 function initLook() {
   const cv = map.getCanvasContainer();
-  let drag = null;
+  // One finger (or the mouse) turns the view; two fingers narrow or widen the field of view.
+  let drag = null, pinch = null; const down = new Map();
+  const grab = () => {
+    const P = [...down.values()];
+    drag = P.length === 1 ? { x: P[0].x, y: P[0].y, b: look.bearing, p: look.pitch } : null;
+    pinch = P.length === 2 ? { d: Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y), fov: map.getVerticalFieldOfView() } : null;
+    document.body.classList.toggle("dragging", !!drag);
+  };
   cv.addEventListener("pointerdown", e => {
     if (!look || e.button !== 0) return;
-    stopSpin();
-    drag = { x: e.clientX, y: e.clientY, b: look.bearing, p: look.pitch };
-    document.body.classList.add("dragging");
+    stopSpin(); down.set(e.pointerId, { x: e.clientX, y: e.clientY }); grab();
   });
   addEventListener("pointermove", e => {
-    if (!drag || !look || lookAnim) return;
+    if (down.has(e.pointerId)) down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!look || lookAnim) return;
+    if (pinch) {
+      const [a, b] = [...down.values()];
+      map.setVerticalFieldOfView(Math.min(Math.max(pinch.fov * pinch.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), 6), 70)); applyLook(); return;
+    }
+    if (!drag || !down.has(e.pointerId)) return;
     // Grab-the-world: the scene follows the pointer, at about one screen-width per horizontal field of view.
     const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
     const degPerPx = 2 * Math.atan(Math.tan(map.getVerticalFieldOfView() * Math.PI / 360) * w / h) * 180 / Math.PI / w;
@@ -2075,7 +2133,13 @@ function initLook() {
     look.pitch = drag.p;
     turnLook(0, (e.clientY - drag.y) * degPerPx);
   });
-  addEventListener("pointerup", () => { drag = null; document.body.classList.remove("dragging"); });
+  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => {
+    if (!down.delete(e.pointerId)) return;
+    if (look) grab(); else { drag = pinch = null; down.clear(); }
+  });
+  const bar = document.getElementById("lookbar"), more = document.getElementById("look-more");
+  more.onclick = () => { const o = bar.classList.toggle("open"); more.textContent = o ? "操作 ▼" : "操作 ▲"; more.setAttribute("aria-expanded", o); };
+  new ResizeObserver(() => document.documentElement.style.setProperty("--lookh", bar.offsetHeight + "px")).observe(bar);
   cv.addEventListener("wheel", e => {
     if (!look) return;
     e.preventDefault();
@@ -3282,11 +3346,16 @@ function updateTripPanel() {
 function setTripEnd(kind, id) {
   tripEnds[kind] = id;
   computeRoute();
+  // (on a phone the details give way to the trip's part of the panel once both ends are set)
+  if (SHEET.on && !look && tripEnds.from != null && tripEnds.to != null) {
+    select(null); SHEET.aside.set("half");
+    document.getElementById("trip-mode").scrollIntoView({ block: "center" });
+  }
   if (tripRoute && !look) fitTrip();
 }
 function fitTrip() {
   const right = document.getElementById("detail").style.display === "block" ? 350 : 60;
-  map.fitBounds(tripRoute.bbox, { padding: { top: 60, bottom: 60, left: 340, right }, pitch: 40, bearing: 0, duration: 1800, essential: true });
+  map.fitBounds(tripRoute.bbox, { padding: SHEET.pad({ top: 60, bottom: 60, left: 340, right }), pitch: 40, bearing: 0, duration: 1800, essential: true });
 }
 
 function posAt(s) {
