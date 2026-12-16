@@ -99,6 +99,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "laberii";
@@ -353,13 +354,15 @@ renderer.setAnimationLoop(now => {
   renderer.render(scene, camera);
 });
 
-const S = await (await fetch(`data/sites/${key}.json`)).json();
+const S = await (await fetch(`data/sites/${key}.json`, { cache: "no-cache" })).json();
 const b = S.buildings.find(x => x.id === bid);
 if (!b?.model) { document.getElementById("msg").textContent = "この建物の3Dモデルはありません"; throw new Error("no model"); }
 document.title = `${b.name} · 3Dモデル`;
 document.getElementById("title").innerHTML = `${esc(b.name)}<small>${esc(S.title_ja)} · ${b.la ? `<i>${esc(b.la)}</i> · ` : ""}3Dモデル（試作）</small>`;
 
-const gltf = await new GLTFLoader().loadAsync(`data/sites/${b.model}.glb`);
+// (the model asked for anew each time, the browser's copy used only if the server says it is still the same: this page
+// and the model change together, and a new page with an old model shows the old fountain)
+const gltf = await new GLTFLoader().parseAsync(await (await fetch(`data/sites/${b.model}.glb`, { cache: "no-cache" })).arrayBuffer(), "data/sites/");
 document.getElementById("msg").remove();
 const root = gltf.scene, X = gltf.scene.userData;   // scene extras: origin_lonlat, source, assumed, colonnade, portico
 scene.add(root);
@@ -381,7 +384,7 @@ const under = solid.filter(m => !/^(lintels|row_walls|step_walls|architrave)/.te
 function floorAt(x, z, walking = false) {
   ray.set(new THREE.Vector3(x, (A.beam_top ?? 4) - 0.2, z), new THREE.Vector3(0, -1, 0));
   const hit = ray.intersectObjects(walking ? under : solid, false)[0];
-  if (walking && hit && nameOf(hit.object) === "basin") return null;
+  if (walking && hit && /^basin/.test(nameOf(hit.object))) return null;
   return hit ? hit.point.y : (A.floor ?? 0.1);
 }
 // The lines the walker keeps off: each mesh cut level at 0.4 and 1 m above the floor.
@@ -405,7 +408,7 @@ if (parts.statue_base) parts.statue_base.traverse(o => { if (o.isMesh) cutLevel(
 function onFloor(x, z) {
   ray.set(new THREE.Vector3(x, 30, z), new THREE.Vector3(0, -1, 0));
   const hit = ray.intersectObjects(solid, false)[0];
-  return !hit || ["floor", "court", "basin"].includes(nameOf(hit.object));
+  return !hit || ["floor", "court"].includes(nameOf(hit.object));
 }
 // (floor with 0.35 m clear round it: not in the water, not pressed against a column)
 const clear = (x, z) => onFloor(x, z) && [0, 1, 2, 3, 4, 5, 6, 7].every(k => onFloor(x + Math.cos(k * Math.PI / 4) * 0.35, z + Math.sin(k * Math.PI / 4) * 0.35));
@@ -760,7 +763,7 @@ if (X.statue) {
   g.traverse(o => { if (o.isMesh) { o.material = o.userData.mat = marble; o.castShadow = o.receiveShadow = true; meshes.push(o); } });
   scene.add(g); parts.statue = g;
 }
-const garden = new THREE.Group(); garden.visible = false; scene.add(garden);
+const garden = new THREE.Group(); garden.name = "garden"; garden.visible = false; scene.add(garden);
 let courtView = null;
 if (X.colonnade?.length === 8 && parts.basin) {
   const P = []; for (let i = 0; i < 8; i += 2) P.push(new THREE.Vector3(X.colonnade[i], A.court ?? -0.25, -X.colonnade[i + 1]));
@@ -783,7 +786,14 @@ if (X.colonnade?.length === 8 && parts.basin) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / scale, uv.getY(i) * (z1 - z0) / scale);
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, roughness: 1 })); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; garden.add(m);
   };
-  flat(0.91, LU - 0.91, 0.91, LV - 0.91, 0.015, gravel, 1.6);
+  {   // (the gravel, left open where the fountain is sunk through it)
+    const ring = (pts, S) => { pts.forEach(([x, z], i) => i ? S.lineTo(x, -z) : S.moveTo(x, -z)); S.closePath(); return S; };
+    const sh = ring([[0.91, 0.91], [LU - 0.91, 0.91], [LU - 0.91, LV - 0.91], [0.91, LV - 0.91]], new THREE.Shape());
+    if (X.basin) sh.holes.push(ring([0, 2, 4, 6].map(i => { const p = garden.worldToLocal(new THREE.Vector3(X.basin[i], 0, -X.basin[i + 1])); return [p.x + Math.sign(p.x - bu) * 0.1, p.z + Math.sign(p.z - bv) * 0.1]; }), new THREE.Path()));
+    const g = new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), P = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, P.getX(i) / 1.6, -P.getZ(i) / 1.6);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: gravel, roughness: 1 })); m.position.y = 0.015; m.receiveShadow = true; garden.add(m);
+  }
 
   // Leaves: cards with a spray of leaves drawn on them, set over the surface of each plant, swaying in the wind.
   const uT = { value: 0 }, uW = { value: 0 };
@@ -877,19 +887,12 @@ if (X.colonnade?.length === 8 && parts.basin) {
     ps.forEach((p, i) => { O.position.copy(p); O.rotation.set(rnd() * 6, rnd() * 6, 0); const s = rr(0.013, 0.024); O.scale.set(s, s * 0.75, s); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.setColorAt(i, C3.setScalar(rr(0.8, 1.15))); });
     m.receiveShadow = true; garden.add(m);
   });
-  // the jet in the basin: drops thrown up from a small pipe and falling back
+  // the fountain's bronze pipe (its water: below, with the basin's)
   {
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 0.2, 10), new THREE.MeshStandardMaterial({ color: 0x7a5530, metalness: 0.7, roughness: 0.4 })); pipe.position.set(bu, 0.36, bv); garden.add(pipe);
-    const N = 420, g = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), d = [];
-    for (let i = 0; i < N; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.42; d.push([Math.cos(a) * r, rr(2.9, 3.4), Math.sin(a) * r, rnd()]); }
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.boundingSphere = new THREE.Sphere(V(bu, 0.7, bv), 1.5);
-    const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.022, transparent: true, opacity: 0.75, depthWrite: false })); garden.add(m);
-    ticks.push(t => {
-      uT.value = t; uW.value = 0.25 + wind.v; if (!garden.visible) return;
-      for (let i = 0; i < N; i++) { const [vx, vy, vz, ph] = d[i], T = 2 * vy / 9.8 + 0.02, s = ((t / T + ph) % 1) * T; pos[3 * i] = bu + vx * s; pos[3 * i + 1] = Math.max(0.3, 0.46 + vy * s - 4.9 * s * s); pos[3 * i + 2] = bv + vz * s; }
-      g.attributes.position.needsUpdate = true;
-      m.material.color.copy(lightState.amb).multiplyScalar(1.5).add(C3.copy(lightState.sun).multiplyScalar(0.5));
-    });
+    const bronze = new THREE.MeshStandardMaterial({ color: 0x7a5530, metalness: 0.7, roughness: 0.4 });
+    const pipe = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.48], [0.010, 0.48], [0.016, 0.474], [0.016, 0.46], [0.026, 0.452], [0.026, 0.44], [0.019, 0.43], [0.022, 0.40], [0.025, -0.1]].reverse().map(p => new THREE.Vector2(...p)), 20), bronze);
+    pipe.position.set(bu, 0, bv); pipe.castShadow = true; garden.add(pipe);
+    ticks.push(t => { uT.value = t; uW.value = 0.25 + wind.v; });
   }
   courtView = () => { const p = garden.localToWorld(V(bu + 0.35, 0, bv + 6.6)), to = garden.localToWorld(V(bu - 0.5, 0, bv)); stand(p.x, p.z, yawTo(p, to), -0.1); };
 }
@@ -949,8 +952,8 @@ function toggleDoor(d) {
 
 // The floors of the house (scripts/laberii_floors.py): one picture of it all from above, a pixel a tessera of 1 cm,
 // laid by place on the model's floor; from near, each stone is shown square with its joint.
-const FLOORS = X.mosaic33 ? await fetch("data/sites/uthina_laberii_floors.json").then(r => r.ok ? r.json() : null) : null;
-const floorArt = new THREE.Group(); scene.add(floorArt);
+const FLOORS = X.mosaic33 ? await fetch("data/sites/uthina_laberii_floors.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null) : null;
+const floorArt = new THREE.Group(); floorArt.name = "floor_mosaics"; scene.add(floorArt);
 const floorTex = async (f, srgb = true) => {
   const t = await new THREE.TextureLoader().loadAsync(`data/sites/${f}`);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -989,6 +992,23 @@ if (FLOORS && parts.floor) {
   }
 }
 
+// Moving water, for both basins: small ripples, and the net of light they throw on the bottom.
+const WATER_GLSL = `
+        vec2 waves(vec2 p, float t) {   // the slope of the water: a few small moving ripples
+          vec2 g = vec2(0.0);
+          vec3 W[5]; W[0] = vec3(0.83, 0.55, 7.0); W[1] = vec3(-0.6, 0.8, 11.0); W[2] = vec3(0.2, -0.98, 17.0); W[3] = vec3(-0.9, -0.43, 23.0); W[4] = vec3(0.98, -0.2, 31.0);
+          for (int i = 0; i < 5; i++) { vec2 k = W[i].xy * W[i].z; float w = sqrt(9.8 * W[i].z) * 0.35; g += k * (0.0068 / W[i].z * 7.0) * cos(dot(k, p) - w * t + float(i) * 1.7); }
+          return g;
+        }
+        float caustic(vec2 uv, float time) {
+          vec2 p = mod(uv * 6.28318, 6.28318) - 250.0, i = p; float c = 1.0, inten = 0.005;
+          for (int n = 0; n < 4; n++) {
+            float t = time * (1.0 - 3.5 / float(n + 1));
+            i = p + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x));
+            c += 1.0 / length(vec2(p.x / (sin(i.x + t) / inten), p.y / (cos(i.y + t) / inten)));
+          }
+          c /= 4.0; c = 1.17 - pow(c, 1.4); return pow(abs(c), 8.0);
+        }`;
 // Room 21's basin: the house's own mosaic of the farm, its fields and its hunts, which lay there (Gauckler, Inventaire,
 // no. 362), seen through the water. The water is a shader: small moving ripples, the mosaic seen by refraction through
 // them, the sun's caustics on it, light lost with the depth, and by Fresnel's law the sky (through the roof's opening)
@@ -1009,7 +1029,7 @@ if (X.pools?.length && A.pool_floor != null) {
       return g;
     };
     const bottom = new THREE.Mesh(quad(A.pool_floor + 0.003), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 }));
-    bottom.receiveShadow = true; scene.add(bottom);
+    bottom.name = "room21_mosaic"; bottom.receiveShadow = true; scene.add(bottom);
     const uni = {
       uTime: { value: 0 }, uMap: { value: tex }, uC0: { value: P[0].clone() }, uU: { value: U }, uV: { value: V },
       uFloor: { value: A.pool_floor }, uRoof: { value: roofY }, uSun: { value: new THREE.Vector3(0, 1, 0) },
@@ -1025,21 +1045,7 @@ if (X.pools?.length && A.pool_floor != null) {
         float inside(vec2 uv, float soft) { vec2 e = smoothstep(vec2(-soft), vec2(soft), uv) * smoothstep(vec2(-soft), vec2(soft), 1.0 - uv); return e.x * e.y; }
         // light through the roof's opening (about the basin's own rectangle, at the low roof's top)
         float sky(vec3 p, vec3 d) { if (d.y <= 0.02) return 0.0; return inside(toUV(p + d * (uRoof - p.y) / d.y), 0.04); }
-        vec2 waves(vec2 p, float t) {   // the slope of the water: a few small moving ripples
-          vec2 g = vec2(0.0);
-          vec3 W[5]; W[0] = vec3(0.83, 0.55, 7.0); W[1] = vec3(-0.6, 0.8, 11.0); W[2] = vec3(0.2, -0.98, 17.0); W[3] = vec3(-0.9, -0.43, 23.0); W[4] = vec3(0.98, -0.2, 31.0);
-          for (int i = 0; i < 5; i++) { vec2 k = W[i].xy * W[i].z; float w = sqrt(9.8 * W[i].z) * 0.35; g += k * (0.0068 / W[i].z * 7.0) * cos(dot(k, p) - w * t + float(i) * 1.7); }
-          return g;
-        }
-        float caustic(vec2 uv, float time) {
-          vec2 p = mod(uv * 6.28318, 6.28318) - 250.0, i = p; float c = 1.0, inten = 0.005;
-          for (int n = 0; n < 4; n++) {
-            float t = time * (1.0 - 3.5 / float(n + 1));
-            i = p + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x));
-            c += 1.0 / length(vec2(p.x / (sin(i.x + t) / inten), p.y / (cos(i.y + t) / inten)));
-          }
-          c /= 4.0; c = 1.17 - pow(c, 1.4); return pow(abs(c), 8.0);
-        }
+        ${WATER_GLSL}
         void main() {
           vec2 s = waves(vW.xz, uTime);
           vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
@@ -1066,9 +1072,222 @@ if (X.pools?.length && A.pool_floor != null) {
           #include <colorspace_fragment>
         }`,
     });
-    scene.add(new THREE.Mesh(quad(A.pool_water), mat));
+    const water = new THREE.Mesh(quad(A.pool_water), mat); water.name = "room21_water"; scene.add(water);
     ticks.push(t => { uni.uTime.value = t; uni.uSun.value.copy(sun.position).sub(sun.target.position).normalize(); });
   }
+}
+
+let basinView = null;
+// The court's fountain (47): its outline from the plan, all else conjecture. The kerb's squared stones are the model's
+// (scripts/blender/laberii_house.py); here their limestone, the lining of waterproof mortar set with white tesserae,
+// and the water: 46 cm deep, the lining and its sides seen by refraction, the sun's caustics and the shadows on it
+// (the sun's own shadow map), rings from the jet's falling drops, and the court mirrored in it.
+if (X.basin && A.basin_floor != null) {
+  if (parts.basin_water) parts.basin_water.visible = false;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // a picture of W×H points from f(x, y) → [r, g, b] 0–1; and noise that repeats every n cells
+  const picture = (W, H, f, srgb = true) => {
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), im = g.createImageData(W, H), d = im.data;
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) { const v = f(x, y); d[i] = v[0] * 255; d[i + 1] = v[1] * 255; d[i + 2] = v[2] * 255; d[i + 3] = 255; }
+    g.putImageData(im, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const noise = (n, m = n) => {
+    const a = Float32Array.from({ length: n * m }, rnd);
+    return (u, v) => {
+      const x = (u - Math.floor(u)) * n, y = (v - Math.floor(v)) * m, i = Math.floor(x), j = Math.floor(y), p = x - i, q = y - j, s = p * p * (3 - 2 * p), t = q * q * (3 - 2 * q);
+      const i0 = i % n, i1 = (i + 1) % n, j0 = j % m * n, j1 = (j + 1) % m * n;
+      return (a[j0 + i0] * (1 - s) + a[j0 + i1] * s) * (1 - t) + (a[j1 + i0] * (1 - s) + a[j1 + i1] * s) * t;
+    };
+  };
+  // Limestone, a metre square: beds and stains, pits, the marks of a point chisel; its relief as a normal map.
+  {
+    const W = 1024, n4 = noise(4), n9 = noise(9), n24 = noise(24), n70 = noise(70), n200 = noise(200), n500 = noise(500), bed = noise(5, 40), h = new Float32Array(W * W), pit = new Float32Array(W * W);
+    for (let k = 0; k < 380; k++) {   // pits and small shells
+      const x = rnd() * W, y = rnd() * W, r = 1.2 + 5 * rnd() ** 3, e = 0.5 + rnd();
+      for (let b = -8; b <= 8; b++) for (let a = -8; a <= 8; a++) { const q = Math.hypot(a * e, b) / r; if (q < 1) { const i = ((Math.round(y) + b + W) % W) * W + (Math.round(x) + a + W) % W; pit[i] = Math.max(pit[i], 1 - q * q); } }
+    }
+    for (let k = 0; k < 1500; k++) {   // chisel strokes, slanting
+      const x = rnd() * W, y = rnd() * W, l = 14 + 26 * rnd(), a = -0.95 + (rnd() - 0.5) * 1.5, s = 0.25 + 0.45 * rnd(), cx = Math.cos(a), cy = Math.sin(a);
+      for (let t = 0; t < l; t++) for (let b = -1; b <= 1; b++) { const i = ((Math.round(y + cy * t) + b + W) % W) * W + (Math.round(x + cx * t) + W) % W; h[i] = Math.min(h[i], -s * (b ? 0.5 : 1) * Math.sin(Math.PI * t / l)); }
+    }
+    for (let y = 0, i = 0; y < W; y++) for (let x = 0; x < W; x++, i++) { const u = x / W, v = y / W; h[i] += 2.2 * n24(u, v) + 1.3 * n70(u, v) + 0.75 * n200(u, v) + 0.4 * n500(u, v) - 2.2 * pit[i]; }
+    const map = picture(W, W, (x, y) => {
+      const u = x / W, v = y / W, i = y * W + x, big = 0.6 * n4(u, v) + 0.4 * n9(u, v), b = bed(u, v), f = n200(u, v) - 0.5, st = Math.max(0, n9(v, u) * 0.6 + n24(u, v) * 0.5 - 0.66) * 1.5;
+      const l = 0.86 + 0.13 * (big - 0.5) + 0.06 * (b - 0.5) + 0.09 * f + 0.07 * (n500(u, v) - 0.5) + 0.05 * Math.min(0, h[i] - 2) - 0.17 * pit[i] - 0.35 * st, w = 0.06 * (n4(v, u) - 0.5) + 0.03 * (b - 0.5);
+      return [Math.min(1, l * 1.0 + w), Math.min(1, l * 0.935), Math.max(0, Math.min(1, l * 0.80 - w * 1.2))];
+    });
+    const rough = picture(W, W, (x, y) => { const at = (a, b) => h[((b + W) % W) * W + (a + W) % W], dx = (at(x + 1, y) - at(x - 1, y)) * 0.55, dy = (at(x, y + 1) - at(x, y - 1)) * 0.55, l = Math.hypot(dx, dy, 1); return [0.5 - dx / l / 2, 0.5 + dy / l / 2, 0.5 + 0.5 / l]; }, false);
+    const stone = new THREE.MeshStandardMaterial({ name: "basin_stone", map, normalMap: rough, roughness: 0.82, vertexColors: true });
+    parts.basin?.traverse(o => { if (o.isMesh) o.material = o.userData.mat = stone; });
+  }
+  // The rectangle of the water, in the world
+  const P = []; for (let i = 0; i < 8; i += 2) P.push(new THREE.Vector3(X.basin[i], 0, -X.basin[i + 1]));
+  const U = P[1].clone().sub(P[0]), V = P[3].clone().sub(P[0]), LU = U.length(), LV = V.length(), mid = P[0].clone().add(P[2]).multiplyScalar(0.5); U.normalize(); V.normalize();
+  // The floor: mortar red with crushed brick, white tesserae set in it: lozenges within a border.
+  const W = 1024, H = Math.round(W * LV / LU), pm = W / LU, a5 = noise(5, 8), a30 = noise(30, 47), a160 = noise(160, 250), chip = new Float32Array(W * H * 3).fill(-1);
+  const bit = (x, y, r, c, e = 1, t = 0) => { const R = Math.ceil(r * 1.5), cs = Math.cos(t), sn = Math.sin(t); for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const p = a * cs + b * sn, q = (b * cs - a * sn) * e, i = ((Math.round(y) + b) * W + Math.round(x) + a) * 3; if (Math.max(Math.abs(p), Math.abs(q)) < r && x + a >= 0 && x + a < W && i >= 0 && i < chip.length) chip.set(c, i); } };
+  for (let k = 0; k < 9000; k++) { const c = [[0.63, 0.33, 0.24], [0.72, 0.45, 0.33], [0.50, 0.27, 0.21], [0.80, 0.72, 0.62], [0.42, 0.37, 0.33]][Math.floor(rnd() * 5)]; bit(rnd() * W, rnd() * H, 1.2 + 4.2 * rnd() ** 2, c, 0.6 + rnd(), rnd() * 3); }
+  {
+    const w = 0.006 * pm, put = (x, z) => { if (rnd() < 0.035) return; const l = 0.80 + 0.14 * rnd(); bit(x * pm + rnd() * 2, z * pm + rnd() * 2, w * (0.85 + 0.25 * rnd()), [l, l * 0.965, l * 0.88], 1, rnd() * 0.5 - 0.25); };
+    const line = (x0, z0, x1, z1) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.021); for (let i = 0; i <= n; i++) put(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n); };
+    for (const b of [0.07, 0.092]) { line(b, b, LU - b, b); line(b, LV - b, LU - b, LV - b); line(b, b, b, LV - b); line(LU - b, b, LU - b, LV - b); }
+    const b = 0.13, nu = 5, nv = Math.round(nu * (LV - 2 * b) / (LU - 2 * b) / 1.25), du = (LU - 2 * b) / nu, dv = (LV - 2 * b) / nv;
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const x = b + i * du, z = b + j * dv, n = Math.round(Math.hypot(du, dv) / 0.026);
+      for (let k = 0; k < n; k++) { put(x + du * k / n, z + dv * k / n); put(x + du * (1 - k / n), z + dv * k / n); }
+      for (const [p, q] of [[0.5, 0.17], [0.17, 0.5]]) if ((p < 0.5 ? i : j) > 0) { const cx = p < 0.5 ? x : x + du / 2, cz = p < 0.5 ? z + dv / 2 : z; for (const [s, t] of [[0, 0], [0.014, 0], [-0.014, 0], [0, 0.014], [0, -0.014]]) put(cx + s, cz + t); }
+    }
+  }
+  const floorT = picture(W, H, (x, y) => {
+    const u = x / W, v = y / H, i = (y * W + x) * 3, l = 0.86 + 0.26 * (a5(u, v) - 0.5) + 0.16 * (a30(u, v) - 0.5) + 0.16 * (a160(u, v) - 0.5), c = chip[i] < 0 ? [0.70, 0.53, 0.43] : [chip[i], chip[i + 1], chip[i + 2]];
+    return c.map(a => Math.min(1, a * l * 1.08));
+  });
+  floorT.flipY = false; floorT.wrapS = floorT.wrapT = THREE.ClampToEdgeWrapping;
+  {
+    const g = new THREE.BufferGeometry(), y = A.basin_floor + 0.003;
+    g.setAttribute("position", new THREE.Float32BufferAttribute(P.flatMap(p => [p.x, y, p.z]), 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+    const up = U.clone().cross(V).y > 0; g.setIndex(up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ name: "basin_mortar", map: floorT, roughness: 0.8 })); m.name = "basin_floor"; m.receiveShadow = true; scene.add(m);
+  }
+  const uni = {
+    uTime: { value: 0 }, uMap: { value: floorT }, uC0: { value: P[0] }, uU: { value: U }, uV: { value: V }, uL: { value: new THREE.Vector2(LU, LV) },
+    uY: { value: new THREE.Vector2(A.basin_water, A.basin_floor) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uJet: { value: 1 }, uWind: { value: 0.3 }, uRefl: { value: 0 },
+    uShadow: { value: null }, uShM: { value: sun.shadow.matrix }, uShOn: { value: 0 },
+    uAmb: { value: lightState.amb }, uSkyC: { value: lightState.sky }, uSunC: { value: lightState.sun },
+  };
+  const water = new Reflector(new THREE.PlaneGeometry(LU, LV), {
+    textureWidth: 768, textureHeight: 768, clipBias: 0.001,
+    shader: {
+      name: "fountain-water", uniforms: { tDiffuse: { value: null }, color: { value: null }, textureMatrix: { value: null } },
+      vertexShader: `uniform mat4 textureMatrix; varying vec3 vW; varying vec4 vR;
+        void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vR = textureMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `#include <packing>
+        uniform sampler2D tDiffuse, uMap, uShadow; uniform mat4 uShM; uniform vec3 uC0, uU, uV, uSun, uAmb, uSkyC, uSunC; uniform vec2 uL, uY; uniform float uTime, uJet, uWind, uRefl, uShOn;
+        varying vec3 vW; varying vec4 vR;
+        ${WATER_GLSL}
+        float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+        float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + 1.0), f.x), f.y); }
+        // the slope of the water at p (metres from the basin's corner): the breeze's ripples, waves going out from the
+        // jet and thrown back by the sides, and the rings of single drops
+        vec2 slope(vec2 p, float t) {
+          vec2 g = waves(p, t) * (0.2 + 0.6 * uWind), c = uL * 0.5;
+          if (uJet < 0.5) return g;
+          for (int i = 0; i < 5; i++) {
+            vec2 o = i == 0 ? c : i == 1 ? vec2(-c.x, c.y) : i == 2 ? vec2(3.0 * c.x, c.y) : i == 3 ? vec2(c.x, -c.y) : vec2(c.x, 3.0 * c.y);
+            vec2 d = p - o; float r = length(d) + 1e-4;
+            g += d / r * exp(-r * 1.5) * smoothstep(0.02, 0.15, r) * (0.075 * cos(r * 46.0 - t * 13.0 + sin(t * 1.3)) + 0.045 * cos(r * 71.0 - t * 17.5 + 1.0));
+          }
+          for (int i = 0; i < 12; i++) {
+            float T = 0.9 + 0.5 * h1(float(i) + 0.5), k = t / T + h1(float(i)), n = floor(k), age = fract(k) * T, a = 6.2832 * h1(n * 3.7 + float(i) * 17.0), q = 0.1 + 0.24 * sqrt(h1(n * 5.3 + float(i) * 7.0));
+            vec2 d = p - c - vec2(cos(a), sin(a)) * q; float r = length(d) + 1e-4, x = r - 0.34 * age;
+            g += d / r * 0.26 * sin(x * 120.0) * exp(-x * x * 900.0) * exp(-age * 2.6);
+          }
+          return g;
+        }
+        float lit(vec3 p) {   // the sun's shadow map at a point of the surface
+          if (uShOn < 0.5) return 1.0;
+          vec4 s = uShM * vec4(p, 1.0); vec3 q = s.xyz / s.w; float a = 0.0;
+          for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += step(q.z - 0.0006, unpackRGBAToDepth(texture2D(uShadow, q.xy + vec2(i, j) / 4096.0)));
+          return a / 9.0;
+        }
+        void main() {
+          vec3 d0 = vW - uC0; vec2 p = vec2(dot(d0, uU), dot(d0, uV)), s = slope(p, uTime);
+          vec3 n = normalize(vec3(0, 1, 0) - uU * s.x - uV * s.y), v = normalize(vW - cameraPosition);
+          // into the water, to the floor or to a side, whichever comes first
+          vec3 r = refract(v, n, 1.0 / 1.333), rl = vec3(dot(r, uU), min(r.y, -0.03), dot(r, uV));
+          float D = uY.x - uY.y, Lf = D / -rl.y, Lx = ((rl.x > 0.0 ? uL.x : 0.0) - p.x) / (abs(rl.x) < 1e-4 ? 1e-4 : rl.x), Lz = ((rl.z > 0.0 ? uL.y : 0.0) - p.y) / (abs(rl.z) < 1e-4 ? 1e-4 : rl.z);
+          float Ls = min(max(Lx, 0.0), max(Lz, 0.0)), L = min(Lf, Ls), depth = -rl.y * L; vec2 q = p + rl.xz * L;
+          vec3 base; float side = step(Ls, Lf);
+          if (side < 0.5) base = texture2D(uMap, q / uL).rgb;
+          else {   // the sides: the same mortar, smoothed, a green bloom towards the water's edge
+            float a = Lx < Lz ? q.y : q.x; vec2 w = vec2(a, depth);
+            base = vec3(0.40, 0.225, 0.145) * (0.72 + 0.35 * vn(w * 9.0) + 0.22 * vn(w * 70.0));
+            base = mix(base, vec3(0.13, 0.15, 0.065), (0.75 - 0.5 * vn(w * vec2(26.0, 7.0))) * smoothstep(0.17, 0.0, depth));
+          }
+          vec2 e = min(q, uL - q); float corner = side < 0.5 ? smoothstep(-0.04, 0.16, e.x) * smoothstep(-0.04, 0.16, e.y) : 0.75 + 0.25 * smoothstep(D, D - 0.14, depth);
+          base = mix(base * vec3(0.62, 0.70, 0.55), base, side < 0.5 ? smoothstep(0.0, 0.11 + 0.05 * vn(q * 14.0), min(e.x, e.y)) : 1.0);
+          // the pipe's foot
+          { vec2 c = uL * 0.5 - p, rd = normalize(rl.xz + 1e-5); float m = abs(c.x * rd.y - c.y * rd.x), f = dot(c, rd), Lp = f / max(length(rl.xz), 1e-4);
+            if (uJet > 0.5 && m < 0.026 && f > 0.0 && Lp < L) { L = Lp; depth = -rl.y * L; q = p + rl.xz * L; base = vec3(0.20, 0.125, 0.06) * (0.5 + 0.7 * sqrt(1.0 - m * m / 0.000676)); } }
+          // the sun: where its ray came through the surface (shut off by the kerb, the statue, the roofs), gathered by the waves
+          vec3 sr = -refract(-uSun, vec3(0, 1, 0), 1.0 / 1.333); float up = depth / max(sr.y, 0.3);
+          vec2 ps = q + vec2(dot(sr, uU), dot(sr, uV)) * up;
+          vec3 sp = uC0 + uU * ps.x + uV * ps.y; sp.y = uY.x + 0.004;
+          float in_ = step(0.0, ps.x) * step(0.0, ps.y) * step(ps.x, uL.x) * step(ps.y, uL.y), day = max(uSun.y, 0.0), sh = in_ > 0.5 && day > 0.0 ? lit(sp) : 0.0;
+          vec2 sl = slope(clamp(ps, vec2(0.0), uL), uTime);
+          float cs = caustic(q * 0.62 + sl * 0.28, uTime * 0.5) + 0.6 * caustic(q * 1.15 + 2.1 + sl * 0.2, uTime * 0.42), bend = clamp(1.0 - dot(sl, normalize(ps - uL * 0.5 + 1e-4)) * 1.2, 0.5, 1.7);
+          vec3 light = uAmb * 1.15 * corner * exp(-depth * 0.5) + uSunC * sh * day * 0.9 * (0.42 + 2.0 * cs) * bend * (side < 0.5 ? 1.0 : 0.55);
+          vec3 T = exp(-(L + up * 0.5) * vec3(0.75, 0.27, 0.24));
+          vec3 col = base * light * T + (uAmb * 0.03 + uSunC * 0.010 * day) * vec3(0.35, 1.0, 0.95) * (1.0 - exp(-L * 1.8));
+          // mirrored: the court itself, drawn from below the surface
+          vec3 rd = reflect(v, n); rd.y = abs(rd.y);
+          vec3 m = uSkyC * 1.1;
+          if (uRefl > 0.5) { vec3 off = (viewMatrix * vec4(n - vec3(0, 1, 0), 0.0)).xyz; m = texture2D(tDiffuse, clamp(vR.xy / vR.w + off.xy * vec2(0.22, 0.30), 0.002, 0.998)).rgb; }
+          float F = 0.02 + 0.98 * pow(1.0 - max(dot(-v, n), 0.0), 5.0);
+          col = mix(col, m, min(1.0, F * 1.15));
+          float own = day > 0.0 ? lit(vec3(vW.x, vW.y + 0.004, vW.z)) : 0.0;
+          col += uSunC * own * (5.0 * pow(max(dot(rd, uSun), 0.0), 420.0) + 0.05 * pow(max(dot(rd, uSun), 0.0), 24.0));
+          // white where the drops fall
+          if (uJet > 0.5) {
+            float r = length(p - uL * 0.5), b = vn(p * 95.0 + s * 3.0 + uTime * vec2(2.1, -1.7)) * vn(p * 41.0 - uTime * vec2(1.3, 1.9));
+            float foam = smoothstep(0.30, 0.55, b) * smoothstep(0.40, 0.10, r) * 0.75;
+            col = mix(col, uAmb * 1.25 + uSunC * own * day * 0.55, foam);
+          }
+          gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` } });
+  Object.assign(water.material.uniforms, uni);
+  water.name = "basin_water_live"; water.position.copy(mid).setY(A.basin_water);
+  water.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(U, new THREE.Vector3(0, 1, 0).cross(U), new THREE.Vector3(0, 1, 0))); scene.add(water);
+  // (the mirror is a second drawing of the court: only from near, with the fountain in view)
+  const mirror = water.onBeforeRender;
+  water.onBeforeRender = function (r, s, cam) {
+    uni.uRefl.value = cam.position.distanceTo(water.position) < 14 ? 1 : 0;
+    uni.uShadow.value = sun.shadow.map?.texture ?? null; uni.uShOn.value = uni.uShadow.value ? 1 : 0;
+    if (uni.uRefl.value) mirror.call(this, r, s, cam);
+  };
+
+  // The jet: drops thrown up from a bronze pipe, each on its own path, drawn as short streaks; a spray off them, and
+  // small splashes where they fall.
+  const N = [620, 420, 420], n = N[0] + N[1] + N[2], at = new Float32Array(n * 4), vel = new Float32Array(n * 4), top = (A.court ?? -0.25) + 0.48, g = new THREE.InstancedBufferGeometry();
+  for (let i = 0; i < n; i++) {
+    const k = i < N[0] ? 0 : i < N[0] + N[1] ? 1 : 2, a = rnd() * 6.2832;
+    if (k < 2) { const r = k ? 0.1 + 0.36 * Math.sqrt(rnd()) : 0.02 + 0.2 * rnd() ** 1.5; at.set([0, top, 0, k ? 0.0022 + 0.002 * rnd() : 0.0045 + 0.0045 * rnd()], 4 * i); vel.set([Math.cos(a) * r, k ? 2.5 + 1.0 * rnd() : 3.05 + 0.4 * rnd(), Math.sin(a) * r, rnd()], 4 * i); }
+    else { const r = 0.04 + 0.26 * Math.sqrt(rnd()), b = rnd() * 6.2832; at.set([Math.cos(a) * r, A.basin_water, Math.sin(a) * r, 0.0018 + 0.0028 * rnd() ** 2], 4 * i); vel.set([Math.cos(b) * 0.28 * rnd(), 0.45 + 0.75 * rnd() ** 2, Math.sin(b) * 0.28 * rnd(), rnd()], 4 * i); }
+  }
+  g.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute("aAt", new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute("aVel", new THREE.InstancedBufferAttribute(vel, 4)); g.instanceCount = n;
+  const drops = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    uniforms: { uTime: uni.uTime, uWind: uni.uWind, uAmb: uni.uAmb, uSunC: uni.uSunC, uSkyC: uni.uSkyC, uSun: uni.uSun, uMid: { value: mid }, uFall: { value: A.basin_water } },
+    vertexShader: `attribute vec4 aAt, aVel; uniform float uTime, uWind, uFall; uniform vec3 uMid; varying vec2 vQ; varying float vA; varying vec3 vP;
+      vec3 at(float s) { return vec3(uMid.x, 0.0, uMid.z) + aAt.xyz + vec3(aVel.x + 0.10 * uWind * s, aVel.y - 4.9 * s, aVel.z + 0.06 * uWind * s) * s; }
+      void main() {
+        float T = (aVel.y + sqrt(aVel.y * aVel.y + 19.6 * max(0.0, aAt.y - uFall))) / 9.8, s = fract(uTime / T + aVel.w) * T;
+        vec4 a = viewMatrix * vec4(at(s), 1.0), b = viewMatrix * vec4(at(max(0.0, s - 0.011)), 1.0);
+        vec2 d = a.xy - b.xy; float l = length(d); d = l > 1e-5 ? d / l : vec2(0.0, 1.0);
+        float w = max(aAt.w, -a.z * 0.00055);   // (never thinner than about a pixel; fainter instead)
+        vec4 c = position.y > 0.0 ? a : b; c.xy += d * position.y * w + vec2(-d.y, d.x) * position.x * w;
+        vQ = position.xy; vA = min(1.0, aAt.w / w) * smoothstep(0.0, 0.03, s); vP = (vec4(at(s), 1.0)).xyz; gl_Position = projectionMatrix * c;
+      }`,
+    fragmentShader: `uniform vec3 uAmb, uSunC, uSkyC, uSun; varying vec2 vQ; varying float vA; varying vec3 vP;
+      void main() {
+        float r = abs(vQ.x), e = (1.0 - r * r) * (1.0 - pow(abs(vQ.y), 4.0)); if (e <= 0.0) discard;
+        float back = pow(max(dot(normalize(vP - cameraPosition), uSun), 0.0), 4.0), core = smoothstep(0.55, 0.0, abs(vQ.x + 0.25));   // bright against the sun
+        vec3 col = mix(uAmb * 1.1, uSkyC * 1.15, 0.5) + uSunC * (0.22 + 0.9 * back + 0.55 * core);
+        gl_FragColor = vec4(col, vA * e * (0.34 + 0.5 * core));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` }));
+  drops.name = "jet"; drops.frustumCulled = false; drops.renderOrder = 3; scene.add(drops);
+  ticks.push(t => {
+    uni.uTime.value = t; uni.uWind.value = wind.v; uni.uSun.value.copy(sun.position).sub(sun.target.position).normalize();
+    drops.visible = garden.visible; uni.uJet.value = garden.visible ? 1 : 0;
+  });
+  basinView = () => { const eye = mid.clone().addScaledVector(U, LU / 2 + 1.0).addScaledVector(V, LV * 0.30); stand(eye.x, eye.z, yawTo(eye, mid), -0.62); };
 }
 
 // Room 33's mosaic, found in this house: Dionysos giving the vine to Ikarios (scripts/laberii_mosaic.py), on the panel
@@ -1196,11 +1415,13 @@ if (X.pools?.length) {
   const eye = edge.clone().addScaledVector(edge.clone().sub(mid).normalize(), 1.0).addScaledVector(P[1].clone().sub(P[0]).normalize(), -1.15);
   views.push(["水盤をのぞく", () => stand(eye.x, eye.z, yawTo(eye, mid), -0.55)]);
 }
+if (basinView) views.push(["中庭の噴水", basinView]);
 if (mosaicView) views.push(["部屋33のモザイク", mosaicView]);
 document.getElementById("views").innerHTML = views.map((v, i) => `<button data-v="${i}">${v[0]}</button>`).join("");
 document.getElementById("views").onclick = e => { const i = e.target.dataset?.v; if (i != null) views[+i][1](); };
 views[0][1](); look.ready = true;
-window.viewer = { stand, setTime, orbit, look, camera, walls, leaves, controls };   // for scripted views
+window.viewer = { stand, setTime, orbit, look, camera, walls, leaves, controls,
+  scene, renderer, root, parts, extras: X };   // (the last five: scripts/laberii_full.mjs)   // for scripted views
 controls.addEventListener("change", () => { if (look.mode === "orbit") drawMarker(); });
 
 document.getElementById("about").innerHTML = `
@@ -1213,7 +1434,7 @@ document.getElementById("about").innerHTML = `
     <dt>推定</dt><dd>壁の高さ（${esc(A.wall_h)}m、平屋）、柱の形（トスカナ式）と高さ、柱の上の梁（上端${esc(A.beam_top)}m）、
       屋根（平らな陸屋根。棟は壁の上、柱廊と部屋21・33・7の小さな中庭のまわりは梁の上に一段低く。部屋21だけは中央を吹き抜けに、部屋33・7は柱の上まで屋根で覆う）、部屋46の壁（図では輪郭線と斜線で描かれる。凡例では斜線は改修）、戸口を閉じるもの（幅1.6mまでの戸口には木の扉。小さい方の部屋へ開き、1.1mを超えるものは両開き。それより広い間口には、戸口の内側に渡した棒から輪で吊る赤い無地のカーテン。セネカ『書簡』81、ヘルクラネウムの鉄のカーテン棒などによる。玄関は外壁の2本の半円の付け柱の間の両開きの扉と、脇の片開きの扉）、夜のランプ（青銅の燭台に油のランプ。置き場所は分からないため、各部屋に一つ、広い部屋には45m²ごとに一つ）、部屋21の水盤（図で柱の間から奥の壁際まで描かれたほぼ正方形のモザイクの区画を、床から3.5cm下げ、水面は床の1cm下で水の深さ2.5cm。その上は奥の壁まで屋根を開ける）、
       床のモザイクの色（この家の残っている作品の色にならった）と文様の細部、円や四角の中の鳥・獣と部屋7・17の魚・舟（どの動物がどこにいたかは分からないため、同じ一族の浴場の「オルフェウス」、この家の農園の図、ウティナの「漁をするクピドの浴場」の実物の写真から借りた）、記述のない部屋10・11・13・15・16の白い床と部屋20のモルタルの床、
-      部屋17・30・38の柱の列の上の梁と、その上の屋根までの壁、柱と壁の装飾（この家の壁画や柱の彩色は、ここで使った資料では分からない。ローマの住宅の一般的な例にならった例示で、部屋ごとの色の割り当ても仮のもの。柱廊の小さな風景画は、カンパニアのローマ壁画4点の写真をはめ込んだもので、この家の絵ではない）、中庭の庭（植栽・砂利の小道・像・噴水。記録はなく、一般的な復元図にならった例示。像はポリュクレイトスの《ドリュフォロス》で、ローマ世界で広く模刻された作品の例。ウティナの出土品ではない）、戸口の高さ（2.8m。その上は壁。戸口は図の壁の切れ目から取り出した）、壁ぎわ・入口の単独の柱脚を屋根までの石積みの柱としたこと、床と中庭の高さ、
+      部屋17・30・38の柱の列の上の梁と、その上の屋根までの壁、柱と壁の装飾（この家の壁画や柱の彩色は、ここで使った資料では分からない。ローマの住宅の一般的な例にならった例示で、部屋ごとの色の割り当ても仮のもの。柱廊の小さな風景画は、カンパニアのローマ壁画4点の写真をはめ込んだもので、この家の絵ではない）、中庭の泉水の縁の石積み（石灰岩の切石2段に笠石）・水の深さ（46cm）・白い石片で文様を入れた防水モルタルの底（図にあるのは輪郭だけ）、中庭の庭（植栽・砂利の小道・像・噴水。記録はなく、一般的な復元図にならった例示。像はポリュクレイトスの《ドリュフォロス》で、ローマ世界で広く模刻された作品の例。ウティナの出土品ではない）、戸口の高さ（2.8m。その上は壁。戸口は図の壁の切れ目から取り出した）、壁ぎわ・入口の単独の柱脚を屋根までの石積みの柱としたこと、床と中庭の高さ、
       中庭の柱廊の東の外壁（図では細い二重線だけで、壁が残っていない。本文の「家は通りに面した入口でしか外とつながっていなかった」による）、中庭の南の列柱の2本（図ではのちの改変の斜線の範囲で描かれていない。北の列の間隔で補った）</dd>
     <dt>まだないもの</dt><dd>使える画像が見つからなかった中央の絵（エウロペ、セレネとエンデュミオン、ケレス、ヘリオス、アテナ、バッコス、ファウヌス、シレノス。枠の中を無地にした）、部屋33の前の柱廊のアカンサスの間の獣、壁の窓、浴場</dd>
   </dl>

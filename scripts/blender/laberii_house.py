@@ -14,6 +14,7 @@ Run: /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --pyt
 """
 import json
 import math
+import random
 from pathlib import Path
 
 import bmesh
@@ -57,6 +58,8 @@ M = {
     "floor": material("floor", (0.83, 0.76, 0.64)),       # stands for the mosaics (not drawn yet)
     "court": material("court", (0.62, 0.55, 0.42)),
     "roof": material("roof", (0.76, 0.64, 0.55)),          # opus signinum terrace
+    "basin_stone": material("basin_stone", (0.83, 0.77, 0.66), 0.8),   # the fountain's kerb: limestone
+    "signinum": material("signinum", (0.72, 0.54, 0.45), 0.8),         # its lining: mortar with crushed brick
     "water": material("water", (0.30, 0.47, 0.55), 0.15),
     "wood": material("wood", (0.66, 0.53, 0.40)),          # the roofs' underside: rafters and boards
     "door": material("door", (0.45, 0.30, 0.18), 0.7),      # the street door's leaves
@@ -309,9 +312,93 @@ pool = to_mesh([prism(f"pool{i}", [r], -BASE, FLOOR - POOL_D, M["stone"]) for i,
 # its water a separate object: the viewer puts its own in place (moving, with the mosaic seen through it)
 poolw = to_mesh([prism(f"poolw{i}", [r], FLOOR - POOL_D - 0.05, FLOOR - POOL_W, M["water"]) for i, r in enumerate(pools)], "pool_water")
 pool["basis"] = poolw["basis"] = "conjecture"
-courtm = to_mesh([prism("court", [court], -BASE, COURT, M["court"])], "court")
-basin = to_mesh([prism("basin", [P["basin"], inset(P["basin"], 0.25)], COURT - 0.05, COURT + 0.45, M["stone"]),
-                 prism("water", [inset(P["basin"], 0.25)], COURT - 0.05, COURT + 0.3, M["water"])], "basin")
+# (the fountain: its kerb's breadth and top, its floor, its water; below)
+KERB, RIM, BASIN_FLOOR, BASIN_WATER = 0.25, COURT + 0.45, COURT - 0.10, COURT + 0.36
+courtm = to_mesh([prism("court", [court, inset(P["basin"], KERB / 2)], -BASE, COURT, M["court"])], "court")
+
+
+def kerb(rect):
+    """The fountain's kerb in squared stones (conjecture but for its outline): a plinth, two courses with their joints
+    broken, a coping of longer slabs with rounded edges. Every stone a block of its own, its edges worn round, a
+    little off its neighbours; behind the open joints a core of mortar. Colour: each stone's own shade. Texture
+    coordinates in metres on each face, shifted from stone to stone, for the stone picture the viewer lays on."""
+    a, b, _, d = rect
+    lu, lv = math.hypot(b[0] - a[0], b[1] - a[1]), math.hypot(d[0] - a[0], d[1] - a[1])
+    u, v = [(b[i] - a[i]) / lu for i in (0, 1)], [(d[i] - a[i]) / lv for i in (0, 1)]
+    rnd = random.Random(47)
+    out = bmesh.new()
+    uv, shade = out.loops.layers.uv.new("UVMap"), out.loops.layers.float_color.new("Color")
+
+    def block(x0, x1, y0, y1, z0, z1, round_, tone=None):
+        bm = bmesh.new()
+        sx, sy, sz = x1 - x0, y1 - y0, z1 - z0
+        for w in bmesh.ops.create_cube(bm, size=1)["verts"]:
+            w.co = (w.co.x * sx, w.co.y * sy, w.co.z * sz)
+        if round_:
+            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=round_, segments=3 if round_ > 0.01 else 2, profile=0.5, affect="EDGES", clamp_overlap=True)
+        bm.normal_update()
+        ou, ov, turn = rnd.random(), rnd.random(), rnd.random() < 0.5
+        t = tone or rnd.uniform(0.80, 1.0); warm = 0 if tone else rnd.uniform(-0.035, 0.035)
+        cx, cy, cz = (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2
+        new = {}
+        for w in bm.verts:
+            x, y = cx + w.co.x, cy + w.co.y
+            new[w] = out.verts.new((a[0] + u[0] * x + v[0] * y, a[1] + u[1] * x + v[1] * y, cz + w.co.z))
+        for f in bm.faces:
+            g, n = out.faces.new([new[w] for w in f.verts]), f.normal
+            k = max(range(3), key=lambda i: abs(n[i]))
+            for l0, l1 in zip(f.loops, g.loops):
+                p = l0.vert.co
+                q = [(p.y, p.z), (p.x, p.z), (p.x, p.y)][k]
+                if turn and k == 2:
+                    q = (q[1], q[0])
+                l1[uv].uv = (q[0] + ou, q[1] + ov)
+                # damp at the foot and at the water's edge: darker, a little green
+                x, y, z = cx + p.x, cy + p.y, cz + p.z
+                wet = 0.0 if tone else max(0.0, min(1.0, (COURT + 0.10 - z) / 0.12)) * 0.30 + (0.22 if min(x, lu - x, y, lv - y) > KERB - 0.012 else 0)
+                m = t * (1 - wet)
+                l1[shade] = (*[max(0.0, min(1.0, q)) for q in (m + warm - wet * 0.05, m, m - warm - wet * 0.08)], 1)
+        bm.free()
+
+    def course(z0, z1, o, i, size, through, round_, wander):
+        """Four rows of stones from o outside the outline to i inside it; the rows along one axis run through the
+        corners, those along the other stand between them."""
+        J = 0.003
+        for along_u in (True, False):
+            L, W = (lu, lv) if along_u else (lv, lu)
+            s0, s1 = (-o, L + o) if along_u == through else (i, L - i)
+            n = max(1, round((s1 - s0) / size))
+            cuts = [s0 + (s1 - s0) * k / n + (rnd.uniform(-0.12, 0.12) * size if 0 < k < n else 0) for k in range(n + 1)]
+            for lo, hi in ((-o, i), (W - i, W + o)):
+                for c0, c1 in zip(cuts, cuts[1:]):
+                    e = [rnd.uniform(-wander, wander) for _ in range(3)]
+                    s, w, z = (c0 + J, c1 - J), (lo + e[0], hi + e[1]), (z0 + J / 2, z1 - J / 2 + e[2] * 0.4)
+                    block(*(s + w if along_u else w + s), *z, round_)
+
+    course(COURT - 0.06, COURT + 0.07, 0.05, KERB / 2, 0.62, True, 0.010, 0.003)
+    course(COURT + 0.07, COURT + 0.215, 0.0, KERB - 0.03, 0.40, False, 0.008, 0.004)
+    course(COURT + 0.215, COURT + 0.36, 0.0, KERB - 0.03, 0.40, True, 0.008, 0.004)
+    course(COURT + 0.36, RIM, 0.035, KERB, 0.72, False, 0.020, 0.002)
+    c0, c1, z0, z1 = 0.014, KERB - 0.044, COURT - 0.06, COURT + 0.37      # the core, seen only as mortar in the joints
+    for box in ((c0, lu - c0, c0, c1), (c0, lu - c0, lv - c1, lv - c0), (c0, c1, c1, lv - c1), (lu - c1, lu - c0, c1, lv - c1)):
+        block(*box, z0, z1, 0, 0.62)
+    if u[0] * v[1] - u[1] * v[0] < 0:                             # (the outline goes round clockwise: mirrored)
+        bmesh.ops.reverse_faces(out, faces=out.faces)
+    me = bpy.data.meshes.new("basin"); out.to_mesh(me); out.free(); me.materials.append(M["basin_stone"])
+    me.color_attributes.active_color_index = me.color_attributes.render_color_index = 0      # (else not exported)
+    ob = bpy.data.objects.new("basin", me); ob["decor"] = 1      # (keeps its texture coordinates)
+    bpy.context.collection.objects.link(ob)
+    return ob
+
+
+# The court's fountain (47 on the plan: its outline alone): sunk a little below the court and lined with waterproof
+# mortar, 46 cm of water within the kerb. The water a separate object: the viewer puts its own in its place.
+basin = kerb(P["basin"])
+bin_ = inset(P["basin"], KERB - 0.015)
+lining = to_mesh([prism("lining_side", [inset(P["basin"], KERB - 0.05), bin_], BASIN_FLOOR - 0.1, RIM - 0.08, M["signinum"]),
+                  prism("lining_floor", [inset(P["basin"], KERB - 0.03)], BASIN_FLOOR - 0.1, BASIN_FLOOR, M["signinum"])], "basin_lining")
+basinw = to_mesh([prism("basin_water", [bin_], BASIN_WATER - 0.02, BASIN_WATER, M["water"])], "basin_water")
+lining["basis"] = basinw["basis"] = "conjecture"
 
 # A column (Tuscan): plinth, torus, tapering shaft, echinus, abacus; one mesh shared by every column.
 def column_mesh():
@@ -546,13 +633,15 @@ sc["source"] = P["source"]
 sc["colonnade"] = [c for xy in P["colonnade"] for c in xy]   # for the viewer's viewpoints (e, n flattened)
 sc["portico"] = [c for xy in P["portico"] for c in xy]
 sc["pools"] = [[c for xy in r for c in xy] for r in pools]   # corners (e, n flattened), for the viewer's water
+sc["basin"] = [c for xy in bin_ for c in xy]   # the fountain's inside, corners (e, n flattened), for its water
 sc["lamps"] = [c for xy in P["lamps"] for c in xy]   # lampstands for the night view (e, n flattened; conjecture)
 sc["rooms"] = [{"name": r["name"], "m2": r["m2"], "at": r["at"]} for r in P["rooms"]]   # for the decoration; indices from 1
 sc["door_h"] = DOOR_H
 sc["mosaic33"] = [c for xy in P["mosaic33"] for c in xy]   # room 33's mosaic: corners (e, n flattened), for the viewer
 sc["statue"] = [*_at, _top, *_f]   # e, n, z; facing e, n
 sc["assumed"] = {"roof": "flat", "wall_h": WALL_H, "beam_top": round(TOP, 2), "floor": FLOOR, "court": COURT, "column_top": round(COL_TOP, 2), "base": BASE,
-                  "pool_floor": round(FLOOR - POOL_D, 3), "pool_water": round(FLOOR - POOL_W, 3)}
+                  "pool_floor": round(FLOOR - POOL_D, 3), "pool_water": round(FLOOR - POOL_W, 3),
+                  "basin_floor": round(BASIN_FLOOR, 3), "basin_water": round(BASIN_WATER, 3), "basin_rim": round(RIM, 3)}
 
 # Flat shading everywhere: the curves' sides come smooth, and smooth normals bend round the corners of a box (a
 # short piece of walling over a doorway turned out darker than the wall beside it, long walls streaked).

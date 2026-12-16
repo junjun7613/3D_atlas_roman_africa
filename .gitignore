@@ -15,3 +15,5 @@ worker/node_modules/
 worker/.dev.vars
 # Reference pictures (possibly copyrighted; looked at only, not on the pages). Only the top folder: web/data and scripts/data are kept
 /data/
+# Models for exhibitions (node scripts/laberii_full.mjs --display)
+/exports/
