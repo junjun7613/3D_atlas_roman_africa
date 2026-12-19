@@ -77,6 +77,32 @@
    "id": "mxumqkh8-8960e8de",
    "by": "junjun7613",
    "at": "2026-12-19T16:26:43.628Z"
+  },
+  {
+   "set": {
+    "at": [
+     10.1720868,
+     36.6088602
+    ],
+    "place": "pick",
+    "xyz": [
+     -2.17,
+     -0.25,
+     4.7
+    ],
+    "model": "uthina_laberii",
+    "heading": 188,
+    "caption": "",
+    "license": "CC BY 4.0",
+    "credit": "junjun7613",
+    "taken": "2026-12-19T15:57:31"
+   },
+   "src": "現地での撮影（2026-12-19）",
+   "kind": "photo.add",
+   "photo": "mxumqkdg-5d81f4d7",
+   "id": "mxumqlpz-0aca5f95",
+   "by": "junjun7613",
+   "at": "2026-12-19T16:26:45.239Z"
   }
  ]
 }
