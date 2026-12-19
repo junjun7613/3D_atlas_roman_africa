@@ -1,14 +1,17 @@
-"""The land round the Capitol of Uthina, for scripts/blender/uthina_capitol.py: scripts/blender/uthina_terrain.json.
+"""The land round a monument of Uthina, for its Blender script: the Capitol (scripts/blender/uthina_capitol.py,
+scripts/blender/uthina_terrain.json) or, with "amphitheatre", the amphitheatre (scripts/blender/uthina_amphitheatre.py,
+scripts/blender/uthina_amphitheatre_terrain.json).
 
 The same elevations as the atlas's (Mapzen terrain tiles, here SRTM of about 30 m), treated as web/index.html treats
 them: z13 tiles through a 3x3 median, then a cubic B-spline. Beyond 5 km the z10 tiles do. Metres above the sea.
  near: a grid on the model's axes (u to the temple's right, v to its back), STEP m apart, rows of v
  far:  rings round the origin, at ANGLES bearings from north, clockwise
-Run: uv run --with numpy --with pillow python scripts/capitol_terrain.py
+Run: uv run --with numpy --with pillow python scripts/capitol_terrain.py [amphitheatre]
 """
 import io
 import json
 import math
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -16,8 +19,10 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT, CACHE = ROOT / "scripts/blender/uthina_terrain.json", ROOT / "raw/sites/uthina/dem"
-LON0, LAT0, BEARING = 10.1725755, 36.6046241, -33.0          # (uthina_capitol.py)
+CACHE = ROOT / "raw/sites/uthina/dem"
+SITE = {"capitol": ("uthina_terrain.json", 10.1725755, 36.6046241, -33.0),              # (uthina_capitol.py)
+        "amphitheatre": ("uthina_amphitheatre_terrain.json", 10.1692278, 36.6086147, -30.0)}[sys.argv[1] if len(sys.argv) > 1 else "capitol"]   # (uthina_amphitheatre.py)
+OUT, (LON0, LAT0, BEARING) = ROOT / "scripts/blender" / SITE[0], SITE[1:]
 STEP, HALF, ANGLES, R = 10, 440, 360, 6371000.0
 RINGS = [round(300 * 1.0455 ** i, 1) for i in range(109)]
 CACHE.mkdir(parents=True, exist_ok=True)

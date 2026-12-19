@@ -3,6 +3,15 @@ SKY = ("kloofendal_48d_partly_cloudy_puresky", 70, 1.)
 B = math.radians(33); u2w = Matrix.Rotation(B, 4, "Z")
 def at(u, v, z=0.): return u2w @ Vector((u, v, z))
 load("uthina_capitolium.glb")
+# (parts resting on other than their group's basis come as "<group>-<basis>_<material>": joined back to their kind,
+# "<group>_<material>", which is what is asked for below)
+KIND = {}
+for o in meshes(): KIND.setdefault(__import__("re").sub(r"^([a-z0-9]+)-[a-z-]+_", r"\1_", o.name.split(".")[0]), []).append(o)
+for n, os_ in KIND.items():
+    os_.sort(key=lambda o: o.name != n)
+    if len(os_) > 1:
+        with bpy.context.temp_override(active_object=os_[0], object=os_[0], selected_objects=os_, selected_editable_objects=os_): bpy.ops.object.join()
+    os_[0].name = n
 VAR, NOT = ("plan", "view") if A.site.endswith("_plan") else ("view", "plan"); T, PLAN = 8.7, VAR == "plan"
 for o in list(meshes()):
     if o.parent and o.parent.name == NOT: bpy.data.objects.remove(o)

@@ -235,7 +235,11 @@ SITES = {
                       "観客席の下半分は地面を掘り込み、隣の丘の斜面にもたせかけて造られ、地上に出ているのはアーチのある上部だけ。"
                       "長軸に沿う地下通路がアレナの下の部屋に通じる。収容は約1万5千〜1万6千人で、チュニジアではエル・ジェム、カルタゴに次ぐ規模。"
                       "1993年からの発掘で修復された。最前列の欄干（ポディウム）には、座席の持ち主と思われる町の有力者の名が刻まれている（下の碑文）。"),
-             "src": [FR_WIKI, EN_WIKI], "findspot": r"Amphitheater"},
+             "src": [FR_WIKI, EN_WIKI], "findspot": r"Amphitheater",
+             # 3D model after photographs of the remains (web/monument.html): scripts/blender/uthina_amphitheatre.py.
+             # Hidden for now (not good enough yet); to show it again, add back:
+             #   "model": "uthina_amphitheatre", "model_page": "monument.html"
+             },
             {"id": "thermae", "name": "大浴場", "la": "Thermae", "kind": "baths",
              "wikidata": "Q42600606", "date": "トラヤヌス帝の時代（98–117年）",
              "desc": ("約6,500m²の公共浴場。残るのは下層の貯水槽とサービス用の部屋で、上層は左右対称の配置だった。"

@@ -64,15 +64,21 @@ export function clean(html) {
   return doc.body.innerHTML;
 }
 
-// A numbered pin, the same size on the screen at any distance.
-function pinTexture(n, hot) {
-  const s = 96, c = document.createElement("canvas"); c.width = c.height = s;
-  const g = c.getContext("2d");
-  g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 6, 0, Math.PI * 2);
+// A numbered pin, the same size on the screen at any distance; a region with more than one annotation carries
+// their number in a badge at its upper right.
+function pinTexture(n, hot, count = 1) {
+  const s = 128, c = document.createElement("canvas"); c.width = c.height = s;
+  const g = c.getContext("2d"), R = 45, cx = 58, cy = 70;
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2);
   g.fillStyle = hot ? "#d9a441" : "rgba(32,27,21,.92)"; g.fill();
   g.lineWidth = 6; g.strokeStyle = hot ? "#3a2a10" : "#d9a441"; g.stroke();
   g.fillStyle = hot ? "#1b1712" : "#efe6d6"; g.font = `600 ${n > 99 ? 34 : 44}px system-ui, sans-serif`;
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), s / 2, s / 2 + 2);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), cx, cy + 2);
+  if (count > 1) {
+    g.beginPath(); g.arc(s - 26, 26, 22, 0, Math.PI * 2); g.fillStyle = "#efe6d6"; g.fill();
+    g.lineWidth = 4; g.strokeStyle = "#3a2a10"; g.stroke();
+    g.fillStyle = "#1b1712"; g.font = "700 28px system-ui, sans-serif"; g.fillText(String(count), s - 26, 28);
+  }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -105,9 +111,9 @@ export function annotationLayer({ scene, camera, renderer, occluders }) {
     for (const r of regions) {
       const n = items.length + 1, poly = r.kind === "polygon" && r.points.length >= 3 ? polygonMesh(r.points) : null;
       const at = poly ? poly.centre : r.points[0];
-      const tex = [pinTexture(n, false), pinTexture(n, true)];
+      const k = r.notes.length, tex = [pinTexture(n, false, k), pinTexture(n, true, k)];
       const pin = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[0], depthTest: false, transparent: true, sizeAttenuation: false }));
-      pin.scale.setScalar(0.034); pin.position.copy(at); pin.renderOrder = 10;
+      pin.scale.setScalar(0.045); pin.position.copy(at); pin.renderOrder = 10;
       const it = { n, region: r, at, radius: poly ? poly.radius : 0, pin, poly, tex, seen: true };
       group.add(pin); if (poly) group.add(poly.grp);
       items.push(it);

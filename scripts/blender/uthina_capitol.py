@@ -12,6 +12,13 @@ The forum ("forum") is in the bird's-eye view only. It was measured there by sol
 the cistern's corners, with errors of several metres, and fitted to what is fixed on the ground: the podium and the
 cistern closing the forum on the east (OSM way 97379923). "town": houses to stand for those of the view, invented.
 
+What each part rests on (extras "basis" of each mesh, shown by the viewer's colouring): "drawing", the scaled plans
+and elevation (the podium, the stairs, the temples of "plan"); "view", the bird's-eye view, measured with errors of
+metres ("view", "forum"); "map-outline", an outline on today's map with its height assumed (the cistern);
+"conjecture" (the temples' insides, the bases put for the inscriptions, the town); "terrain", the elevation data.
+A group's meshes are "<group>_<material>"; those resting on other than the group's own basis are
+"<group>-<basis>_<material>".
+
 Local axes: u to the right of the temple's front as the plan is drawn (north-east), v to its back (north-west),
 z up, 0 the forum's paving; origin under the middle of the front columns. The root turns them to east and north.
 Run: /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python scripts/blender/uthina_capitol.py
@@ -45,12 +52,14 @@ for k, c in COL.items():
     m = bpy.data.materials.new(k); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*[x ** 2.2 for x in c], 1); b.inputs["Roughness"].default_value = .85; MAT[k] = m
 
-BUF = {}           # (group, material, smooth) -> verts, faces
+BUF = {}           # (group, material, smooth, basis) -> verts, faces
 G = "forum"
+BASIS = {"plan": "drawing", "view": "view", "forum": "view", "town": "conjecture", "ground": "terrain", "far1": "terrain", "far2": "terrain"}
+B = None           # what the parts being made rest on, if not their group's own basis
 
 
 def add(mat, V, F, smooth=False, flip=False):
-    vs, fs = BUF.setdefault((G, mat, smooth), ([], []))
+    vs, fs = BUF.setdefault((G, mat, smooth, B or BASIS[G]), ([], []))
     n = len(vs); vs.extend(V); fs.extend([tuple(n + i for i in (reversed(f) if flip else f)) for f in F])
 
 
@@ -340,6 +349,7 @@ for s, e in ((1, WING_R), (-1, WING_L)):         # the wings' sides: low vaulted
 
 # The great stairs: two flights with a landing, the lower one bowed back in the middle round a paved half-moon
 CH0, CH1 = 11.3, 13.95
+B = "drawing"
 for grp in ("plan", "view"):
     G = grp
     for s in (1, -1):
@@ -354,6 +364,7 @@ for grp in ("plan", "view"):
     front = lambda i: (lambda u: (-21.3 + 3.1 * bow(u)) * (1 - i / N2) + (-15.3 + 2.3 * bow(u)) * (i / N2))
     steps(lambda i: [(u, front(i)(u)) for u in us] + [(CH0, -9.0), (-CH0, -9.0)], N2, 0, Z1)
     steps(lambda i: rect(-CH0, CH0, -9.9 + 6.3 * i / N1, FRONT + .01), N1, Z1, T)
+B = None
 box_altar = (-1.8, 1.8, -28.4, -25.9)
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -376,12 +387,15 @@ SQ = outR[:-1]
 prism("dressed", SQ + [(5.95, 42.3), (5.95, 37.9), (11.1, 37.9), (11.1, 36.6), (12.4, 36.6), (12.4, 12.1), (1.9, 12.1)], T + 13.4, T + H)
 prism("dressed", mir(SQ + [(5.95, 42.3), (5.95, 37.9), (11.1, 37.9), (11.1, 36.6), (12.4, 36.6), (12.4, 12.1), (1.9, 12.1)]), T + 13.4, T + H)
 box("dressed", -1.95, 1.95, 9.4, 12.1, T + 7.6, T + H); box("dressed", -6, 6, 37.9, 42.3, T + 12.0, T + H)
-prism("marble", arc((0, 37.9), 5.8, math.pi / 2, -math.pi / 2, 16), T + 12.6, T + 13.4)
+B = "conjecture"; prism("marble", arc((0, 37.9), 5.8, math.pi / 2, -math.pi / 2, 16), T + 12.6, T + 13.4); B = None
 for s in (1, -1):                                # the great door's frame and leaves (open), the cella's engaged columns
-    box("stone", s * 1.9, s * 2.5, 9.1, 9.42, T, T + 8.1); box("wood", s * 1.8, s * 1.93, 12.0, 13.8, T + .02, T + 7.5)
+    box("stone", s * 1.9, s * 2.5, 9.1, 9.42, T, T + 8.1)
+    B = "conjecture"                             # (the cella's inside)
+    box("wood", s * 1.8, s * 1.93, 12.0, 13.8, T + .02, T + 7.5)
     for a, b in PIERS:
         for v in (a + .7, b - .7): column(s * 11.0, v, T, 9.5, .32, flutes=0, seg=12)
         box("marble", s * 10.4, s * 11.3, a - .1, b + .1, T + 9.5, T + 10.5)
+    B = None
     for v in (41.7, 37.1, 33.1, 28.8, 24.9, 21.0):   # the buttresses of the third state
         box("dressed", s * 13.85, s * 17.35, v - .5, v + .5, T, T + 14.2)
         V = [(s * 13.85, v - .5, T + 14.2), (s * 17.35, v - .5, T + 14.2), (s * 13.85, v - .5, T + 16.2), (s * 13.85, v + .5, T + 14.2), (s * 17.35, v + .5, T + 14.2), (s * 13.85, v + .5, T + 16.2)]
@@ -394,8 +408,10 @@ for s in (1, -1):                                # the great door's frame and le
         O = [(AP[0] + 12.9 * n + w * c, AP[1] + 12.9 * c - w * n, T + 11.59) for w in (-.5, .5)]; I = [(x, y, T + 11.59) for x, y, _ in R]
         add("marble", [O[0], O[1], R[1], R[0], I[0], I[1]], [(0, 1, 2, 3), (0, 3, 4), (1, 5, 2)]); add("marble", [O[0], O[1], R[1], R[0], I[0], I[1]], [(0, 1, 2, 3), (0, 3, 4), (1, 5, 2)], flip=True)
 box("stone", -2.8, 2.8, 8.95, 9.45, T + 8.1, T + 8.8)
+B = "conjecture"
 pedestal(0, 44.1, 2.9, 1.9, T, 1.6, 2, .8)             # Jupiter's base in the middle niche
 prism("floor", rect(-12.3, 12.3, 9.5, 37.9), T, T + .04); prism("floor", arc((0, 37.8), 5.6, math.pi / 2, -math.pi / 2, 16), T, T + .04)
+B = None
 prism("marble", offset(arc(AP, RA, ha, -ha, 24) + [(-9.05, 40), (9.05, 40)], .35), T + 13.0, T + 13.5)
 AA = arc(AP, RA + .6, ha * 1.0, -ha * 1.0, 24); apex = (0, 42.2, T + 16.5)
 add("tile", [(x, y, T + 13.6) for x, y in AA] + [apex], [(i + 1, i, len(AA)) for i in range(len(AA) - 1)], flip=True)
@@ -411,7 +427,7 @@ for s in (1, -1):                                # Juno's and Minerva's (which i
     for v in (5.6, 9.4, 13.2, 17.0): column(s * (b + .02), v, T, h, .52, flutes=20, seg=20)
     for u in (a + 2.2, b - 2.2): box("marble", s * (u - .45), s * (u + .45), v0 - .25, v0 + .05, T, T + h)
     box("stone", s * (um - 1.9), s * (um + 1.9), v0 - .15, v0 + .1, T + 5.4, T + 5.9); [box("stone", s * (um + k * 1.45), s * (um + k * 1.85), v0 - .12, v0 + .1, T, T + 5.4) for k in (1, -1)]
-    box("floor", s * a, s * (b - .9), v0 + .6, v1 - .9, T, T + .04); pedestal(s * um, v1 - 1.8, 2.1, 1.3, T, 1.4, 2, .7)
+    B = "conjecture"; box("floor", s * a, s * (b - .9), v0 + .6, v1 - .9, T, T + .04); pedestal(s * um, v1 - 1.8, 2.1, 1.3, T, 1.4, 2, .7); B = None
     entablature(*sorted((s * a, s * (b + .5))), v0 - .1, v1 + .1, T + h, 2.3, out=.45)
     gable(*sorted((s * a, s * (b + .7))), v0 - .3, v1 + .3, T + h + 2.3, 2.9, along="u", over=.35, ends=(s < 0, s > 0))
 # the vaulted halls north-east of the podium, as pillars of one storey with a terrace (podium's upper level)
@@ -550,15 +566,19 @@ for i in range(13):
 cornice(rect(n0, n1, w0, w1), 12.2, .45, .35, "stone"); gable(n0, n1, w0, w1, 12.6, 4.2, along="u", over=.6, face="plaster", t=.25)
 # the cistern closing the forum on the east: its outline is OSM's (way 97379923), its height assumed
 CIS = [(63.4, -19.5), (68.4, -70.9), (74.9, -70.3), (75.7, -79.2), (92.3, -77.6), (86.4, -17.3)]
+B = "map-outline"
 prism("ashlar", CIS, -5, 4.6, top="terrace"); cornice(CIS, 4.2, .4, .25, "stone")
 inner = offset(CIS, -.7)
 for a, b in zip(offset(CIS, -.35), offset(CIS, -.35)[1:] + offset(CIS, -.35)[:1]): wall("ashlar", a, b, .7, 4.5, 5.6)
 for i in range(1, 6):                                                        # the vaults' joints on its roof, as the view draws them
     t = i / 6; a, b = [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in (((64.4, -20.5), (68.9, -70)), ((85.4, -18.4), (90.6, -72)))]
     wall("stone", a, b, .35, 4.55, 4.75)
+B = None
 # monuments: the altar before the stairs, statues, the bases of the two equestrian statues, the half-round bench
 pedestal(0, -27.15, 3.6, 2.5, 0, 1.65, 2, .95)
+B = "conjecture"                                  # (the inscriptions' places are supposed)
 for p in json.loads((ROOT / "web/data/sites/uthina_capitolium_inscriptions.json").read_text())["panels"]: statue_base(*p["base"], field="slab" not in p)      # (their statues lost)
+B = None
 for u, v in ((31, -55.5), (24.5, -55.5), (-37, -54)): bollard_statue(u, v, 0, 2.0, 2.4)
 for u, v, w in ((43, -52, 1), (-33, -22, 1)): pedestal(u, v, 4.0, 1.9, 0, 2.15, 3, .95)
 X0 = (-28, -56.5)
@@ -599,7 +619,9 @@ GV = [(x, y, ground(x, y) - (1.2 if hid(x, y) else 0)) for y in ys for x in xs];
 for j in range(len(ys) - 1):
     for i in range(nx - 1):                      # (within the view's court the ground belongs to the other restoration)
         GF["plan" if C0 < xs[i] and xs[i + 1] < C1 and D0 < ys[j] and ys[j + 1] < D1 else "ground"].append((j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i))
+B = "terrain"
 for G, F in GF.items(): add("earth", GV, F, True)
+B = None
 # The land to the horizon, in two parts (positions are stored in 16 bits a part), sunk by the earth's curve less the
 # air's refraction. The viewer draws it first, behind everything, so that it may run on under the near ground.
 RG = LAND["rings"]; NA = len(LAND["far"][0]); cut = next(i for i, r in enumerate(RG) if r > 2600)
@@ -639,9 +661,9 @@ while v < 112:
 root = bpy.data.objects.new("root", None); bpy.context.collection.objects.link(root); root.rotation_euler = (0, 0, -math.radians(BEARING))
 EMP = {}
 tri = 0
-for (g, mat, sm), (V, F) in BUF.items():
+for (g, mat, sm, bs), (V, F) in BUF.items():
     if g not in EMP: EMP[g] = bpy.data.objects.new(g, None); bpy.context.collection.objects.link(EMP[g]); EMP[g].parent = root
-    me = bpy.data.meshes.new(f"{g}_{mat}" + ("_s" if sm else "")); me.from_pydata(V, [], F); me.materials.append(MAT[mat]); me.polygons.foreach_set("use_smooth", [sm] * len(me.polygons))
+    me = bpy.data.meshes.new(f"{g}{'' if bs == BASIS[g] else '-' + bs}_{mat}" + ("_s" if sm else "")); me.from_pydata(V, [], F); me.materials.append(MAT[mat]); me.polygons.foreach_set("use_smooth", [sm] * len(me.polygons))
     uv = me.uv_layers.new(name="UVMap").data               # in metres on each face: along it level, and up (or down) its slope
     for p in me.polygons:
         n = p.normal
@@ -650,7 +672,7 @@ for (g, mat, sm), (V, F) in BUF.items():
             l = math.hypot(n.x, n.y); a = (-n.y / l, n.x / l, 0); b = (n.y * a[2] - n.z * a[1], n.z * a[0] - n.x * a[2], n.x * a[1] - n.y * a[0])
         for li in p.loop_indices:
             c = me.vertices[me.loops[li].vertex_index].co; uv[li].uv = (c.x * a[0] + c.y * a[1], c.x * b[0] + c.y * b[1] + c.z * b[2])
-    o = bpy.data.objects.new(me.name, me); bpy.context.collection.objects.link(o); o.parent = EMP[g]; me.calc_loop_triangles(); tri += len(me.loop_triangles)
+    o = bpy.data.objects.new(me.name, me); bpy.context.collection.objects.link(o); o.parent = EMP[g]; o["basis"] = bs; me.calc_loop_triangles(); tri += len(me.loop_triangles)
 osm = json.loads((ROOT / "raw/sites/uthina/osm.json").read_text()); nodes = {e["id"]: (e["lon"], e["lat"]) for e in osm["elements"] if e["type"] == "node"}; lines = []
 for e in osm["elements"]:
     if e["type"] != "way" or not (e.get("tags") or {}): continue

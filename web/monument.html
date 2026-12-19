@@ -78,9 +78,9 @@
 <aside>
   <header><a class="back" id="back" href="site.html">← 詳細マップ</a><h1 id="title"></h1></header>
   <div id="body">
-    <h2>神殿の復元案</h2>
+    <div id="variant-box"><h2>神殿の復元案</h2>
     <div class="seg" id="variant"><button data-g="view" class="on">再現図の案</button><button data-g="plan">平面図・立面図の案</button></div>
-    <div class="note" id="variant-note"></div>
+    <div class="note" id="variant-note"></div></div>
     <h2>上から見た図（選んだ場所に立つ。上が北）</h2>
     <div id="plan"><img id="plan-img" alt=""><svg id="plan-svg"></svg></div>
     <h2>視点</h2>
@@ -89,8 +89,16 @@
     <div class="views" id="views"></div>
     <div id="inscr" hidden></div>
     <h2>表示</h2>
-    <label class="row"><input type="checkbox" id="t-town" checked> まわりの町並み（想像）</label>
-    <label class="row"><input type="checkbox" id="t-statues" checked> 像（推定）</label>
+    <label class="row" id="r-town"><input type="checkbox" id="t-town" checked> まわりの町並み（想像）</label>
+    <label class="row" id="r-statues"><input type="checkbox" id="t-statues" checked> 像（推定）</label>
+    <label class="row"><input type="checkbox" id="t-basis"> 根拠で色分け</label>
+    <div class="note" id="basis-legend" hidden>
+      <span class="sw" style="background:#7f9bb3"></span>平面図・立面図による<br>
+      <span class="sw" style="background:#9b86c2"></span>再現図による（寸法のない俯瞰図から測った。誤差は数m以上）<br>
+      <span class="sw" style="background:#6fa57a"></span>今の地図の輪郭による（高さは推定）<br>
+      <span class="sw" style="background:#d9803f"></span>推定（神殿の内部、碑文の台座、像、町並み）<br>
+      地形は標高データのまま。案ごとの細かい区分は「このモデルについて」
+    </div>
     <label class="row"><input type="checkbox" id="t-osm"> 今の遺跡の輪郭（OpenStreetMap）を重ねる</label><label class="row"><input type="checkbox" id="t-lines"> 地面の等高線（標高5mごと）</label>
     <h2>今の地図で見る</h2>
     <div class="note" id="place"></div>
@@ -378,6 +386,7 @@ const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(
 const gltf = await loader.parseAsync(await (await fetch(`data/sites/${b.model}.glb`, { cache: "no-cache" })).arrayBuffer(), "data/sites/");
 const root = gltf.scene, X = root.userData; scene.add(root);
 LAT = X.origin_lonlat[1];
+const AMPHI = !!X.arena;                        // the amphitheatre (scripts/blender/uthina_amphitheatre.py), else the Capitol
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, c) => a + (c - a) * rnd();
 function texture(metres, W, draw, H = W) {
   const c = document.createElement("canvas"); c.width = W; c.height = H; draw(c.getContext("2d"), W, H);
@@ -431,6 +440,7 @@ const STONE = {
 };
 STONE.riser = STONE.step; STONE.dadot = { ...STONE.dado, course: X.temple_floor };
 for (const [i, c] of [0xd9ccb2, 0xcdbf9f, 0xe0d5bf, 0xc9bda3].entries()) { STONE["block" + i] = { mode: "plain", shades: 0, relief: 1 }; COLR["block" + i] = c; }
+COLR.sand = 0xd2bb90; T_.sand = T_.stucco;        // (the arena's floor)
 COLR.dressed = 0xe6dcc7; COLR.podium = COLR.stucco; COLR.plaster = COLR.dado = COLR.dadot = 0xf1e9db; COLR.mortar = 0x75674f; COLR.base = 0xe9e4d9; COLR.riser = COLR.step;
 // Contours, every 5 m of height above the sea (each fifth one stronger), drawn by the ground's material
 const contours = { value: 0 }, LAND = new THREE.MeshStandardMaterial({ vertexColors: true, map: T_.earth, roughness: 1 });
@@ -456,14 +466,16 @@ function landColour(o) {
   o.geometry.setAttribute("color", new THREE.BufferAttribute(C, 3)); if (o.material.name === "land") o.layers.set(1);
   o.material = LAND;
 }
-const MATS = {}, groups = {}, meshes = [];
+const MATS = {}, groups = {}, meshes = [], BASE = [];    // BASE: the ground, the far land, the arena's floor
 root.traverse(o => {
   if (["forum", "view", "plan", "town", "ground"].includes(o.name)) groups[o.name] = o;
   if (!o.isMesh) return;
-  if (o.material.name === "land") { landColour(o); return; }
+  if (o.material.name === "land") { landColour(o); o.geometry.computeBoundsTree(); BASE.push(o); return; }
   const n = o.material.name, round = /_s$/.test(o.name), key = STONE[n] && round ? n + "_s" : n; o.castShadow = n !== "dark" && n !== "earth"; o.receiveShadow = true; o.userData.kind = n; meshes.push(o);
   o.material = MATS[key] ??= STONE[n] ? masonry({ ...STONE[n], color: COLR[n] ?? COLR.stone, small: SHEET.small, ...(round ? { mode: "round" } : {}) }) : new THREE.MeshStandardMaterial({ color: COLR[n] ?? 0xcccccc, map: T_[n] || null, bumpMap: ["tile", "housetile", "ashlar", "paving"].includes(n) ? T_[n] : null, bumpScale: n.includes("tile") ? 3 : 1, roughness: n === "water" ? 0.08 : n === "marble" || n === "floor" ? 0.6 : 0.92, polygonOffset: n === "dark", polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   if (n === "earth") landColour(o);
+  if (n === "earth" || n === "sand") BASE.push(o);
+  o.userData.mat = o.material;
   o.geometry.computeBoundsTree();
 });
 root.updateMatrixWorld(true);
@@ -505,13 +517,15 @@ function walk(dx, dz) {
 
 // Statues on the bases: Polykleitos' Doryphoros stands for them (scripts/blender/doryphoros.py)
 const statues = new THREE.Group(); scene.add(statues);
-loader.loadAsync("data/sites/doryphoros.glb").then(g => {
+if (!X.statues?.length) $("r-statues").hidden = true;
+else loader.loadAsync("data/sites/doryphoros.glb").then(g => {
   const st = g.scene, box = new THREE.Box3().setFromObject(st), h = box.max.y - box.min.y, m = new THREE.MeshStandardMaterial({ color: 0x8a6a3c, metalness: 0.75, roughness: 0.42 });
   st.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = o.receiveShadow = true; } });
   for (let i = 0; i < X.statues.length; i += 4) {
     const [u, v, y, H] = X.statues.slice(i, i + 4), s = st.clone(), G = new THREE.Group(); s.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2); G.add(s);
     G.position.copy(at(u, v, y)); G.scale.setScalar(H / h); const to = v < -40 ? at(0, 1) : at(0, -1); G.rotation.y = Math.atan2(to.x, to.z); statues.add(G);
   }
+  if ($("t-basis").checked) basis();
 });
 
 // The inscriptions found here, cut on statue bases (the model's) at places supposed for them: a field within a moulded
@@ -519,7 +533,7 @@ loader.loadAsync("data/sites/doryphoros.glb").then(g => {
 const inscr = new THREE.Group(); scene.add(inscr);
 async function inscriptions() {
   const res = await fetch(`data/sites/${b.model}_inscriptions.json`, { cache: "no-cache" }); if (!res.ok) return;
-  const data = await res.json(), list = data.panels.map(p => { const [u, v, w, d, h] = p.base; return { ...p, W: p.slab?.[0] ?? w - 0.2, H: p.slab?.[1] ?? h - 0.82, u, v: v - d / 2 - (p.slab ? 0.006 : 0), y: p.slab_at ?? 0.09 + h / 2, rec: (b.inscriptions || []).find(i => i.edh === p.edh) || {} }; });
+  const data = await res.json(), list = data.panels.map(p => { if (p.at) return { ...p, W: p.size[0], H: p.size[1], u: p.at[0], v: p.at[1], rec: (b.inscriptions || []).find(i => i.edh === p.edh) || {} }; const [u, v, w, d, h] = p.base; return { ...p, W: p.slab?.[0] ?? w - 0.2, H: p.slab?.[1] ?? h - 0.82, u, v: v - d / 2 - (p.slab ? 0.006 : 0), y: p.slab_at ?? 0.09 + h / 2, rec: (b.inscriptions || []).find(i => i.edh === p.edh) || {} }; });
   try { document.fonts.add(await new FontFace("Cinzel", "url(https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5.2.5/files/cinzel-latin-500-normal.woff2)").load()); } catch { /* the system's own capitals */ }
   const lime = limestonePicture(SHEET.small), faces = [];
   for (const p of list) {
@@ -553,11 +567,11 @@ async function inscriptions() {
     }
     g.putImageData(pic, 0, 0); g2.putImageData(nor, 0, 0); const g3 = layer(); g3.putImageData(red, 0, 0);
     const tex = [g, g3, g2].map((c, i) => { const t = new THREE.CanvasTexture(c.canvas); t.anisotropy = 16; if (i < 2) t.colorSpace = THREE.SRGBColorSpace; return t; });
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(p.W, p.H), new THREE.MeshStandardMaterial({ map: tex[0], normalMap: tex[2], roughness: 0.62 })), to = at(0, -1);
-    o.position.copy(at(p.u, p.v - 0.0015, p.y)); o.rotation.y = Math.atan2(to.x, to.z); o.receiveShadow = true; inscr.add(o);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(p.W, p.H), new THREE.MeshStandardMaterial({ map: tex[0], normalMap: tex[2], roughness: 0.62 })), F = p.n || [0, -1], to = at(...F);
+    o.position.copy(at(p.u + F[0] * 0.0015, p.v + F[1] * 0.0015, p.y)); o.rotation.y = Math.atan2(to.x, to.z); o.receiveShadow = true; inscr.add(o);
     if (p.slab) for (const [e, out, c] of [[0, 0.006, 0xe6e1d6], [0.004, 0.0012, 0x6d604b]]) {      // the slab's edges, standing a little out of the base, and the mortar round it
       const s = new THREE.Mesh(new THREE.BoxGeometry(p.W + 2 * e, p.H + 2 * e, p.slab[2]), new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
-      s.position.copy(at(p.u, p.v + 0.006 - out + p.slab[2] / 2, p.y)); s.rotation.y = o.rotation.y; s.castShadow = s.receiveShadow = true; inscr.add(s);
+      const k = 0.006 - out + p.slab[2] / 2; s.position.copy(at(p.u - F[0] * k, p.v - F[1] * k, p.y)); s.rotation.y = o.rotation.y; s.castShadow = s.receiveShadow = true; inscr.add(s);
     } faces.push([o.material, tex]);
   }
   const yr = n => n < 0 ? `前${-n}` : `${n}`;
@@ -569,10 +583,10 @@ async function inscriptions() {
     ${p.rec.text ? `<div class="txt" lang="la">${esc(p.rec.text)}</div>` : ""}<div>試訳：${esc(p.tr)}</div>
     <div class="note">仮の場所：${esc(p.place)}</div><div class="note">石：${esc(p.made)}</div>
     <a href="https://edh.ub.uni-heidelberg.de/edh/inschrift/${p.edh}" target="_blank" rel="noopener">EDH ${p.edh} ↗</a>${p.rec.edcs ? `<a href="https://db.edcs.eu/epigr/epi_url.php?s_sprache=en&p_edcs_id=${p.rec.edcs}" target="_blank" rel="noopener">${p.rec.edcs} ↗</a>` : ""}</div>`).join("")
-    + `<div class="note">EDH に3件の写真はない。台座の形、碑面の枠、文字の組み方は、チュニジアに残る像の台座の写真を参考にした（写真は載せていない）：${data.models.map(([n, by, l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>（${esc(by)}、${esc(l)}）`).join("、")}</div>`;
+    + (data.note ? `<div class="note">${esc(data.note)}</div>` : `<div class="note">EDH に3件の写真はない。台座の形、碑面の枠、文字の組み方は、チュニジアに残る像の台座の写真を参考にした（写真は載せていない）：${data.models.map(([n, by, l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>（${esc(by)}、${esc(l)}）`).join("、")}</div>`);
   $("t-inscr").onchange = e => { inscr.visible = e.target.checked; };
   $("t-red").onchange = e => { for (const [m, t] of faces) m.map = t[+e.target.checked]; };
-  const read = i => { const p = list[i], T = Math.tan(camera.fov * RAD / 2); inscr.visible = $("t-inscr").checked = true; const d = Math.max(p.slab ? 0.55 : 0.9, p.W * 0.56 / T / camera.aspect, p.H * 0.6 / T); eye(p.u, p.v - d, 0, 0, 1, Math.atan2(p.y - EYE, d)); toView(); };
+  const read = i => { const p = list[i], T = Math.tan(camera.fov * RAD / 2); inscr.visible = $("t-inscr").checked = true; const N = p.n || [0, -1], d = Math.max(p.far ?? (p.slab ? 0.55 : 0.9), p.W * 0.56 / T / camera.aspect, p.H * 0.6 / T); eye(p.u + N[0] * d, p.v + N[1] * d, 0, -N[0], -N[1], Math.atan2(p.y - EYE, d)); toView(); };
   $("inscr").onclick = e => { const i = e.target.dataset?.i; if (i != null) read(+i); };
   window.viewer.read = read; window.viewer.inscr = inscr;
 }
@@ -595,16 +609,30 @@ const NOTE = {
   plan: "ゴルヴァンの縮尺付きの平面図と東側立面図（第3期、遅くともセウェルス朝）による。高さ約17mの円柱6本を正面に並べたユピテルの神殿の両脇に、小さな神殿が一つずつ建つ。今も遺跡に立つ6本の円柱は、この案の正面の柱に当たる。" };
 let variant = "view";
 function show(v) {
-  variant = v; groups.view.visible = v === "view"; groups.plan.visible = v === "plan";
+  variant = v; if (groups.plan) { groups.view.visible = v === "view"; groups.plan.visible = v === "plan"; }
   document.querySelectorAll("#variant button").forEach(x => x.classList.toggle("on", x.dataset.g === v)); $("variant-note").textContent = NOTE[v];
   $("plan-img").src = `data/sites/${b.model}_${v}.jpg`;
   if (look.mode === "stand" && look.ready) { const p = camera.position, y = under(p.x, look.floor, p.z); if (y === null || !clear(p.x, y, p.z, 0.25)) VIEWS[0][1](); }
 }
 $("variant").onclick = e => { const v = e.target.dataset.g; if (v) show(v); };
-$("t-town").onchange = e => { groups.town.visible = e.target.checked; };
+if (groups.town) $("t-town").onchange = e => { groups.town.visible = e.target.checked; }; else $("r-town").hidden = true;
+if (AMPHI) $("variant-box").hidden = true;
 $("t-statues").onchange = e => { statues.visible = e.target.checked; };
 $("t-lines").onchange = e => { contours.value = +e.target.checked; };
 $("t-osm").onchange = e => { osm.visible = e.target.checked; };
+// What each part rests on (extras "basis" of the model's meshes, scripts/blender/uthina_capitol.py); the statues put on
+// the bases are conjecture. The ground and the openings keep their own look.
+const BASIS = { drawing: 0x7f9bb3, view: 0x9b86c2, "map-outline": 0x6fa57a, conjecture: 0xd9803f, photo: 0x7f9bb3, extended: 0x9b86c2 };
+if (AMPHI) $("basis-legend").innerHTML = `<span class="sw" style="background:#7f9bb3"></span>遺跡の写真による（寸法は INP の数値と写真の比から）<br>
+  <span class="sw" style="background:#9b86c2"></span>写真に見える形を、崩れた所までめぐらせたもの（上の段の席、外壁とアーチの階）<br>
+  <span class="sw" style="background:#d9803f"></span>推定（欄干、アーチの数、アーチの裏の通路、まわりの地面のならし）<br>地形は標高データのまま。平面の位置と大きさは OpenStreetMap の輪郭による`;
+const basisMat = Object.fromEntries(Object.entries(BASIS).map(([k, c]) => [k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 })]));
+function basis() {
+  const on = $("t-basis").checked; $("basis-legend").hidden = !on;
+  for (const m of meshes) m.material = on && basisMat[m.userData.basis] && m.userData.kind !== "dark" ? basisMat[m.userData.basis] : m.userData.mat;
+  statues.traverse(o => { if (o.isMesh) { o.userData.mat ??= o.material; o.material = on ? basisMat.conjecture : o.userData.mat; } });
+}
+$("t-basis").onchange = basis;
 
 // The map from above (scripts/capitol_top.mjs): 300 m across, north up, its middle at the origin
 const MAP = 300, svg = $("plan-svg"); svg.setAttribute("viewBox", "0 0 300 300");
@@ -623,7 +651,7 @@ function standNear(x, z, yaw) {
   return false;
 }
 // (the facing: to the temple's front)
-const toTemple = (x, z) => { const c = at(0, 10); return Math.atan2(x - c.x, z - c.z); };
+const toTemple = (x, z) => { const c = at(0, AMPHI ? 0 : 10); return Math.atan2(x - c.x, z - c.z); };
 $("plan").onclick = e => { const r = $("plan").getBoundingClientRect(), x = ((e.clientX - r.left) / r.width - 0.5) * MAP, z = ((e.clientY - r.top) / r.height - 0.5) * MAP; if (standNear(x, z, toTemple(x, z))) toView(); };
 let tapped = null;
 cv.addEventListener("pointerdown", e => { cv._d = [e.clientX, e.clientY, e.timeStamp]; });
@@ -640,9 +668,21 @@ cv.addEventListener("pointerup", e => {
 
 const F = () => X.temple_floor, back = () => Math.max(1, 1.25 / camera.aspect);
 const over = (u, v, y, tu, tv, ty = 0) => { const t = at(tu, tv, ty), p = at(u, v, y).sub(t).multiplyScalar(back()).add(t); orbit(p.toArray(), t.toArray()); };
-const eye = (u, v, y, du, dv, pitch = 0) => { const p = at(u, v); const g = under(p.x, y + 0.4, p.z, 3) ?? y; stand(p.x, g, p.z, yawOf(du, dv), pitch); };
+const eye = (u, v, y, du, dv, pitch = 0) => { const p = at(u, v); const g = under(p.x, y + 0.4, p.z, 3) ?? placeAt(p.x, p.z, 400) ?? y; stand(p.x, g, p.z, yawOf(du, dv), pitch); };
 const groundAt = (u, v) => { const p = at(u, v); return placeAt(p.x, p.z) ?? -5; };
-const VIEWS = [
+const [, AB, , POD, ZO, ZI, ZS] = X.arena || [], VIEWS = AMPHI ? [
+  ["東の上空から", () => over(-95, -120, 75, 0, 0)],
+  ["真上から", () => { orbit([0, 220 * back(), 0.05], [0, 0, 0]); }],
+  ["アレナの真ん中に立つ", () => eye(0, -4, 0, 0.6, 1, 0.12)],
+  ["西の門からアレナを見る", () => eye(-27.5, 0, 0, 1, 0, 0.08)],
+  ["東の通路を抜けてアレナへ", () => eye(36, 0, 0, -1, 0, 0.02)],
+  ["欄干の名の銘", () => window.viewer.read?.(5)],
+  ["最前列の席", () => eye(0, -(AB + 2.4), POD + 0.42, 0, 1, -0.28)],
+  ["下の段の上の通路", () => eye(0, -(AB + 11.55 + 0.8), ZI, 0, 1, -0.3)],
+  ["最上段から", () => eye(0, -(AB + 24.05 - 0.4), ZS, 0, 1, -0.35)],
+  ["東の入口の前", () => eye(72, -3, ZO, -1, 0.05, 0.12)],
+  ["丘と南の山並み", () => over(-160, 240, 40, 0, 0, 6)],
+] : [
   ["再現図の視点", () => over(-118, 168, 118, 3, -12)],
   ["フォルムの上から", () => over(60, -150, 75, 0, -5, 4)],
   ["真上から", () => { const t = at(0, -8); orbit([t.x, 250 * back(), t.z + 0.05], t.toArray()); }],
@@ -660,6 +700,21 @@ $("views").onclick = e => { const i = e.target.dataset?.v; if (i != null) { VIEW
 $("up").onclick = () => VIEWS[0][1]();
 controls.addEventListener("change", () => { if (look.mode === "orbit") drawMarker(); });
 
+// The camera seen from above never goes into the ground, nor under the arena's floor: what is under it there (the ground,
+// the far land, the floor; else the lowest surface of the building, as in a trench) holds it and the point it turns round
+// 40 cm and 5 cm above.
+const deep = new THREE.Raycaster(); deep.layers.enableAll();
+function groundBelow(x, z) {
+  deep.set(new THREE.Vector3(x, 3000, z), DOWN); deep.far = 6000;
+  const h = deep.intersectObjects(BASE.filter(shown), false)[0]; if (h) return h.point.y;
+  const all = cast(new THREE.Vector3(x, 3000, z), DOWN); return all.length ? all[all.length - 1].point.y : null;
+}
+function keepAbove() {
+  const t = controls.target, p = camera.position, gt = groundBelow(t.x, t.z), gp = groundBelow(p.x, p.z);
+  if (gt !== null && t.y < gt + 0.05) t.y = gt + 0.05;
+  if (gp !== null && p.y < gp + 0.4) p.y = gp + 0.4;
+}
+let moved = true; controls.addEventListener("change", () => { moved = true; });
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -673,7 +728,7 @@ renderer.setAnimationLoop(now => {
     camera.position.y = Math.abs(dy) < 1e-3 ? look.floor + EYE : camera.position.y + dy * (1 - Math.exp(-12 * dt));
     camera.rotation.set(look.pitch, look.yaw, 0);
     if (look.moved) { look.moved = false; drawMarker(); }
-  } else controls.update();
+  } else { controls.update(); if (moved) { moved = false; keepAbove(); } }
   if (playing.on) setTime(undefined, (sunAt.hour + dt * 0.25) % 24);
   shade(); dome.position.copy(camera.position); stars.position.copy(camera.position);
   draw();
@@ -683,6 +738,24 @@ $("msg").remove(); VIEWS[0][1](); look.ready = true;
 window.viewer = { scene, renderer, camera, controls, look, stand, orbit, setTime, show, groups, statues, osm, VIEWS, at, eye, over, under, placeAt, shade, draw, extras: X };   // for scripted views
 
 inscriptions();
+if (AMPHI) {
+  const P = [["20231211 177Uthina.jpg", "CC BY-SA 4.0"], ["20231211 172Uthina.jpg", "CC BY-SA 4.0"], ["20231211 181Uthina.jpg", "CC BY-SA 4.0"], ["Amphitheatre romain Uthina Tunisie.jpg", "CC BY-SA 4.0"],
+    ["Amphithéâte 2.JPG", "CC BY-SA 3.0"], ["Amphitheater Udhna.jpg", "CC BY-SA 4.0"], ["Amphithéâtre vue 2.jpg", "CC BY-SA 4.0"], ["Arena de l'amphithéâtre Oudhna.jpg", "CC BY-SA 4.0"]];
+  $("about").innerHTML = `
+  <p>断面図も復元図も手元にないので、今の遺跡の写真と、公表されている寸法から Blender で組み立てた。上の部分は大きく崩れているので、写真に見える形をまわりにめぐらせて補った。</p>
+  <dl class="f">
+    <dt>今の地図による</dt><dd>位置と向き、外形とアレナの大きさ（OpenStreetMap の輪郭に楕円を当てた。外形 約115×91m、アレナ 約63×34m。長軸は東から北へ約30°）。寸法は INP の 112.5×89m（観客席の奥行き27m）とアレナの58×35mに合わせた</dd>
+    <dt>遺跡の写真による</dt><dd>アレナの壁（高さ約3.6m、上に軒の帯）と足もとの小さな戸口、長軸の両端の門とその上の桟敷、アレナの床の長軸の溝と小さな穴、下の段の席（13列）、その上の通路と壁、席の間の階段、出入口（ウォミトリウム）、長軸の地下の通路とそこから外への階段、外壁の下の窓のない壁と入口。丘に掘り込まれていて、外の地面はアレナの床より約10m高いとした</dd>
+    <dt>写真の形をめぐらせたもの</dt><dd>上の段の席（14列）、外壁の上のアーチの階（付け柱、軒、アティック）。今は一部しか立っていない</dd>
+    <dt>地形</dt><dd>アトラスと同じ標高データ（SRTM、約30m間隔）。アレナの床を標高約${Math.round(X.sea)}mとした。建物のまわり約40mは平らにならした（推定）</dd>
+    <dt>推定</dt><dd>欄干の高さ（1m）、アーチの数（80）と大きさ、アーチの裏の通路、席の列の数と寸法、石の積み方と色、アレナの砂の色</dd>
+    <dt>碑文</dt><dd>闘技場で出土した17件。16件は欄干に刻まれた席の持ち主の名（4〜5世紀）で、どこにあったかは記録にないので、長辺に並べた。ハドリアヌス帝の時代の銘板は東の門の脇に置いた（仮）</dd>
+    <dt>まだないもの</dt><dd>アレナの下の部屋、席の下の通路と階段の多く、桟敷の細部、日よけの幕（ウェラリウム）の柱</dd>
+  </dl>
+  <p class="note">${esc(b.desc)}</p>`;
+  $("foot").innerHTML = `参照した写真（Wikimedia Commons。撮影者は各ページ）：${P.map(([f, l]) => `<a style="color:var(--accent)" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g, "_"))}" target="_blank" rel="noopener">${esc(f)}</a>（${l}）`).join("、")}。写真はここには載せていない。
+  寸法：<a style="color:var(--accent)" href="https://www.inp2020.tn/en/2020/03/10/oudhna/" target="_blank" rel="noopener">Institut national du patrimoine « Oudhna »</a>。遺跡の輪郭：© OpenStreetMap contributors（ODbL）。モデル：scripts/blender/uthina_amphitheatre.py。`;
+} else {
 $("about").innerHTML = `
   <p>考古学者・建築家 J.-C. ゴルヴァンの図をもとに Blender で組み立てたもの。神殿の復元は図によって違うため、二つの案を切り替えられる。</p>
   <dl class="f">
@@ -697,6 +770,7 @@ $("about").innerHTML = `
   <p class="note">${esc(b.desc)}</p>`;
 $("foot").innerHTML = `参照した図：J.-C. Golvin による俯瞰の再現図、平面図（神殿の階、基壇の上の階・下の階）、東側立面図。平面図と立面図は <a style="color:var(--accent)" href="https://www.inp2020.tn/en/2020/03/10/oudhna/" target="_blank" rel="noopener">Institut national du patrimoine « Oudhna »</a> に掲載。原図はここには載せていない。
   遺跡の輪郭：© OpenStreetMap contributors（ODbL）。モデル：scripts/blender/uthina_capitol.py。像：デンマーク国立美術館 KAS11 の3Dスキャン（CC0）。`;
+}
 </script>
 </body>
 </html>
