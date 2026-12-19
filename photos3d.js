@@ -52,8 +52,8 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
     }
     list.innerHTML = (items.length ? `<div class="photo-thumbs">${items.map((it, i) => `<button data-i="${i}" title="${esc(it.p.caption || "")}"><img src="${PHOTO.url(it.p.id, true)}" alt="" loading="lazy"></button>`).join("")}</div>`
       : `<div class="note">${EDIT.api ? "この建物で撮られた写真はまだない。" : ""}</div>`)
-      + (EDIT.editor ? `${PHOTO.button("data-add")}<span class="photo-wait" data-wait></span>` : "");
-    PHOTO.waiting().then(w => { const s = list.querySelector("[data-wait]"); if (s) s.textContent = w.length ? `送信待ち ${w.length}枚（電波が戻ったら送る）` : ""; });
+      + (EDIT.editor ? `${PHOTO.button("data-add")}<div data-wait></div>` : "");
+    PHOTO.waitHtml().then(h => { const s = list.querySelector("[data-wait]"); if (s) s.innerHTML = h; });
     if (current) select(items.find(it => it.p.id === current.p.id) || null, false, false);
     el.hidden = !EDIT.api || (!items.length && !EDIT.me);   // (signed in on the detail map: the session is the same here)
   }
@@ -125,7 +125,7 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
     await refresh();
     if (EDIT.editor) {
       setInterval(() => { if (document.visibilityState === "visible" && !el.querySelector("form")) refresh(); }, 60000);
-      PHOTO.flush().then(n => n && refresh()); addEventListener("photos-sent", refresh);
+      PHOTO.flush().then(refresh); addEventListener("photos-sent", refresh);
     }
   })();
   return { group, tick, handle, refresh, get items() { return items; } };
