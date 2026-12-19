@@ -6,7 +6,7 @@
 // operation photo.add in data/edits/site-<city>.json (photo.set corrects one), reviewed as every edit is.
 // Without a connection the photo waits on the phone (IndexedDB) and is sent when one comes back.
 //   PHOTO.sensors()              start the position and the compass (from a tap: the browser asks once)
-//   PHOTO.take()                 the camera (or the photo library) → a File
+//   PHOTO.take()                 the camera or the photos on the phone (the phone asks which) → a File
 //   PHOTO.prepare(file)          → { full, thumb (Blobs), url, w, h, exif: { at, heading, taken } }
 //   PHOTO.send(file, op, prep)   upload, then propose; offline → queued. → "sent" | "queued"
 //   PHOTO.collect(ops)           the photos the operations describe, corrections applied
@@ -35,7 +35,7 @@ const PHOTO = {
   },
   take() {
     return new Promise(res => {
-      const i = document.createElement("input"); i.type = "file"; i.accept = "image/jpeg,image/*"; i.capture = "environment";
+      const i = document.createElement("input"); i.type = "file"; i.accept = "image/jpeg,image/*";   // (no capture: one taken before may be chosen too)
       i.onchange = () => res(i.files[0] || null); i.click();
     });
   },
@@ -80,7 +80,10 @@ const PHOTO = {
       c.toBlob(res, "image/jpeg", q);
     });
     const [full, thumb] = [await shrink(2000, 0.85), await shrink(480, 0.8)]; URL.revokeObjectURL(src);
-    return { full, thumb, url: URL.createObjectURL(thumb), w: img.naturalWidth, h: img.naturalHeight, exif };
+    // just taken (within 10 minutes): the phone's position and compass now are those of the photo; one chosen from
+    // before keeps only what it recorded itself
+    const when = exif.taken ? Date.parse(exif.taken) : file.lastModified, fresh = !!when && Math.abs(Date.now() - when) < 600000;
+    return { full, thumb, url: URL.createObjectURL(thumb), w: img.naturalWidth, h: img.naturalHeight, exif, fresh };
   },
 
   // --- sending, and the photos that wait for a connection
@@ -137,9 +140,9 @@ const PHOTO = {
     let at = p.at || null, xyz = p.xyz || null, place = p.place || null, acc = p.acc ?? null;
     if (prep) {
       if (prep.exif.at) { at = prep.exif.at; place = "exif"; }
-      else if (this.pos && Date.now() - this.pos.t < 120000) { at = this.pos.at; acc = this.pos.acc; place = "gps"; }
+      else if (prep.fresh && this.pos && Date.now() - this.pos.t < 120000) { at = this.pos.at; acc = this.pos.acc; place = "gps"; }
     }
-    const heading0 = p.heading ?? (prep ? prep.exif.heading ?? this.heading : null);
+    const heading0 = p.heading ?? (prep ? prep.exif.heading ?? (prep.fresh ? this.heading : null) : null);
     el.innerHTML = `<form class="edit-form photo-form"><h3>${prep ? "現地の写真を加える" : "写真の位置・説明を直す"}</h3>
       ${prep ? `<img class="photo-prev" src="${prep.url}" alt="">` : `<img class="photo-prev" src="${this.url(p.id, true)}" alt="">`}
       <label><span>説明（何を、どこから写したか）</span><textarea name="caption" rows="2">${esc(p.caption || "")}</textarea></label>
@@ -155,7 +158,7 @@ const PHOTO = {
     const fm = el.querySelector("form"), msg = el.querySelector(".edit-msg");
     const show = () => {
       fm.elements.at.value = at ? `${at[1].toFixed(6)}, ${at[0].toFixed(6)}` : "";
-      fm.querySelector("[data-place]").textContent = !at ? (prep ? "スマホの位置が取れていません。地図かモデルの上で指定してください" : "")
+      fm.querySelector("[data-place]").textContent = !at ? (prep ? (prep.fresh ? "スマホの位置が取れていません。地図かモデルの上で指定してください" : "前に撮った写真で、位置の記録がありません。地図かモデルの上で指定してください") : "")
         : place === "gps" ? `スマホの GPS（誤差 約${Math.round(acc)}m）。違っていれば指定し直す` : place === "exif" ? "写真に記録された位置。違っていれば指定し直す" : "指定した位置";
     };
     show();
