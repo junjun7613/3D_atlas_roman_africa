@@ -84,11 +84,12 @@ const PHOTO = {
     let exif = {}; try { exif = this.exif(await file.slice(0, 256 << 10).arrayBuffer()); } catch { /* none */ }
     const img = new Image(), src = URL.createObjectURL(file); img.src = src;
     try { await img.decode(); } catch { URL.revokeObjectURL(src); throw new Error("この形式の画像は読めません（JPEG で撮ってください）"); }
-    const shrink = (L, q) => new Promise(res => {         // (drawn again: the image's turn applied, its metadata gone)
+    const shrink = (L, q) => new Promise((res, rej) => {  // (drawn again: the image's turn applied, its metadata gone)
       const k = Math.min(1, L / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
       c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(res, "image/jpeg", q);
+      c.toBlob(b => b?.size ? res(b) : rej(new Error(`写真を縮められませんでした（${img.naturalWidth}×${img.naturalHeight}）`)), "image/jpeg", q);
     });
+    if (!img.naturalWidth) { URL.revokeObjectURL(src); throw new Error("写真を読めませんでした"); }
     const [full, thumb] = [await shrink(2000, 0.85), await shrink(480, 0.8)]; URL.revokeObjectURL(src);
     // just taken (within 10 minutes): the phone's position and compass now are those of the photo; one chosen from
     // before keeps only what it recorded itself
@@ -103,27 +104,38 @@ const PHOTO = {
   async _store(mode, f) { const db = await this._db(); return new Promise((res, rej) => { const t = db.transaction("wait", mode), r = f(t.objectStore("wait")); t.oncomplete = () => res(r?.result); t.onerror = () => rej(t.error); }); },
   async waiting() { try { return await this._store("readonly", s => s.getAll()); } catch { return []; } },
   async _now(file, op, prep) {
+    if (!(prep.full?.size && prep.thumb?.size)) throw new Error("写真のデータがありません");
     const fd = new FormData(); fd.append("full", prep.full, "full.jpg"); fd.append("thumb", prep.thumb, "thumb.jpg");
-    const r = await fetch(`${EDIT.api}/photo`, { method: "POST", headers: { Authorization: `Bearer ${EDIT.session}` }, body: fd });
+    let r;
+    try { r = await fetch(`${EDIT.api}/photo`, { method: "POST", headers: { Authorization: `Bearer ${EDIT.session}` }, body: fd }); }
+    catch (e) { throw Object.assign(new Error(`通信できませんでした（${e.message || e}）`), { network: true }); }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(j.error || `HTTP ${r.status}`), { refused: true });
-    return EDIT.propose(file, { ...op, kind: "photo.add", photo: j.id });
+    if (!r.ok) throw Object.assign(new Error(`写真を受け取ってもらえませんでした（${j.error || `HTTP ${r.status}`}、${Math.round(prep.full.size / 1024)}KB）`), { refused: true });
+    try { return await EDIT.propose(file, { ...op, kind: "photo.add", photo: j.id }); }
+    catch (e) { throw Object.assign(new Error(`写真は届いたが、記録を送れませんでした（${e.message || e}）`), { refused: !(e instanceof TypeError), network: e instanceof TypeError }); }
   },
   async send(file, op, prep) {
     const keep = () => this._store("readwrite", s => s.add({ file, op, full: prep.full, thumb: prep.thumb, made: Date.now() })).then(() => "queued");
     if (!navigator.onLine) return keep();
     try { await this._now(file, op, prep); return "sent"; }
-    catch (e) { if (e.refused) throw e; return keep(); }          // (no answer: the network; a refusal is not kept)
+    catch (e) { if (!e.network) throw e; this.lastError = e.message; return keep(); }   // (only the network failing: kept)
   },
   // Send what waits (on load and when the connection comes back). → how many went
+  // A failure is kept as lastError for the page to show; a photo refused stays too, to be sent again or let go.
   async flush() {
     if (!EDIT.editor || !navigator.onLine) return 0;
-    let n = 0;
+    let n = 0; this.lastError = null;
     for (const w of await this.waiting()) {
       try { await this._now(w.file, w.op, w); await this._store("readwrite", s => s.delete(w.k)); n++; }
-      catch (e) { if (e.refused) { await this._store("readwrite", s => s.delete(w.k)); console.warn("photo refused", e.message); } else break; }
+      catch (e) { this.lastError = e.message; console.warn("photo not sent", e); break; }
     }
     return n;
+  },
+  async drop() { await this._store("readwrite", s => s.clear()); },
+  // The line under the button: how many wait, why the last try failed, and buttons to send them now or let them go
+  async waitHtml() {
+    const n = (await this.waiting()).length; if (!n) return "";
+    return `<div class="photo-wait">送信待ち ${n}枚${this.lastError ? `<br>送れなかった理由：${esc(this.lastError)}` : "（電波が戻ったら送る）"}<br><button type="button" class="edit-btn" data-photo-flush>今すぐ送る</button><button type="button" class="edit-btn" data-photo-drop>送信待ちを消す</button></div>`;
   },
 
   // --- the photos the operations describe
@@ -190,7 +202,7 @@ const PHOTO = {
         ...(h !== "" ? { heading: +h % 360 } : {}), caption: v("caption"), ...(buildings.length ? { b: v("b") } : {}),
         ...(prep ? { license: v("license"), credit: v("credit") || EDIT.me?.login, taken: prep.exif.taken || new Date().toISOString().slice(0, 19) } : {}) };
       fm.querySelector("[type=submit]").disabled = true; msg.textContent = "送っています…";
-      try { msg.textContent = (await onSubmit({ set, src: v("src"), ...(v("note") ? { note: v("note") } : {}) })) === "queued" ? "電波がないので、この端末に溜めました。つながったら送ります。" : "送りました。"; }
+      try { msg.textContent = (await onSubmit({ set, src: v("src"), ...(v("note") ? { note: v("note") } : {}) })) === "queued" ? `送れなかったので、この端末に溜めました。つながったら送ります。（${this.lastError || "電波がありません"}）` : "送りました。"; }
       catch (err) { msg.textContent = `送れませんでした：${err.message}`; fm.querySelector("[type=submit]").disabled = false; }
     };
   },
@@ -201,7 +213,14 @@ document.addEventListener("change", e => {
   const i = e.target; if (!i.classList?.contains("photo-file") || !i.files?.[0]) return;
   const file = i.files[0]; i.value = ""; i.closest(".photo-pick").dispatchEvent(new CustomEvent("photo-file", { bubbles: true, detail: { file } }));
 });
-addEventListener("online", () => PHOTO.flush().then(n => n && dispatchEvent(new Event("photos-sent"))));
+addEventListener("online", () => PHOTO.flush().then(() => dispatchEvent(new Event("photos-sent"))));
+// "今すぐ送る", "送信待ちを消す" (wherever the line is shown)
+document.addEventListener("click", async e => {
+  const b = e.target.closest?.("[data-photo-flush], [data-photo-drop]"); if (!b) return;
+  if (b.hasAttribute("data-photo-drop")) { if (!confirm("この端末で送信待ちの写真を消します。よいですか？")) return; await PHOTO.drop(); }
+  else { b.disabled = true; b.textContent = "送っています…"; await PHOTO.flush(); }
+  dispatchEvent(new Event("photos-sent"));
+});
 document.head.insertAdjacentHTML("beforeend", `<style>
   .photo-card { margin: 8px 0; } .photo-card img { width: 100%; border-radius: 4px; display: block; background: #0003; }
   .photo-card figcaption { font-size: 12px; margin-top: 4px; } .photo-card figcaption a { color: var(--accent); }
