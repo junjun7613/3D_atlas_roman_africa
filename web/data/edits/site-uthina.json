@@ -1,1 +1,30 @@
-{"ops": []}
+{
+ "ops": [
+  {
+   "set": {
+    "at": [
+     10.172078,
+     36.6088679
+    ],
+    "place": "pick",
+    "xyz": [
+     -2.96,
+     -0.25,
+     3.84
+    ],
+    "model": "uthina_laberii",
+    "heading": 177,
+    "caption": "",
+    "license": "CC BY 4.0",
+    "credit": "junjun7613",
+    "taken": "2026-12-19T15:48:59"
+   },
+   "src": "現地での撮影（2026-12-19）",
+   "kind": "photo.add",
+   "photo": "mxumq7yp-2ac89eea",
+   "id": "mxumqa0o-28654ad4",
+   "by": "junjun7613",
+   "at": "2026-12-19T16:26:30.072Z"
+  }
+ ]
+}
