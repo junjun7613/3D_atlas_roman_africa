@@ -29,58 +29,6 @@
   {
    "set": {
     "at": [
-     10.172078,
-     36.6088679
-    ],
-    "place": "pick",
-    "xyz": [
-     -2.96,
-     -0.25,
-     3.84
-    ],
-    "model": "uthina_laberii",
-    "heading": 177,
-    "caption": "",
-    "license": "CC BY 4.0",
-    "credit": "junjun7613",
-    "taken": "2026-12-19T15:48:59"
-   },
-   "src": "現地での撮影（2026-12-19）",
-   "kind": "photo.add",
-   "photo": "mxumqfcr-8f263ec2",
-   "id": "mxumqh0d-3e4c58f4",
-   "by": "junjun7613",
-   "at": "2026-12-19T16:26:39.133Z"
-  },
-  {
-   "set": {
-    "at": [
-     10.172078,
-     36.6088679
-    ],
-    "place": "pick",
-    "xyz": [
-     -2.96,
-     -0.25,
-     3.84
-    ],
-    "model": "uthina_laberii",
-    "heading": 177,
-    "caption": "",
-    "license": "CC BY 4.0",
-    "credit": "junjun7613",
-    "taken": "2026-12-19T15:48:59"
-   },
-   "src": "現地での撮影（2026-12-19）",
-   "kind": "photo.add",
-   "photo": "mxumqir2-be01d1cf",
-   "id": "mxumqkh8-8960e8de",
-   "by": "junjun7613",
-   "at": "2026-12-19T16:26:43.628Z"
-  },
-  {
-   "set": {
-    "at": [
      10.1720868,
      36.6088602
     ],
@@ -103,32 +51,6 @@
    "id": "mxumqlpz-0aca5f95",
    "by": "junjun7613",
    "at": "2026-12-19T16:26:45.239Z"
-  },
-  {
-   "set": {
-    "at": [
-     10.1720868,
-     36.6088602
-    ],
-    "place": "pick",
-    "xyz": [
-     -2.17,
-     -0.25,
-     4.7
-    ],
-    "model": "uthina_laberii",
-    "heading": 188,
-    "caption": "",
-    "license": "CC BY 4.0",
-    "credit": "junjun7613",
-    "taken": "2026-12-19T15:57:31"
-   },
-   "src": "現地での撮影（2026-12-19）",
-   "kind": "photo.add",
-   "photo": "mxumqosb-082087ad",
-   "id": "mxumqqe8-6c166df2",
-   "by": "junjun7613",
-   "at": "2026-12-19T16:26:51.296Z"
   }
  ]
 }
