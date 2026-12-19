@@ -88,6 +88,7 @@
     <div class="note keys">W A S D（矢印キー）で歩く。Shift で早足。俯瞰で床をダブルクリックすると、そこに立つ。立っているときに画面をクリックすると、マウスだけで見回せる（Esc で戻る）</div>
     <div class="views" id="views"></div>
     <div id="inscr" hidden></div>
+    <div id="photos" hidden></div>
     <h2>表示</h2>
     <label class="row" id="r-town"><input type="checkbox" id="t-town" checked> まわりの町並み（想像）</label>
     <label class="row" id="r-statues"><input type="checkbox" id="t-statues" checked> 像（推定）</label>
@@ -112,6 +113,9 @@
   </div>
   <footer id="foot"></footer>
 </aside>
+<script>var esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);   // (for edit.js, photo.js)</script>
+<script src="edit.js"></script>
+<script src="photo.js"></script>
 <script src="sheet.js"></script>
 <script type="module">
 // A monument out of doors, walked round and into (web/model.html is for a house, with its rooms and floors).
@@ -121,6 +125,7 @@ import { masonry, limestonePicture } from "./stone.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { computeBoundsTree, acceleratedRaycast } from "three-mesh-bvh";
+import { photoLayer } from "./photos3d.js";
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -646,6 +651,11 @@ function drawMarker() {
   if (placeS !== la + lo) { placeS = la + lo; $("place").innerHTML = `${look.mode === "stand" ? "いま立っている所" : "画面の中心"}：北緯 ${la}、東経 ${lo}<br>${look.mode === "stand" ? `足もとの標高 約${Math.round(look.floor + X.sea)} m<br>` : ""}<a href="https://www.google.com/maps/@?api=1&map_action=map&center=${la}%2C${lo}&zoom=19&basemap=satellite" target="_blank" rel="noopener">Google マップの衛星写真 ↗</a>　<a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=19/${la}/${lo}" target="_blank" rel="noopener">OpenStreetMap ↗</a>`; }
 }
 const toView = () => { if (SHEET.on) SHEET.aside.set("peek"); else if (SHEET.side && SHEET.small) SHEET.aside.fold(true); };
+// Photos taken on site (photos3d.js, photo.js): markers where they were taken; editors add them from the phone
+const photos = photoLayer({ scene, camera, renderer, el: $("photos"), key, model: b.model, origin: X.origin_lonlat, reach: 400,
+  floorAt: (x, z) => placeAt(x, z), occluders: solid, toView, say,
+  standAt: (x, z, yaw, y) => { const g = under(x, y + 0.4, z, 3) ?? placeAt(x, z) ?? y; stand(x, g, z, yaw ?? look.yaw, 0); },
+  hitAt: (cx, cy) => { const r = cv.getBoundingClientRect(); ray.far = Infinity; ray.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, 1 - (cy - r.top) / r.height * 2), camera); return ray.intersectObjects(solid(), false)[0]?.point ?? null; } });
 function standNear(x, z, yaw) {
   for (let r = 0; r < 6; r += 0.8) for (let a = 0; a < 6.28; a += r ? 0.8 : 7) { const X_ = x + r * Math.cos(a), Z = z + r * Math.sin(a), y = placeAt(X_, Z); if (y !== null && clear(X_, y, Z)) { stand(X_, y, Z, openYaw(X_, y, Z, yaw)); return true; } }
   return false;
@@ -657,6 +667,7 @@ let tapped = null;
 cv.addEventListener("pointerdown", e => { cv._d = [e.clientX, e.clientY, e.timeStamp]; });
 cv.addEventListener("pointerup", e => {
   const d = cv._d; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 12 || e.timeStamp - d[2] > 500) return;
+  { const r = cv.getBoundingClientRect(), [px, py] = locked() ? [r.left + r.width / 2, r.top + r.height / 2] : [e.clientX, e.clientY]; if (photos.handle(px, py)) { if (locked()) document.exitPointerLock(); return; } }
   if (look.mode === "stand") { if (!SHEET.touch && e.pointerType === "mouse" && !locked()) cv.requestPointerLock?.(); return; }
   if (!tapped || e.timeStamp - tapped[2] > 450 || Math.hypot(e.clientX - tapped[0], e.clientY - tapped[1]) > 30) { tapped = [e.clientX, e.clientY, e.timeStamp]; return; }
   tapped = null; const r = cv.getBoundingClientRect(); ray.far = Infinity;
@@ -730,7 +741,7 @@ renderer.setAnimationLoop(now => {
     if (look.moved) { look.moved = false; drawMarker(); }
   } else { controls.update(); if (moved) { moved = false; keepAbove(); } }
   if (playing.on) setTime(undefined, (sunAt.hour + dt * 0.25) % 24);
-  shade(); dome.position.copy(camera.position); stars.position.copy(camera.position);
+  photos.tick(); shade(); dome.position.copy(camera.position); stars.position.copy(camera.position);
   draw();
 });
 setTime(105, 10); show(q.get("v") === "plan" ? "plan" : "view");
