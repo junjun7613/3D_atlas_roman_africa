@@ -75,6 +75,32 @@
    "id": "mxun6kki-059ecacd",
    "by": "junjun7613",
    "at": "2026-12-19T16:39:10.242Z"
+  },
+  {
+   "set": {
+    "at": [
+     10.1727653,
+     36.6045362
+    ],
+    "place": "pick",
+    "xyz": [
+     16.96,
+     2.9,
+     9.75
+    ],
+    "model": "uthina_capitolium",
+    "heading": 315,
+    "caption": "",
+    "license": "CC BY 4.0",
+    "credit": "junjun7613",
+    "taken": "2025-01-03T17:31:30"
+   },
+   "src": "現地での撮影（2026-12-19）",
+   "kind": "photo.add",
+   "photo": "mxuncoqt-a5171306",
+   "id": "mxuncqeq-2d40fd5e",
+   "by": "junjun7613",
+   "at": "2026-12-19T16:43:57.746Z"
   }
  ]
 }
