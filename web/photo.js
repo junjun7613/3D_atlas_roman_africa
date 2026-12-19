@@ -147,6 +147,18 @@ const PHOTO = {
     return `<div class="photo-wait">送信待ち ${n}枚${this.lastError ? `<br>送れなかった理由：${esc(this.lastError)}` : "（電波が戻ったら送る）"}<br><button type="button" class="edit-btn" data-photo-flush>今すぐ送る</button><button type="button" class="edit-btn" data-photo-drop>送信待ちを消す</button></div>`;
   },
 
+  // --- taking a photo away (any editor; its files deleted by the service at once)
+  async remove(file, p) {
+    if (!confirm(`この写真を消します。写真のファイルもすぐに消え、元に戻せません。よいですか？\n\n${p.caption || ""}`)) return false;
+    const why = prompt("消す理由（任意。記録に残ります）", "") ?? null; if (why === null) return false;
+    await EDIT.propose(file, { kind: "photo.set", photo: p.id, set: { removed: true }, src: `写真の削除（${EDIT.me?.login || ""}）`, ...(why.trim() ? { note: why.trim() } : {}) });
+    return true;
+  },
+  // --- whether the camera marks are shown (map and models alike; kept in this browser)
+  get marks() { try { return localStorage.getItem("atlas-photo-marks") !== "0"; } catch { return true; } },
+  set marks(on) { try { localStorage.setItem("atlas-photo-marks", on ? "1" : "0"); } catch {} },
+  marksToggle(n) { return `<label class="row photo-marks"><input type="checkbox" data-photo-marks ${this.marks ? "checked" : ""}> カメラの印を表示${n != null ? `（${n}枚）` : ""}</label>`; },
+
   // --- the photos the operations describe
   collect(ops) {
     const by = new Map();
@@ -159,7 +171,7 @@ const PHOTO = {
   dir(h) { return h == null ? "" : `${["北", "北東", "東", "南東", "南", "南西", "西", "北西"][Math.round(h / 45) % 8]}（${Math.round(h)}°）`; },
   card(p, { actions = "" } = {}) {
     const lic = { "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/deed.ja", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/deed.ja", "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja" }[p.license];
-    return `<figure class="photo-card"><a href="${this.url(p.id)}" target="_blank" rel="noopener"><img src="${this.url(p.id, true)}" alt="${esc(p.caption || "現地の写真")}" loading="lazy"></a>
+    return `<figure class="photo-card"><a href="${this.url(p.id)}" target="_blank" rel="noopener"><img src="${this.url(p.id, true)}" alt="${esc(p.caption || "現地の写真")}" loading="lazy" onerror="this.replaceWith('（写真のファイルは消されています）')"></a>
       <figcaption>${p.caption ? `<b>${esc(p.caption)}</b><br>` : ""}撮影：${esc(p.credit || p.by)}${p.taken ? `（${esc(p.taken.slice(0, 10))}）` : ""} · ${lic ? `<a href="${lic}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license || "")}<br>
       <span class="photo-meta">位置：${p.at.map(n => (+n).toFixed(6)).reverse().join(", ")}${p.place === "gps" && p.acc ? `（GPS、誤差 約${Math.round(p.acc)}m）` : p.place === "exif" ? "（写真の位置情報）" : "（地図かモデルで指定）"}${p.heading != null ? ` · 向き：${this.dir(p.heading)}` : ""}</span>
       ${EDIT.credit(p.edits)}${actions}</figcaption></figure>`;

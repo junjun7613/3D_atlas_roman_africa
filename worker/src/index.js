@@ -14,7 +14,8 @@
 //   GET  /health                    → whether the token reads the repository: { github, message } (no secret shown)
 //
 // Photos taken on site (web/photo.js): the image goes to the R2 bucket bound as PHOTOS, under an id nobody can guess;
-// what it shows and where (photo.add: position, heading, caption, licence; photo.set: a correction) is an operation
+// what it shows and where (photo.add: position, heading, caption, licence; photo.set: a correction, or with
+// { removed: true } its removal, which deletes its files as well) is an operation
 // like any other, reviewed in the pull request. Until it is merged only signed-in editors are shown it.
 //
 // Settings (wrangler.toml [vars] and `wrangler secret put`):
@@ -130,6 +131,8 @@ function checkOp(op) {
     if (set.xyz != null && !(Array.isArray(set.xyz) && set.xyz.length === 3 && set.xyz.every(v => num(v, -1e5, 1e5)))) return "model point";
     if (op.kind === "photo.add" && !LICENSES.has(set.license)) return "licence";
     if (set.b != null && set.b !== "" && !/^[a-z0-9_-]+$/i.test(String(set.b))) return "building id";
+    if (set.removed != null && set.removed !== true) return "removed";
+    if (op.kind === "photo.add" && set.removed) return "removed";
   }
   return null;
 }
@@ -158,6 +161,9 @@ async function propose(env, user, body) {
       }
       if (pr) await gh(env, `/repos/${env.REPO}/issues/${pr.number}/comments`, { method: "POST", body: JSON.stringify({
         body: `**${op.kind}** \`${f}\` ${target(op)} — ${user.login}（${op.at}）\n\n典拠: ${op.src}${op.note ? `\n\n注記: ${op.note}` : ""}\n\n\`\`\`json\n${JSON.stringify(op, null, 1)}\n\`\`\`` }) });
+      // A photo taken away (photo.set { removed: true }, by its photographer or another editor): its files go too,
+      // so that it is gone at once, also for those who have its link (cannot be undone)
+      if (op.kind === "photo.set" && op.set?.removed && env.PHOTOS) await env.PHOTOS.delete([`photos/${op.photo}.jpg`, `photos/${op.photo}_t.jpg`]);
       return json({ id: op.id, pr: pr?.html_url || null });
     }
     if (r.status !== 409 && r.status !== 422) return json({ error: (await ghFail(r, "write")).message }, 502);

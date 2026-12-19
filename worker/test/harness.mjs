@@ -9,6 +9,7 @@ const worker = (await import(ROOT + "/worker/src/index.js")).default;
 // (R2, in memory)
 const blobs = new Map();
 const PHOTOS = { async put(k, v, o) { blobs.set(k, { body: new Uint8Array(v), ...o }); }, async head(k) { return blobs.has(k) ? { key: k } : null; },
+  async delete(k) { for (const x of [].concat(k)) blobs.delete(x); },
   async get(k) { const b = blobs.get(k); return b ? { body: b.body, httpMetadata: b.httpMetadata } : null; } };
 const env = { PHOTOS, REPO: "o/r", ALLOWED_ORIGINS: "http://localhost:8766", EDIT_BRANCH: "edits", GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "cs", GITHUB_TOKEN: "t", SESSION_SECRET: "s3cret-for-test" };
 const files = { main: { "web/data/edits/editors.json": fs.readFileSync(ROOT + "/web/data/edits/editors.json", "utf8") } };
