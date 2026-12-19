@@ -52,7 +52,7 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
     }
     list.innerHTML = (items.length ? `<div class="photo-thumbs">${items.map((it, i) => `<button data-i="${i}" title="${esc(it.p.caption || "")}"><img src="${PHOTO.url(it.p.id, true)}" alt="" loading="lazy"></button>`).join("")}</div>`
       : `<div class="note">${EDIT.api ? "この建物で撮られた写真はまだない。" : ""}</div>`)
-      + (EDIT.editor ? `<button class="edit-btn" data-add>＋ 現地の写真を加える</button><span class="photo-wait" data-wait></span>` : "");
+      + (EDIT.editor ? `${PHOTO.button("data-add")}<span class="photo-wait" data-wait></span>` : "");
     PHOTO.waiting().then(w => { const s = list.querySelector("[data-wait]"); if (s) s.textContent = w.length ? `送信待ち ${w.length}枚（電波が戻ったら送る）` : ""; });
     if (current) select(items.find(it => it.p.id === current.p.id) || null, false, false);
     el.hidden = !EDIT.api || (!items.length && !EDIT.me);   // (signed in on the detail map: the session is the same here)
@@ -96,14 +96,8 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
     if (t.dataset.i != null) select(items[+t.dataset.i]);
     else if (t.hasAttribute("data-look") && current) look(current);
     else if (t.hasAttribute("data-fix") && current) form(null, { ...current.p, xyz: current.p.model === model ? current.p.xyz : null });
-    else if (t.hasAttribute("data-add")) {
-      PHOTO.sensors();                // (from the tap: the browser asks for the position and the compass now)
-      PHOTO.take().then(async f => {
-        if (!f) return;
-        try { form(await PHOTO.prepare(f), {}); } catch (err) { alert(err.message); }
-      });
-    }
   });
+  el.addEventListener("photo-file", async e => { try { form(await PHOTO.prepare(e.detail.file), {}); } catch (err) { alert(err.message); } });
   // A click on the model: first a point asked for, then a marker (within 18 px)
   function handle(cx, cy) {
     if (picking) { const h = hitAt(cx, cy); if (!h) return true; const f = picking; picking = null; say(""); f(h); return true; }

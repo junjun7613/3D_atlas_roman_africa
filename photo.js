@@ -5,8 +5,11 @@
 // model. The image goes to the edit service (worker/: POST /photo, kept in R2), what it shows and where as the
 // operation photo.add in data/edits/site-<city>.json (photo.set corrects one), reviewed as every edit is.
 // Without a connection the photo waits on the phone (IndexedDB) and is sent when one comes back.
-//   PHOTO.sensors()              start the position and the compass (from a tap: the browser asks once)
-//   PHOTO.take()                 the camera or the photos on the phone (the phone asks which) → a File
+//   PHOTO.button(attrs)          "＋ 現地の写真を加える": a real file input inside a label, so that the tap itself opens
+//                                the camera or the photos (a script's click on an input is not allowed everywhere);
+//                                the photo chosen comes as the event "photo-file" ({ detail: { file } }) on the label
+//   PHOTO.sensors()              start the position (and the compass where no permission is asked), on that tap
+//   PHOTO.compassNow()           from another tap: the compass (iOS asks for it) → the heading now
 //   PHOTO.prepare(file)          → { full, thumb (Blobs), url, w, h, exif: { at, heading, taken } }
 //   PHOTO.send(file, op, prep)   upload, then propose; offline → queued. → "sent" | "queued"
 //   PHOTO.collect(ops)           the photos the operations describe, corrections applied
@@ -16,13 +19,26 @@ const PHOTO = {
   LICENSES: ["CC BY 4.0", "CC BY-SA 4.0", "CC0 1.0"],
   url(id, thumb = false) { return `${EDIT.api}/photo/${id}${thumb ? "_t" : ""}.jpg`; },
 
-  // --- the phone's position and compass
-  async sensors() {
+  button(attrs = "") {
+    return `<label class="edit-btn photo-pick" ${attrs}>＋ 現地の写真を加える<input type="file" accept="image/*" class="photo-file"></label>`;
+  },
+  // --- the phone's position and compass. iOS asks before it gives the compass, and only from a tap of its own: not
+  // on the tap that opens the camera (one prompt a tap), but from the form (compassNow).
+  get askCompass() { return typeof DeviceOrientationEvent?.requestPermission === "function"; },
+  sensors() {
     if (!this._watch && navigator.geolocation) this._watch = navigator.geolocation.watchPosition(
       p => { this.pos = { at: [p.coords.longitude, p.coords.latitude], acc: p.coords.accuracy, t: p.timestamp }; },
       () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+    if (!this.askCompass) this._listen();
+  },
+  async compassNow() {
+    if (this.askCompass) { try { if (await DeviceOrientationEvent.requestPermission() !== "granted") return null; } catch { return null; } }
+    this._listen(); this.heading = null;
+    for (let i = 0; i < 20 && this.heading == null; i++) await new Promise(r => setTimeout(r, 100));
+    return this.heading;
+  },
+  _listen() {
     if (this._compass) return;
-    try { if (typeof DeviceOrientationEvent?.requestPermission === "function" && await DeviceOrientationEvent.requestPermission() !== "granted") return; } catch { return; }
     this._compass = e => {
       if (e.webkitCompassHeading != null) { this.heading = e.webkitCompassHeading; return; }   // (iOS: already from north)
       if (!e.absolute || e.alpha == null) return;
@@ -32,12 +48,6 @@ const PHOTO = {
       if (Math.hypot(x, y) > 0.2) this.heading = (Math.atan2(x, y) / r + 360) % 360;
     };
     addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", this._compass);
-  },
-  take() {
-    return new Promise(res => {
-      const i = document.createElement("input"); i.type = "file"; i.accept = "image/jpeg,image/*";   // (no capture: one taken before may be chosen too)
-      i.onchange = () => res(i.files[0] || null); i.click();
-    });
   },
 
   // --- the photo: its own GPS, heading and time (EXIF), and the smaller copies sent
@@ -148,7 +158,7 @@ const PHOTO = {
       <label><span>説明（何を、どこから写したか）</span><textarea name="caption" rows="2">${esc(p.caption || "")}</textarea></label>
       ${buildings.length ? `<label><span>建物</span><select name="b"><option value="">（建物なし）</option>${buildings.map(([v, l]) => `<option value="${esc(v)}"${(p.b || "") === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>` : ""}
       <label><span>撮った位置 *</span><span class="edit-point"><input name="at" readonly placeholder="位置を指定してください"><button type="button" data-where>${esc(where.label)}</button></span><small data-place></small></label>
-      <label><span>向き（北から時計回りの度。分からなければ空欄）</span><span class="edit-point"><input name="heading" type="number" min="0" max="360" step="1" value="${heading0 == null ? "" : Math.round(heading0)}">${where.pickDir ? `<button type="button" data-dir>写した先を指定</button>` : ""}</span><small>スマホの方位計は20°ほど狂うことがある</small></label>
+      <label><span>向き（北から時計回りの度。分からなければ空欄）</span><span class="edit-point"><input name="heading" type="number" min="0" max="360" step="1" value="${heading0 == null ? "" : Math.round(heading0)}">${where.pickDir ? `<button type="button" data-dir>写した先を指定</button>` : ""}</span>${prep?.fresh ? `<button type="button" class="edit-btn" data-compass>スマホの今の向きを入れる</button>` : ""}<small>スマホの方位計は20°ほど狂うことがある</small></label>
       ${prep ? `<label><span>撮影者の表示名</span><input name="credit" value="${esc(EDIT.me?.name || EDIT.me?.login || "")}"></label>
       <label><span>ライセンス</span><select name="license">${this.LICENSES.map(l => `<option${l === "CC BY 4.0" ? " selected" : ""}>${l}</option>`).join("")}</select><small>人の顔や車のナンバーが写っていないか確かめてください</small></label>` : ""}
       <label><span>典拠 *</span><input name="src" value="${esc(p.src || `現地での撮影（${now}）`)}"></label>
@@ -164,6 +174,11 @@ const PHOTO = {
     show();
     fm.querySelector("[data-where]").onclick = () => { msg.textContent = `${where.label}：写した場所をクリック（タップ）してください`; where.pick(r => { if (Array.isArray(r)) { at = r; xyz = null; } else { at = r.at; xyz = r.xyz || null; } place = "pick"; acc = null; show(); msg.textContent = ""; }); };
     fm.querySelector("[data-dir]")?.addEventListener("click", () => { if (!at) { msg.textContent = "先に位置を指定してください"; return; } msg.textContent = "写した先（見ていた方）をクリック（タップ）してください"; where.pickDir(at, h => { fm.elements.heading.value = Math.round(h); msg.textContent = ""; }); });
+    fm.querySelector("[data-compass]")?.addEventListener("click", async () => {
+      msg.textContent = "写した方へスマホを向けてください…"; const h = await this.compassNow();
+      if (h == null) msg.textContent = "方位計が使えません（許可されていないか、端末にない）。分かれば数字で入れてください";
+      else { fm.elements.heading.value = Math.round(h); msg.textContent = ""; }
+    });
     fm.querySelector("[data-cancel]").onclick = onCancel;
     fm.onsubmit = async e => {
       e.preventDefault();
@@ -180,6 +195,12 @@ const PHOTO = {
     };
   },
 };
+// (the tap on the button: the position starts; the photo chosen: to the page, as an event on the button)
+document.addEventListener("click", e => { if (e.target.closest?.(".photo-pick")) PHOTO.sensors(); }, true);
+document.addEventListener("change", e => {
+  const i = e.target; if (!i.classList?.contains("photo-file") || !i.files?.[0]) return;
+  const file = i.files[0]; i.value = ""; i.closest(".photo-pick").dispatchEvent(new CustomEvent("photo-file", { bubbles: true, detail: { file } }));
+});
 addEventListener("online", () => PHOTO.flush().then(n => n && dispatchEvent(new Event("photos-sent"))));
 document.head.insertAdjacentHTML("beforeend", `<style>
   .photo-card { margin: 8px 0; } .photo-card img { width: 100%; border-radius: 4px; display: block; background: #0003; }
@@ -190,4 +211,6 @@ document.head.insertAdjacentHTML("beforeend", `<style>
   .photo-thumbs button { padding: 0; border: 2px solid transparent; background: none; cursor: pointer; border-radius: 4px; overflow: hidden; aspect-ratio: 4 / 3; }
   .photo-thumbs button.on { border-color: var(--accent); } .photo-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .photo-wait { font-size: 11px; color: var(--accent); }
+  .photo-pick { position: relative; display: inline-block; overflow: hidden; }
+  .photo-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 0; }
 </style>`);

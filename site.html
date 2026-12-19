@@ -243,7 +243,7 @@ function photosHtml(list, bid) {
   if (!list.length && !EDIT.editor) return "";
   return `<h2>現地の写真（${list.length}枚）</h2>
     ${list.length ? `<div class="photo-thumbs">${list.map(p => `<button data-photo="${p.id}" title="${esc(p.caption || "")}"><img src="${PHOTO.url(p.id, true)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
-    ${EDIT.editor ? `<button class="edit-btn" data-add-photo="${esc(bid)}">＋ 現地の写真を加える</button>${photoWait ? `<span class="photo-wait">送信待ち ${photoWait}枚（電波が戻ったら送る）</span>` : ""}` : ""}`;
+    ${EDIT.editor ? `${PHOTO.button(`data-add-photo="${esc(bid)}"`)}${photoWait ? `<span class="photo-wait">送信待ち ${photoWait}枚（電波が戻ったら送る）</span>` : ""}` : ""}`;
 }
 function showPhoto(id) {
   const p = PHOTOS.find(x => x.id === id); if (!p) return;
@@ -259,15 +259,12 @@ async function refreshPhotos() {
   map?.getSource("photos")?.setData(PHOTO_FC());
 }
 const photoWhere = { label: "地図で指定", pick: cb => pickPoint(cb), pickDir: (at, cb) => pickPoint(ll => cb(bearingTo(at, ll))) };
-function addPhoto(bid) {
-  PHOTO.sensors();                    // (from the tap: the browser asks for the position and the compass now)
-  PHOTO.take().then(async file => {
-    if (!file) return;
-    let prep; try { prep = await PHOTO.prepare(file); } catch (e) { alert(e.message); return; }
+async function addPhoto(bid, file) {
+  { let prep; try { prep = await PHOTO.prepare(file); } catch (e) { alert(e.message); return; }
     PHOTO.form(editTo(), { prep, p: { b: bid || "" }, where: photoWhere, buildings: bOptions(false),
       onCancel: () => bid ? showBuilding(bid) : overview(),
       onSubmit: async o => { const r = await PHOTO.send(`site-${key}`, o, prep); await refreshPhotos(); setTimeout(() => bid ? showBuilding(bid) : overview(), 1200); return r; } });
-  });
+  }
 }
 function fixPhoto(id) {
   const p = PHOTOS.find(x => x.id === id);
@@ -634,7 +631,6 @@ async function main() {
     const ri = e.target.closest("li[data-rusid]"); if (ri) showRus(ri.dataset.rusid);
     const ed = e.target.closest("[data-edit-building]"); if (ed) editBuilding(ed.dataset.editBuilding);
     const ph = e.target.closest("[data-photo]"); if (ph) showPhoto(ph.dataset.photo);
-    const ap = e.target.closest("[data-add-photo]"); if (ap) addPhoto(ap.dataset.addPhoto);
     const fp = e.target.closest("[data-fix-photo]"); if (fp) fixPhoto(fp.dataset.fixPhoto);
     if (e.target.closest("[data-add-building]")) editBuilding(null);
     const ai = e.target.closest("[data-add-inscr]"); if (ai) addItem("inscr", ai.dataset.addInscr);
@@ -645,6 +641,7 @@ async function main() {
     const cb = e.target.closest("button[data-cen]");
     if (cb) { DRC.cen = cb.dataset.cen === "" ? null : +cb.dataset.cen; drcApply(); cb.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === cb)); }
   });
+  document.getElementById("body").addEventListener("photo-file", e => addPhoto(e.target.dataset.addPhoto || "", e.detail.file));
   document.getElementById("body").addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.ov) { setOverlay(t.dataset.ov, t.checked); t.closest("label").nextElementSibling.hidden = !t.checked; }
