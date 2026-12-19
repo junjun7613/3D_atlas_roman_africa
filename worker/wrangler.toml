@@ -8,3 +8,8 @@ compatibility_date = "2026-12-01"
 REPO = "junjun7613/3D_atlas_roman_africa"
 ALLOWED_ORIGINS = "https://junjun7613.github.io,http://localhost:8766"
 EDIT_BRANCH = "edits"
+
+# Photos taken on site (POST /photo, GET /photo/<id>.jpg). Create the bucket once: npx wrangler r2 bucket create atlas-photos
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "atlas-photos"

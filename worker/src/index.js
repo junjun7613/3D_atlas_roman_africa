@@ -9,6 +9,12 @@
 //   GET  /me                        → { login, name, editor }                       (Authorization: Bearer <session>)
 //   GET  /pending?file=<file>       → the file as on EDIT_BRANCH, and the ids of its operations not yet on main
 //   POST /propose { file, op }      → appended; { id, pr }                          (editors only)
+//   POST /photo  (multipart: full, thumb, JPEG) → kept in R2; { id }                 (editors only)
+//   GET  /photo/<id>.jpg, /photo/<id>_t.jpg → the photo, its thumbnail                 (anyone)
+//
+// Photos taken on site (web/photo.js): the image goes to the R2 bucket bound as PHOTOS, under an id nobody can guess;
+// what it shows and where (photo.add: position, heading, caption, licence; photo.set: a correction) is an operation
+// like any other, reviewed in the pull request. Until it is merged only signed-in editors are shown it.
 //
 // Settings (wrangler.toml [vars] and `wrangler secret put`):
 //   REPO             owner/name of the repository
@@ -20,7 +26,10 @@
 
 const FILE_RE = /^(places|texts|milestones|inscriptions|finds|site-[a-z0-9_]+)$/;
 const KINDS = new Set(["place.set", "place.add", "building.set", "building.add", "inscr.link", "inscr.add", "find.link", "find.add",
-  "text.add", "milestone.add"]);
+  "text.add", "milestone.add", "photo.add", "photo.set"]);
+const PHOTO_ID = /^[a-z0-9]{6,12}-[0-9a-f]{8}$/;
+const LICENSES = new Set(["CC BY 4.0", "CC BY-SA 4.0", "CC0 1.0"]);
+const MAX_PHOTO = 6 << 20, MAX_THUMB = 600 << 10;   // bytes (the pages send about 2000 px and 480 px JPEGs)
 const MAX_OP = 20000;            // bytes of one operation
 const DAY = 86400;
 
@@ -102,9 +111,19 @@ function checkOp(op) {
   if (!op.src || typeof op.src !== "string" || !op.src.trim()) return "a source (src) is required";
   if (op.kind.startsWith("place.") && !/^(\d+|x-[a-z0-9-]+)$/.test(String(op.place || ""))) return "place id";
   if (op.kind.startsWith("building.") && !/^[a-z0-9_-]+$/i.test(String(op.b || ""))) return "building id";
+  if (op.kind.startsWith("photo.")) {
+    if (!PHOTO_ID.test(String(op.photo || ""))) return "photo id";
+    const set = op.set || {}, num = (v, a, b) => typeof v === "number" && isFinite(v) && v >= a && v <= b;
+    if (set.at != null && !(Array.isArray(set.at) && set.at.length === 2 && num(set.at[0], -180, 180) && num(set.at[1], -90, 90))) return "position";
+    if (op.kind === "photo.add" && set.at == null) return "a position (set.at) is required";
+    if (set.heading != null && !num(set.heading, 0, 360)) return "heading";
+    if (set.xyz != null && !(Array.isArray(set.xyz) && set.xyz.length === 3 && set.xyz.every(v => num(v, -1e5, 1e5)))) return "model point";
+    if (op.kind === "photo.add" && !LICENSES.has(set.license)) return "licence";
+    if (set.b != null && set.b !== "" && !/^[a-z0-9_-]+$/i.test(String(set.b))) return "building id";
+  }
   return null;
 }
-const target = op => op.place || op.b || op.key || op.wikidata || op.set?.cite || op.set?.place || "";
+const target = op => op.photo || op.place || op.b || op.key || op.wikidata || op.set?.cite || op.set?.place || "";
 
 async function propose(env, user, body) {
   const f = String(body.file || "");
@@ -112,6 +131,7 @@ async function propose(env, user, body) {
   const bad = checkOp(body.op);
   if (bad) return json({ error: bad }, 400);
   await ensureBranch(env);
+  if (body.op.kind === "photo.add" && !(await env.PHOTOS?.head(`photos/${body.op.photo}.jpg`))) return json({ error: "no such photo: upload it first" }, 400);
   const op = { ...body.op, id: `${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`, by: user.login, at: new Date().toISOString() };
   for (let tries = 0; tries < 4; tries++) {
     const { doc, sha } = await readFile(env, f, branch(env));
@@ -133,6 +153,29 @@ async function propose(env, user, body) {
     if (r.status !== 409 && r.status !== 422) return json({ error: `github ${r.status}` }, 502);
   }
   return json({ error: "busy, try again" }, 503);
+}
+
+// A photo from the page: the full image and its thumbnail, JPEG both (the page has made them smaller and left out the
+// camera's metadata: where it was taken is in the operation, as the photographer confirms it).
+const isJpeg = b => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+async function upload(env, user, req) {
+  if (!env.PHOTOS) return json({ error: "photos are not set up (R2 bucket PHOTOS)" }, 501);
+  const form = await req.formData().catch(() => null), full = form?.get("full"), thumb = form?.get("thumb");
+  if (!full?.arrayBuffer || !thumb?.arrayBuffer) return json({ error: "full and thumb are required" }, 400);
+  const F = new Uint8Array(await full.arrayBuffer()), T = new Uint8Array(await thumb.arrayBuffer());
+  if (!isJpeg(F) || !isJpeg(T)) return json({ error: "JPEG only" }, 400);
+  if (F.length > MAX_PHOTO || T.length > MAX_THUMB) return json({ error: "too large" }, 413);
+  const id = `${Date.now().toString(36)}-${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`, meta = { by: user.login, at: new Date().toISOString() };
+  await env.PHOTOS.put(`photos/${id}_t.jpg`, T, { httpMetadata: { contentType: "image/jpeg" }, customMetadata: meta });
+  await env.PHOTOS.put(`photos/${id}.jpg`, F, { httpMetadata: { contentType: "image/jpeg" }, customMetadata: meta });
+  return json({ id });
+}
+async function servePhoto(env, name) {
+  const m = name.match(/^([a-z0-9]{6,12}-[0-9a-f]{8})(_t)?\.jpg$/);
+  if (!m || !env.PHOTOS) return json({ error: "not found" }, 404);
+  const o = await env.PHOTOS.get(`photos/${m[1]}${m[2] || ""}.jpg`);
+  if (!o) return json({ error: "not found" }, 404);
+  return new Response(o.body, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" } });
 }
 
 export default {
@@ -163,6 +206,7 @@ export default {
         const s = await sign(env, { login: u.login, name: u.name || u.login, exp: Math.floor(Date.now() / 1000) + 7 * DAY });
         return Response.redirect(`${st.ret}#edit_session=${s}`, 302);
       }
+      if (url.pathname.startsWith("/photo/") && req.method === "GET") return cors(env, req, await servePhoto(env, url.pathname.slice(7)));
       const user = await session(env, req);
       if (url.pathname === "/me") {
         if (!user) return cors(env, req, json({ error: "not signed in" }, 401));
@@ -182,6 +226,11 @@ export default {
         if (!user) return cors(env, req, json({ error: "not signed in" }, 401));
         if (!(await editors(env)).has(user.login.toLowerCase())) return cors(env, req, json({ error: "not an editor" }, 403));
         return cors(env, req, await propose(env, user, await req.json()));
+      }
+      if (url.pathname === "/photo" && req.method === "POST") {
+        if (!user) return cors(env, req, json({ error: "not signed in" }, 401));
+        if (!(await editors(env)).has(user.login.toLowerCase())) return cors(env, req, json({ error: "not an editor" }, 403));
+        return cors(env, req, await upload(env, user, req));
       }
       return cors(env, req, json({ error: "not found" }, 404));
     } catch (e) {

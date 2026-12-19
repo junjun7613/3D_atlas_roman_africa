@@ -90,6 +90,7 @@
   <footer id="foot"></footer>
 </aside>
 <script src="edit.js"></script>
+<script src="photo.js"></script>
 <script src="sheet.js"></script>
 <script>
 // City detail map: buildings (outline from OSM where one is mapped, else a point), each with its description,
@@ -118,7 +119,7 @@ const thumb = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${f
 const filePage = f => `https://commons.wikimedia.org/wiki/File:${f}`;
 
 const key = new URLSearchParams(location.search).get("site") || "uthina";
-let S = null, map = null, hover = null;
+let S = null, map = null, hover = null, PHOTOS = [];
 
 const inscrKey = i => i.edcs ? `edcs:${i.edcs}` : i.edh ? `edh:${i.edh}` : `op:${i.op}`;
 // link: a button to tie the item to a building (editors, on the lists not tied yet)
@@ -150,6 +151,7 @@ function overview() {
     ${overlayHtml()}
     ${drcHtml()}
     ${rusHtml()}
+    ${photosHtml(PHOTOS, "")}
     <h2>建物と遺構</h2>
     ${EDIT.editor ? `<button class="edit-btn" data-add-building>＋ 建物を追加</button><button class="edit-btn" data-add-inscr="">＋ 碑文を追加</button><button class="edit-btn" data-add-find="">＋ 出土物を追加</button>` : ""}
     <ul class="blist">${S.buildings.map(b => `<li data-b="${b.id}"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.name)}${b.outline ? "" : `<span class="pill">位置のみ</span>`}<span class="n">${count(b)}</span></li>`).join("")}</ul>
@@ -228,6 +230,51 @@ function toPanel() {
 }
 const bOptions = (none = true) => [...(none ? [["", "（建物なし・都市全体）"]] : []), ...S.buildings.map(b => [b.id, b.name])];
 const editTo = (el = document.getElementById("body")) => (toPanel(), el);
+// --- Photos taken on site (photo.js): points on the map, a line the way each looks; their panel; adding one
+const PHOTO_FC = () => ({ type: "FeatureCollection", features: PHOTOS.flatMap(p => {
+  const pt = { type: "Feature", geometry: { type: "Point", coordinates: p.at }, properties: { photo: p.id, pending: p.edits.some(o => EDIT.pending.has(o.id)) } };
+  if (p.heading == null) return [pt];
+  const r = p.heading * Math.PI / 180, m = 14, to = [p.at[0] + m * Math.sin(r) / (111320 * Math.cos(p.at[1] * Math.PI / 180)), p.at[1] + m * Math.cos(r) / 110950];
+  return [pt, { type: "Feature", geometry: { type: "LineString", coordinates: [p.at, to] }, properties: { photo: p.id } }];
+}) });
+const bearingTo = (a, b) => (Math.atan2((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 180 / Math.PI + 360) % 360;
+let photoWait = 0;
+function photosHtml(list, bid) {
+  if (!list.length && !EDIT.editor) return "";
+  return `<h2>現地の写真（${list.length}枚）</h2>
+    ${list.length ? `<div class="photo-thumbs">${list.map(p => `<button data-photo="${p.id}" title="${esc(p.caption || "")}"><img src="${PHOTO.url(p.id, true)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+    ${EDIT.editor ? `<button class="edit-btn" data-add-photo="${esc(bid)}">＋ 現地の写真を加える</button>${photoWait ? `<span class="photo-wait">送信待ち ${photoWait}枚（電波が戻ったら送る）</span>` : ""}` : ""}`;
+}
+function showPhoto(id) {
+  const p = PHOTOS.find(x => x.id === id); if (!p) return;
+  const b = S.buildings.find(x => x.id === p.b);
+  document.getElementById("body").innerHTML = `<button class="back2" id="ov">← ${b ? esc(b.name) : esc(S.title_ja) + "の概要"}</button>
+    ${PHOTO.card(p, { actions: EDIT.editor ? `<div><button class="edit-btn" data-fix-photo="${p.id}">✎ 位置・説明を直す</button></div>` : "" })}`;
+  document.getElementById("ov").onclick = () => b ? showBuilding(b.id) : overview();
+  map.easeTo({ center: p.at, zoom: Math.max(map.getZoom(), 18) });
+  toPanel();
+}
+async function refreshPhotos() {
+  PHOTOS = PHOTO.collect(await EDIT.ops(`site-${key}`)); photoWait = (await PHOTO.waiting()).length;
+  map?.getSource("photos")?.setData(PHOTO_FC());
+}
+const photoWhere = { label: "地図で指定", pick: cb => pickPoint(cb), pickDir: (at, cb) => pickPoint(ll => cb(bearingTo(at, ll))) };
+function addPhoto(bid) {
+  PHOTO.sensors();                    // (from the tap: the browser asks for the position and the compass now)
+  PHOTO.take().then(async file => {
+    if (!file) return;
+    let prep; try { prep = await PHOTO.prepare(file); } catch (e) { alert(e.message); return; }
+    PHOTO.form(editTo(), { prep, p: { b: bid || "" }, where: photoWhere, buildings: bOptions(false),
+      onCancel: () => bid ? showBuilding(bid) : overview(),
+      onSubmit: async o => { const r = await PHOTO.send(`site-${key}`, o, prep); await refreshPhotos(); setTimeout(() => bid ? showBuilding(bid) : overview(), 1200); return r; } });
+  });
+}
+function fixPhoto(id) {
+  const p = PHOTOS.find(x => x.id === id);
+  PHOTO.form(editTo(), { p, where: photoWhere, buildings: bOptions(false), onCancel: () => showPhoto(id),
+    onSubmit: async o => { await EDIT.propose(`site-${key}`, { kind: "photo.set", photo: id, ...o }); await refreshPhotos(); setTimeout(() => showPhoto(id), 1000); } });
+}
+
 async function sendOp(op, back) { await EDIT.propose(`site-${key}`, op); location.hash = back || ""; location.reload(); }
 const splitCh = ch => { const { src, note, ...set } = ch; return [set, { src, ...(note ? { note } : {}) }]; };
 function editBuilding(id) {
@@ -468,6 +515,7 @@ function showBuilding(id) {
     ${b.plan_no ? `<div class="src">プワンソの図（Camps 1995）の番号：${esc(b.plan_no)}</div>` : ""}
     ${overlayHtml((S.overlays || []).filter(o => o.building === b.id))}
     ${drcListHtml(b)}
+    ${photosHtml(PHOTOS.filter(p => p.b === b.id), b.id)}
     <h2>この建物で出た碑文（${b.inscriptions.length}件）</h2>
     ${b.inscriptions.length ? `<p class="note">EDH の出土場所の記録で、この建物と結び付けたもの。</p>` : ""}${inscrHtml(b.inscriptions)}
     <h2>出土物（${b.finds.length}件）</h2>
@@ -501,7 +549,7 @@ async function main() {
   document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "説明・一覧" });
   S = await (await fetch(`data/sites/${key}.json`, { cache: "no-cache" })).json();
   await EDIT.init();
-  applySiteOps(await EDIT.ops(`site-${key}`));
+  { const ops = await EDIT.ops(`site-${key}`); applySiteOps(ops); PHOTOS = PHOTO.collect(ops); photoWait = (await PHOTO.waiting()).length; }
   EDIT.widget(document.getElementById("edit-login"));
   document.title = `${S.title} · 詳細マップ`;
   document.getElementById("title").innerHTML = `${esc(S.title)}<small>${esc(S.title_ja)} · 建物・碑文・出土物</small>`;
@@ -546,12 +594,12 @@ async function main() {
   const pick = e => pickIn(e, 4) || (SHEET.byFinger ? pickIn(e, 14) : undefined);
   const pickIn = (e, r) => {
     const box = [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]];
-    const layers = ["lab", "pt", "rus", "line", "fill", "drc-bldg", "drc-conj", "drc-water", "drc-infra", "drc-wall"].filter(l => map.getLayer(l));
-    return map.queryRenderedFeatures(box, { layers }).find(f => f.properties.b || f.source === "drc" || f.source === "rus");
+    const layers = ["photo", "lab", "pt", "rus", "line", "fill", "drc-bldg", "drc-conj", "drc-water", "drc-infra", "drc-wall"].filter(l => map.getLayer(l));
+    return map.queryRenderedFeatures(box, { layers }).find(f => f.properties.photo || f.properties.b || f.source === "drc" || f.source === "rus");
   };
   map.on("click", e => {
     if (pickPoint.cb) { const cb = pickPoint.cb; pickPoint.cb = null; map.getCanvas().style.cursor = ""; return cb([e.lngLat.lng, e.lngLat.lat]); }
-    const f = pick(e); if (!f) return; if (f.source === "rus") showRus(f.properties.id); else if (f.source === "drc") showDrc(f); else showBuilding(f.properties.b); });
+    const f = pick(e); if (!f) return; if (f.properties.photo) showPhoto(f.properties.photo); else if (f.source === "rus") showRus(f.properties.id); else if (f.source === "drc") showDrc(f); else showBuilding(f.properties.b); });
   map.on("mousemove", e => { map.getCanvas().style.cursor = pick(e) ? "pointer" : ""; });
   const pop = new maplibregl.Popup({ closeButton: false, offset: 8 });
   map.on("mousemove", "fill", e => {
@@ -568,6 +616,15 @@ async function main() {
       map.addLayer({ id: "ov-" + o.id, type: "raster", source: "ov-" + o.id, layout: { visibility: "none" },
         paint: { "raster-opacity": ov.opacity, "raster-fade-duration": 0 } }, "lab");
     }
+    map.addSource("photos", { type: "geojson", data: PHOTO_FC() });
+    map.addLayer({ id: "photo-ray", type: "line", source: "photos", filter: ["==", ["geometry-type"], "LineString"], layout: { "line-cap": "round" },
+      paint: { "line-color": "#1d6f8c", "line-width": 2.5, "line-opacity": 0.85 } });
+    map.addLayer({ id: "photo", type: "circle", source: "photos", filter: ["==", ["geometry-type"], "Point"],
+      paint: { "circle-color": ["case", ["get", "pending"], "#e8c069", "#1d6f8c"], "circle-radius": 6, "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+    if (EDIT.editor) {             // (new photos of the other editors, while the page is open; and those that waited for a connection)
+      setInterval(() => { if (document.visibilityState === "visible") refreshPhotos(); }, 60000);
+      PHOTO.flush().then(n => n && refreshPhotos()); addEventListener("photos-sent", refreshPhotos);
+    }
     if (S.drc) drcLoad(color);
     if (S.survey) rusLoad().then(() => { if (!location.hash) overview(); });
     overview(); const h = location.hash.slice(1); if (h) showBuilding(h);
@@ -576,6 +633,9 @@ async function main() {
     const li = e.target.closest("li[data-b]"); if (li) showBuilding(li.dataset.b);
     const ri = e.target.closest("li[data-rusid]"); if (ri) showRus(ri.dataset.rusid);
     const ed = e.target.closest("[data-edit-building]"); if (ed) editBuilding(ed.dataset.editBuilding);
+    const ph = e.target.closest("[data-photo]"); if (ph) showPhoto(ph.dataset.photo);
+    const ap = e.target.closest("[data-add-photo]"); if (ap) addPhoto(ap.dataset.addPhoto);
+    const fp = e.target.closest("[data-fix-photo]"); if (fp) fixPhoto(fp.dataset.fixPhoto);
     if (e.target.closest("[data-add-building]")) editBuilding(null);
     const ai = e.target.closest("[data-add-inscr]"); if (ai) addItem("inscr", ai.dataset.addInscr);
     const af = e.target.closest("[data-add-find]"); if (af) addItem("find", af.dataset.addFind);

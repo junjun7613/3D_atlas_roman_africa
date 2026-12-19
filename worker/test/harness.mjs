@@ -6,7 +6,11 @@ import http from "node:http";
 import fs from "node:fs";
 const ROOT = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
 const worker = (await import(ROOT + "/worker/src/index.js")).default;
-const env = { REPO: "o/r", ALLOWED_ORIGINS: "http://localhost:8766", EDIT_BRANCH: "edits", GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "cs", GITHUB_TOKEN: "t", SESSION_SECRET: "s3cret-for-test" };
+// (R2, in memory)
+const blobs = new Map();
+const PHOTOS = { async put(k, v, o) { blobs.set(k, { body: new Uint8Array(v), ...o }); }, async head(k) { return blobs.has(k) ? { key: k } : null; },
+  async get(k) { const b = blobs.get(k); return b ? { body: b.body, httpMetadata: b.httpMetadata } : null; } };
+const env = { PHOTOS, REPO: "o/r", ALLOWED_ORIGINS: "http://localhost:8766", EDIT_BRANCH: "edits", GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "cs", GITHUB_TOKEN: "t", SESSION_SECRET: "s3cret-for-test" };
 const files = { main: { "web/data/edits/editors.json": fs.readFileSync(ROOT + "/web/data/edits/editors.json", "utf8") } };
 for (const f of fs.readdirSync(ROOT + "/web/data/edits")) files.main["web/data/edits/" + f] = fs.readFileSync(ROOT + "/web/data/edits/" + f, "utf8");
 const refs = { main: "c0" }, pulls = [], comments = [], log = [];
@@ -33,7 +37,7 @@ globalThis.fetch = async (u, init = {}) => {
   return J({ message: "unmocked " + u }, 500);
 };
 http.createServer(async (req, res) => {
-  if (req.url === "/_state") { res.end(JSON.stringify({ pulls, comments, edits: files.edits ? Object.fromEntries(Object.entries(files.edits).filter(([k]) => /site-|places/.test(k)).map(([k, v]) => [k, JSON.parse(v).ops.length])) : null })); return; }
+  if (req.url === "/_state") { res.end(JSON.stringify({ pulls, comments, photos: [...blobs.keys()], edits: files.edits ? Object.fromEntries(Object.entries(files.edits).filter(([k]) => /site-|places/.test(k) && k.endsWith(".json")).map(([k, v]) => [k, JSON.parse(v).ops.length])) : null })); return; }
   if (req.url.startsWith("/_user/")) { nextUser = req.url.slice(7); res.end("ok"); return; }
   if (req.url === "/_merge") { files.main = { ...files.edits }; pulls.forEach(p => p.state = "closed"); res.end("merged"); return; }
   const chunks = []; for await (const c of req) chunks.push(c);

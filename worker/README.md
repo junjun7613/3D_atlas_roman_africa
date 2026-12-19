@@ -11,6 +11,13 @@
 
 操作の種類：`place.set`・`place.add`（地点の名前・種類・種別・年代・説明・位置）、`building.set`・`building.add`（建物の名前・ラテン語名・種類・年代・見渡しモードの年・説明・出典・図の番号・位置）、`inscr.link`・`find.link`（都市全体の一覧の碑文・出土物を建物に結び付ける）、`inscr.add`・`find.add`（LIRE・Wikidata にない碑文・出土物を加える。詳細マップでは `site-<都市>.json`、アトラスでは `inscriptions.json`・`finds.json`）、`text.add`（古典文献の記述、`texts.json`）、`milestone.add`（里程標、`milestones.json`）。
 
+## 現地の写真
+- 編集者は、詳細マップ（`web/site.html`）と3Dモデル（`web/model.html`・`web/monument.html`）の「＋ 現地の写真を加える」から、スマホのカメラで撮った写真を加えられる（`web/photo.js`・`web/photos3d.js`）。
+- 撮った位置は、写真に記録された GPS があればそれ、なければ撮ったときのスマホの位置。向きはスマホの方位計（写真に記録があればそれ）。どちらも、地図かモデルの上をクリック（タップ）して直せる。モデルの上で指定した点は、経緯度のほかにモデルの座標（`set.xyz`・`set.model`）も残る。
+- 写真はページで長辺2000px（と480pxの縮小版）にして送る。そのとき写真の中のメタデータ（カメラの記録した位置など）は外れる。画像は R2 のバケット（`PHOTOS`）に置かれ、`GET /photo/<id>.jpg` で誰でも見られる（id は推測できない）。
+- 何が・どこから写っているかは操作 `photo.add`（`site-<都市>.json`。位置 `set.at`、向き `set.heading`、説明、建物、撮影者、ライセンス）として、ほかの編集と同じくプルリクエストで確認される。直しは `photo.set`。マージまでは、ログインした専門家にだけ「審査中」として見える。ページを開いているあいだは1分ごとに読み直すので、ほかの専門家の写真もすぐに出る。
+- 電波がないときは写真を端末（IndexedDB）に溜め、つながったときに送る。
+
 ## 設定（一度だけ）
 1. **GitHub OAuth App** を作る（GitHub → Settings → Developer settings → OAuth Apps → New）。
    - Homepage URL: `https://junjun7613.github.io/3D_atlas_roman_africa/`
@@ -27,6 +34,7 @@
    npx wrangler secret put GITHUB_CLIENT_SECRET
    npx wrangler secret put GITHUB_TOKEN          # 手順2のトークン
    npx wrangler secret put SESSION_SECRET        # 長いランダムな文字列（例: openssl rand -hex 32）
+   npx wrangler r2 bucket create atlas-photos    # 現地の写真の置き場（wrangler.toml の [[r2_buckets]]）
    npx wrangler deploy                           # https://atlas-edit.<アカウント>.workers.dev
    ```
    `wrangler.toml` の `ALLOWED_ORIGINS` に、ページを開くオリジン（GitHub Pages と手元の確認用）を並べる。

@@ -109,9 +109,11 @@
       <div id="ann-detail"></div>
       <div class="note" id="ann-src"></div>
     </div>
+    <div id="photos" hidden></div>
     <h2>表示</h2>
     <label class="row"><input type="checkbox" id="t-roof" checked> 屋根（推定）</label>
-    <label class="row"><input type="checkbox" id="t-deco" checked> 柱・壁・床の装飾</label>
+    <label class="row"><input type="checkbox" id="t-deco" checked> 柱・壁の装飾（推定）</label>
+    <label class="row"><input type="checkbox" id="t-mosaic" checked> 床のモザイク</label>
     <label class="row"><input type="checkbox" id="t-garden" checked> 中庭の庭（植栽・像・噴水。推定）</label>
     <label class="row"><input type="checkbox" id="t-low"> 壁を腰の高さで切る（間取りを見る。屋根は外す）</label>
     <label class="row"><input type="checkbox" id="t-plan"> 平面図を床に重ねる</label>
@@ -137,6 +139,9 @@
   </div>
   <footer id="foot"></footer>
 </aside>
+<script>var esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);   // (for edit.js, photo.js)</script>
+<script src="edit.js"></script>
+<script src="photo.js"></script>
 <script src="sheet.js"></script>
 <script type="module">
 import * as THREE from "three";
@@ -144,6 +149,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { readManifest, annotationLayer, clean } from "./iiif_annotations.js";
+import { photoLayer } from "./photos3d.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "laberii";
@@ -651,6 +657,13 @@ const ann = annotationLayer({ scene, camera, renderer,
   occluders: () => meshes.filter(m => visibleMesh(m) && !m.material.transparent && !/water/.test(m.material.name || "")) });
 ticks.push(() => ann.tick());
 let annShow = () => {};
+// Photos taken on site (photos3d.js, photo.js): markers where they were taken; editors add them from the phone
+const photoPick = new THREE.Raycaster();
+const photos = X.origin_lonlat ? photoLayer({ scene, camera, renderer, el: document.getElementById("photos"), key, model: b.model, origin: X.origin_lonlat, reach: 90,
+  floorAt: (x, z) => floorAt(x, z), standAt: (x, z, yaw) => stand(x, z, yaw ?? look.yaw, -0.05), occluders: () => meshes.filter(m => visibleMesh(m) && !m.material.transparent), toView: () => toView(), say,
+  hitAt: (cx, cy) => { const r = renderer.domElement.getBoundingClientRect(); photoPick.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1), camera);
+    return photoPick.intersectObjects(meshes.filter(visibleMesh), false)[0]?.point ?? null; } }) : null;
+if (photos) ticks.push(() => photos.tick());
 {
   const urls = [...new Set([...(b.annotations || []), ...q.getAll("annotations")])], box = document.getElementById("ann");
   const src = document.getElementById("ann-src"), list = document.getElementById("ann-list"), detail = document.getElementById("ann-detail");
@@ -707,6 +720,8 @@ let annShow = () => {};
     if (!game && (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === "mouse" ? 4 : 12) || e.pointerType !== "mouse" && e.timeStamp - down[2] > 500)) return;
     const r = renderer.domElement.getBoundingClientRect();
     // (an annotation's marker first; in the game look, the one at the centre of the view)
+    const [px, py] = game ? [r.left + r.width / 2, r.top + r.height / 2] : [e.clientX, e.clientY];
+    if (photos?.handle(px, py)) { if (game) document.exitPointerLock(); return; }
     const marked = game ? ann.pickAt(r.left + r.width / 2, r.top + r.height / 2) : ann.pickAt(e.clientX, e.clientY);
     if (marked) { if (game) document.exitPointerLock(); annShow(marked, ann.current === marked); return; }
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
@@ -732,7 +747,7 @@ let annShow = () => {};
 // between them), 2 red with green trellis, 3 red with yellow panels and swags, 4 blue, 5 dark red, 6 ochre, 7 yellow.
 const ROOM_SCHEME = { 1: 1, 12: 1, 20: 1, 37: 1, 9: 1, 21: 2, 33: 2, 7: 3, 30: 5, 31: 5, 38: 5, 4: 5, 2: 4, 27: 4, 23: 4, 25: 4, 8: 4, 34: 4,
   17: 6, 28: 6, 26: 6, 24: 6, 5: 6, 32: 6, 39: 6 };   // the rest: yellow
-const decoOn = { value: 1 };
+const decoOn = { value: 1 }, mosaicOn = { value: 1 }, poolMosaics = [];   // (the floors' mosaics: their own switch)
 {
   const R = X.rooms || [], N = R.length, marked = meshes.filter(m => m.geometry.attributes.uv1);
   if (!N || !marked.length) document.getElementById("t-deco").closest("label").hidden = true;
@@ -1046,7 +1061,8 @@ function apply() {
   for (const k of ["walls", "walls_conjectured", "lintels", "step_walls", "piers", "row_walls"]) if (parts[k]) parts[k].scale.y = on("t-low") ? 1 / (A.wall_h || 4.8) : 1;
   if (plan) plan.visible = on("t-plan");
   decoOn.value = on("t-deco") ? 1 : 0;
-  floorArt.visible = on("t-deco");
+  mosaicOn.value = on("t-mosaic") ? 1 : 0; floorArt.visible = on("t-mosaic");
+  for (const p of poolMosaics) p(on("t-mosaic"));
   garden.visible = on("t-garden") && !on("t-basis");
   for (const k of ["statue", "statue_base"]) if (parts[k]) parts[k].visible = on("t-garden");
   // the curtains and the door's leaves stand to the doorways' full height: away when the walls are cut low
@@ -1058,7 +1074,7 @@ function apply() {
     m.material = on("t-basis") && n && m.userData.mat.name !== "water" ? basisMat[n.userData.basis] : m.userData.mat;
   }
 }
-for (const id of ["t-roof", "t-low", "t-plan", "t-basis", "t-deco", "t-garden"]) document.getElementById(id).onchange = apply;
+for (const id of ["t-roof", "t-low", "t-plan", "t-basis", "t-deco", "t-mosaic", "t-garden"]) document.getElementById(id).onchange = apply;
 // The doors' leaves swing on their hinges (90°, inwards): the street doors with their box, the rooms' all at once
 // with the buttons, any one by a click. Shut, they stop the walker.
 const doorOpen = {};
@@ -1104,7 +1120,7 @@ if (FLOORS && parts.floor) {
   stone.magFilter = stone.minFilter = THREE.NearestFilter; stone.generateMipmaps = false;
   const [o, r, d] = FLOORS.corners.map(([e, n]) => new THREE.Vector2(e, -n)); r.sub(o); d.sub(o);
   const uni = { uFl: { value: tex }, uSt: { value: stone }, uO: { value: o }, uR: { value: r.divideScalar(r.lengthSq()) }, uD: { value: d.divideScalar(d.lengthSq()) },
-    uSize: { value: new THREE.Vector2(...FLOORS.size) }, uFy: { value: A.floor ?? 0.1 }, uOn: decoOn };
+    uSize: { value: new THREE.Vector2(...FLOORS.size) }, uFy: { value: A.floor ?? 0.1 }, uOn: mosaicOn };
   let mat = null;
   for (const m of meshes) if (nameOf(m) === "floor") {
     if (!mat) {
@@ -1153,6 +1169,8 @@ const WATER_GLSL = `
 // no. 362), seen through the water. The water is a shader: small moving ripples, the mosaic seen by refraction through
 // them, the sun's caustics on it, light lost with the depth, and by Fresnel's law the sky (through the roof's opening)
 // or the room's ceiling reflected.
+// (without the mosaic: the basin's bottom of plain waterproof mortar)
+const plainBasin = new THREE.DataTexture(new Uint8Array([214, 204, 186, 255]), 1, 1); plainBasin.colorSpace = THREE.SRGBColorSpace; plainBasin.needsUpdate = true;
 if (X.pools?.length && A.pool_floor != null) {
   const tex = await floorTex("uthina_laberii_rural.jpg");
   if (parts.pool_water) parts.pool_water.visible = false;
@@ -1170,6 +1188,7 @@ if (X.pools?.length && A.pool_floor != null) {
     };
     const bottom = new THREE.Mesh(quad(A.pool_floor + 0.003), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 }));
     bottom.name = "room21_mosaic"; bottom.receiveShadow = true; scene.add(bottom);
+    poolMosaics.push(show => { const t = show ? tex : plainBasin; bottom.material.map = t; bottom.material.needsUpdate = true; uni.uMap.value = t; });
     const uni = {
       uTime: { value: 0 }, uMap: { value: tex }, uC0: { value: P[0].clone() }, uU: { value: U }, uV: { value: V },
       uFloor: { value: A.pool_floor }, uRoof: { value: roofY }, uSun: { value: new THREE.Vector3(0, 1, 0) },
