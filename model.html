@@ -61,13 +61,25 @@
   html.touch #hint.old { opacity: 0; }
   html.touch .keys { display: none; } html:not(.touch) .fingers { display: none; }
   /* Annotations from IIIF manifests (iiif_annotations.js) */
-  #ann-list { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; }
-  #ann-list button { display: flex; gap: 8px; align-items: baseline; text-align: left; background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 5px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  /* a region (point or polygon), and under it the annotations on it */
+  #ann-list { display: flex; flex-direction: column; gap: 5px; margin: 6px 0; }
+  #ann-list button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 5px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
   #ann-list button:hover, #ann-list button.on { border-color: var(--accent); color: var(--accent); }
-  #ann-list button b { flex: none; min-width: 1.6em; color: var(--accent); font-weight: 600; }
+  #ann-list .rh b { flex: none; min-width: 1.6em; color: var(--accent); font-weight: 600; }
+  #ann-list .rh .k { flex: 1; color: var(--muted); font-size: 11.5px; }
+  #ann-list .rh .c, #ann-detail .rh .c { flex: none; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 9px; padding: 0 7px; }
+  #ann-list ul { list-style: none; margin: 3px 0 0 14px; padding: 0 0 0 10px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+  #ann-list ul button { background: transparent; border-color: transparent; padding: 3px 8px; font-size: 12.5px; }
+  #ann-list ul button::before { content: "—"; color: var(--line); margin-left: -18px; margin-right: 2px; }
   #ann-detail:empty { display: none; }
   #ann-detail { border: 1px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 13px; line-height: 1.7; }
-  #ann-detail h3 { font: 600 15px/1.35 "Palatino", "Georgia", serif; margin: 6px 0 4px; }
+  #ann-detail .rh { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  #ann-detail .rh b { color: var(--accent); font-size: 13px; }
+  #ann-detail details { border-left: 2px solid var(--line); padding: 2px 0 2px 10px; margin: 8px 0 0; }
+  #ann-detail details.on { border-left-color: var(--accent); }
+  #ann-detail summary { cursor: pointer; list-style: none; } #ann-detail summary::-webkit-details-marker { display: none; }
+  #ann-detail summary::before { content: "▸"; color: var(--muted); margin-right: 6px; } #ann-detail details[open] summary::before { content: "▾"; }
+  #ann-detail h3 { display: inline; font: 600 15px/1.35 "Palatino", "Georgia", serif; margin: 0; }
   #ann-detail .body p { margin: 4px 0; } #ann-detail a { color: var(--accent); }
   #ann-detail .tags span { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 9px; padding: 0 7px; margin: 0 4px 3px 0; color: var(--muted); }
   #ann-detail .links { font-size: 11.5px; margin: 4px 0 0; padding-left: 1.2em; }
@@ -647,24 +659,30 @@ let annShow = () => {};
   for (const url of urls) {
     readManifest(url).then(({ label, regions }) => {
       ann.add(regions); sources.push(`<a style="color:var(--accent)" href="${esc(url)}" target="_blank" rel="noopener">${esc(label || url)}</a>（${regions.length}か所）`);
-      list.innerHTML = ann.items.map(it => `<button data-n="${it.n}"><b>${it.n}</b><span>${esc(it.region.notes.map(x => x.title || "（題なし）").join(" / "))}</span></button>`).join("");
+      list.innerHTML = ann.items.map(it => `<div><button class="rh" data-n="${it.n}"><b>${it.n}</b><span class="k">${kindOf(it)}</span><span class="c">アノテーション ${it.region.notes.length}</span></button>`
+        + `<ul>${it.region.notes.map((x, i) => `<li><button data-n="${it.n}" data-a="${i}">${esc(x.title || "（題なし）")}</button></li>`).join("")}</ul></div>`).join("");
       src.innerHTML = `IIIF マニフェスト：${sources.join("、")}。IIIF Semantic Editor でつけたもの。屋根の下の印を選ぶと屋根を外す`;
     }).catch(e => { sources.push(`${esc(url)}：読めない（${esc(e.message)}）`); src.innerHTML = `IIIF マニフェスト：${sources.join("、")}`; });
   }
   document.getElementById("t-ann").onchange = e => { ann.group.visible = e.target.checked; if (!e.target.checked) showNote(null); };
-  list.onclick = e => { const n = e.target.closest("button")?.dataset.n; if (n) { showNote(ann.items[n - 1], true); toView(); } };
+  const kindOf = it => `領域 · ${it.region.kind === "point" ? "点" : "多角形"}`;
+  list.onclick = e => { const bt = e.target.closest("button"); if (bt) { showNote(ann.items[bt.dataset.n - 1], true, bt.dataset.a == null ? null : +bt.dataset.a); toView(); } };
   // (from above, the way the view looks now, steeply enough to see over the walls; the roof off if it is over it)
   const roofOver = p => { ray.set(new THREE.Vector3(p.x, 60, p.z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(meshes.filter(visibleMesh), false)[0]; return h && isRoof(h.object) && h.point.y > p.y + 0.3; };
   annShow = showNote;
-  function showNote(it, turn = false) {
+  // The region, then each annotation on it: all open, or only the one chosen (a: its index)
+  function showNote(it, turn = false, a = null) {
     ann.select(it);
-    for (const el of list.children) el.classList.toggle("on", !!it && +el.dataset.n === it.n);
+    for (const el of list.querySelectorAll("button")) el.classList.toggle("on", !!it && +el.dataset.n === it.n && (el.dataset.a == null ? a == null : +el.dataset.a === a));
     if (!it) { detail.innerHTML = ""; return; }
-    detail.innerHTML = it.region.notes.map(x => `<h3>${it.n}. ${esc(x.title || "（題なし）")}</h3>`
+    const k = it.region.notes.length;
+    detail.innerHTML = `<div class="rh"><b>${it.n}</b><span style="flex:1">${kindOf(it)}</span><span class="c">アノテーション ${k}</span></div>`
+      + it.region.notes.map((x, i) => `<details${a == null || a === i ? " open" : ""}${a === i ? ' class="on"' : ""}><summary><h3>${esc(x.title || "（題なし）")}</h3></summary>`
       + (x.tags.length ? `<div class="tags">${x.tags.map(t => `<span>${t.key ? esc(t.key) + "：" : ""}${esc(t.value)}</span>`).join("")}</div>` : "")
       + (x.html ? `<div class="body">${clean(x.html)}</div>` : "")
-      + (x.links.length ? `<ul class="links">${x.links.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>` : "")).join("");
-    detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      + (x.links.length ? `<ul class="links">${x.links.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>` : "")
+      + (!x.tags.length && !x.html && !x.links.length ? `<div class="note">本文なし</div>` : "") + `</details>`).join("");
+    (a == null ? detail : detail.querySelector("details.on") || detail).scrollIntoView({ block: "nearest", behavior: "smooth" });
     if (!turn) return;
     if (roofOver(it.at) && document.getElementById("t-roof").checked) { document.getElementById("t-roof").checked = false; apply(); }
     const t = it.at, from = (look.mode === "orbit" ? camera.position.clone() : camera.position.clone().add(new THREE.Vector3(Math.sin(look.yaw), 0, Math.cos(look.yaw)))).sub(t);
@@ -1544,7 +1562,7 @@ document.getElementById("views").innerHTML = views.map((v, i) => `<button data-v
 document.getElementById("views").onclick = e => { const i = e.target.dataset?.v; if (i != null) { views[+i][1](); toView(); } };
 document.getElementById("up").onclick = () => views[0][1]();
 views[0][1](); look.ready = true;
-window.viewer = { stand, setTime, orbit, look, camera, walls, leaves, controls, annotations: ann, showNote: n => annShow(ann.items[n - 1], true),
+window.viewer = { stand, setTime, orbit, look, camera, walls, leaves, controls, annotations: ann, showNote: (n, a = null) => annShow(ann.items[n - 1], true, a),
   scene, renderer, root, parts, extras: X };   // (the last five: scripts/laberii_full.mjs)   // for scripted views
 controls.addEventListener("change", () => { if (look.mode === "orbit") drawMarker(); });
 
