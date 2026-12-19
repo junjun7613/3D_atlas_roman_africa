@@ -63,12 +63,15 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 // GitHub REST, as the repository's token
 async function gh(env, path, init = {}) {
   const r = await fetch(`https://api.github.com${path}`, { ...init, headers: {
-    Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "atlas-edit-worker",
+    Authorization: `Bearer ${String(env.GITHUB_TOKEN || "").trim()}`,   // (a secret pasted with its line's end) Accept: "application/vnd.github+json", "User-Agent": "atlas-edit-worker",
     "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
   return r;
 }
 // (GitHub's refusal, with its reason, e.g. "github 403: Resource not accessible by personal access token")
-async function ghFail(r, what) { const m = (await r.json().catch(() => ({}))).message; return new Error(`github ${r.status}${m ? `: ${m}` : ""}${what ? ` (${what})` : ""}`); }
+async function ghFail(r, what) {
+  const t = await r.text().catch(() => ""); let m; try { m = JSON.parse(t).message; } catch { m = t.replace(/\s+/g, " ").slice(0, 160); }
+  return new Error(`github ${r.status}${m ? `: ${m}` : ""}${what ? ` (${what})` : ""}`);
+}
 const branch = env => env.EDIT_BRANCH || "edits";
 const filePath = f => `web/data/edits/${f}.json`;
 const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
@@ -77,7 +80,7 @@ const toB64 = s => { const b = enc.encode(s); let out = ""; for (let i = 0; i < 
 async function readFile(env, f, ref) {
   const r = await gh(env, `/repos/${env.REPO}/contents/${filePath(f)}?ref=${encodeURIComponent(ref)}`);
   if (r.status === 404) return { doc: { ops: [] }, sha: null };
-  if (!r.ok) throw new Error(`read ${f}@${ref}: ${r.status}`);
+  if (!r.ok) throw await ghFail(r, `read ${f}@${ref}`);
   const j = await r.json();
   return { doc: JSON.parse(fromB64(j.content)), sha: j.sha };
 }
@@ -239,6 +242,7 @@ export default {
       }
       return cors(env, req, json({ error: "not found" }, 404));
     } catch (e) {
+      console.error(`${req.method} ${url.pathname}: ${e.message || e}`);   // (seen with wrangler tail)
       return cors(env, req, json({ error: String(e.message || e) }, 500));
     }
   },
