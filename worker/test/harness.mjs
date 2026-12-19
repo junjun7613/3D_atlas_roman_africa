@@ -1,6 +1,6 @@
 // Local test of the edit service: runs src/index.js on :8767 with a fake GitHub (files per branch, refs, pull requests,
 // comments, OAuth). Set web/data/edits/config.json to {"api": "http://localhost:8767"}, serve web/ on :8766, sign in.
-// /_user/<login> sets who signs in next; /_state shows the pull request and its comments; /_merge "merges" it.
+// /_user/<login> sets who signs in next; /_deny and /_allow, a token that may not write and one that may; /_state shows the pull request and its comments; /_merge "merges" it.
 // Run: node worker/test/harness.mjs
 import http from "node:http";
 import fs from "node:fs";
@@ -14,7 +14,7 @@ const env = { PHOTOS, REPO: "o/r", ALLOWED_ORIGINS: "http://localhost:8766", EDI
 const files = { main: { "web/data/edits/editors.json": fs.readFileSync(ROOT + "/web/data/edits/editors.json", "utf8") } };
 for (const f of fs.readdirSync(ROOT + "/web/data/edits")) files.main["web/data/edits/" + f] = fs.readFileSync(ROOT + "/web/data/edits/" + f, "utf8");
 const refs = { main: "c0" }, pulls = [], comments = [], log = [];
-let nextUser = "junjun7613", sha = 0;
+let nextUser = "junjun7613", sha = 0, deny = false;   // deny: the token may not write (/_deny, /_allow)
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, init = {}) => {
@@ -23,6 +23,7 @@ globalThis.fetch = async (u, init = {}) => {
   if (u.host === "github.com" && u.pathname === "/login/oauth/access_token") return J({ access_token: "user-token" });
   if (u.pathname === "/user") return J({ login: nextUser, name: nextUser });
   let r;
+  if (deny && m !== "GET" && u.pathname.startsWith("/repos/")) return J({ message: "Resource not accessible by personal access token" }, 403);
   if ((r = u.pathname.match(/^\/repos\/o\/r\/contents\/(.+)$/))) {
     const p = decodeURIComponent(r[1]);
     if (m === "GET") { const br = u.searchParams.get("ref"); const c = files[br]?.[p]; return c == null ? J({}, 404) : J({ content: Buffer.from(c).toString("base64"), sha: br + ":" + p + ":" + c.length }); }
@@ -38,6 +39,7 @@ globalThis.fetch = async (u, init = {}) => {
 };
 http.createServer(async (req, res) => {
   if (req.url === "/_state") { res.end(JSON.stringify({ pulls, comments, photos: [...blobs.keys()], edits: files.edits ? Object.fromEntries(Object.entries(files.edits).filter(([k]) => /site-|places/.test(k) && k.endsWith(".json")).map(([k, v]) => [k, JSON.parse(v).ops.length])) : null })); return; }
+  if (req.url === "/_deny" || req.url === "/_allow") { deny = req.url === "/_deny"; res.end(String(deny)); return; }
   if (req.url.startsWith("/_user/")) { nextUser = req.url.slice(7); res.end("ok"); return; }
   if (req.url === "/_merge") { files.main = { ...files.edits }; pulls.forEach(p => p.state = "closed"); res.end("merged"); return; }
   const chunks = []; for await (const c of req) chunks.push(c);

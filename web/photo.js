@@ -104,21 +104,30 @@ const PHOTO = {
   async _store(mode, f) { const db = await this._db(); return new Promise((res, rej) => { const t = db.transaction("wait", mode), r = f(t.objectStore("wait")); t.oncomplete = () => res(r?.result); t.onerror = () => rej(t.error); }); },
   async waiting() { try { return await this._store("readonly", s => s.getAll()); } catch { return []; } },
   async _now(file, op, prep) {
-    if (!(prep.full?.size && prep.thumb?.size)) throw new Error("写真のデータがありません");
-    const fd = new FormData(); fd.append("full", prep.full, "full.jpg"); fd.append("thumb", prep.thumb, "thumb.jpg");
-    let r;
-    try { r = await fetch(`${EDIT.api}/photo`, { method: "POST", headers: { Authorization: `Bearer ${EDIT.session}` }, body: fd }); }
-    catch (e) { throw Object.assign(new Error(`通信できませんでした（${e.message || e}）`), { network: true }); }
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(`写真を受け取ってもらえませんでした（${j.error || `HTTP ${r.status}`}、${Math.round(prep.full.size / 1024)}KB）`), { refused: true });
-    try { return await EDIT.propose(file, { ...op, kind: "photo.add", photo: j.id }); }
+    if (!prep.photoId) {             // (once: sent again, only the record goes)
+      if (!(prep.full?.size && prep.thumb?.size)) throw new Error("写真のデータがありません");
+      const fd = new FormData(); fd.append("full", prep.full, "full.jpg"); fd.append("thumb", prep.thumb, "thumb.jpg");
+      let r;
+      try { r = await fetch(`${EDIT.api}/photo`, { method: "POST", headers: { Authorization: `Bearer ${EDIT.session}` }, body: fd }); }
+      catch (e) { throw Object.assign(new Error(`通信できませんでした（${e.message || e}）`), { network: true }); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(`写真を受け取ってもらえませんでした（${j.error || `HTTP ${r.status}`}、${Math.round(prep.full.size / 1024)}KB）`), { refused: true });
+      prep.photoId = j.id;
+    }
+    try { return await EDIT.propose(file, { ...op, kind: "photo.add", photo: prep.photoId }); }
     catch (e) { throw Object.assign(new Error(`写真は届いたが、記録を送れませんでした（${e.message || e}）`), { refused: !(e instanceof TypeError), network: e instanceof TypeError }); }
   },
   async send(file, op, prep) {
-    const keep = () => this._store("readwrite", s => s.add({ file, op, full: prep.full, thumb: prep.thumb, made: Date.now() })).then(() => "queued");
+    const keep = () => this._store("readwrite", s => s.add({ file, op, full: prep.full, thumb: prep.thumb, photoId: prep.photoId || null, made: Date.now() })).then(() => "queued");
     if (!navigator.onLine) return keep();
     try { await this._now(file, op, prep); return "sent"; }
-    catch (e) { if (!e.network) throw e; this.lastError = e.message; return keep(); }   // (only the network failing: kept)
+    catch (e) {
+      // the network failing, or the photo there but not its record: kept, to be sent again; else the reason shown
+      if (!e.network && !prep.photoId) throw e;
+      this.lastError = e.message; await keep();
+      if (!e.network) throw new Error(`${e.message}。写真はこの端末の送信待ちに残したので、直ったら「今すぐ送る」で送り直せます`);
+      return "queued";
+    }
   },
   // Send what waits (on load and when the connection comes back). → how many went
   // A failure is kept as lastError for the page to show; a photo refused stays too, to be sent again or let go.
@@ -127,7 +136,7 @@ const PHOTO = {
     let n = 0; this.lastError = null;
     for (const w of await this.waiting()) {
       try { await this._now(w.file, w.op, w); await this._store("readwrite", s => s.delete(w.k)); n++; }
-      catch (e) { this.lastError = e.message; console.warn("photo not sent", e); break; }
+      catch (e) { this.lastError = e.message; if (w.photoId) await this._store("readwrite", s => s.put(w)); console.warn("photo not sent", e); break; }
     }
     return n;
   },

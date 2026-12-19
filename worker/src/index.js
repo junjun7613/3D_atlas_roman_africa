@@ -67,6 +67,8 @@ async function gh(env, path, init = {}) {
     "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
   return r;
 }
+// (GitHub's refusal, with its reason, e.g. "github 403: Resource not accessible by personal access token")
+async function ghFail(r, what) { const m = (await r.json().catch(() => ({}))).message; return new Error(`github ${r.status}${m ? `: ${m}` : ""}${what ? ` (${what})` : ""}`); }
 const branch = env => env.EDIT_BRANCH || "edits";
 const filePath = f => `web/data/edits/${f}.json`;
 const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
@@ -96,13 +98,16 @@ async function openPr(env) {
 // The branch the edits gather on: made from main when missing, or when no pull request from it is open (the last
 // one was merged or closed: start again from main).
 async function ensureBranch(env) {
-  const main = await (await gh(env, `/repos/${env.REPO}/git/ref/heads/main`)).json();
+  const m = await gh(env, `/repos/${env.REPO}/git/ref/heads/main`); if (!m.ok) throw await ghFail(m, "read main");
+  const main = await m.json();
   const cur = await gh(env, `/repos/${env.REPO}/git/ref/heads/${branch(env)}`);
+  let r = null;
   if (cur.status === 404) {
-    await gh(env, `/repos/${env.REPO}/git/refs`, { method: "POST", body: JSON.stringify({ ref: `refs/heads/${branch(env)}`, sha: main.object.sha }) });
+    r = await gh(env, `/repos/${env.REPO}/git/refs`, { method: "POST", body: JSON.stringify({ ref: `refs/heads/${branch(env)}`, sha: main.object.sha }) });
   } else if (!(await openPr(env))) {
-    await gh(env, `/repos/${env.REPO}/git/refs/heads/${branch(env)}`, { method: "PATCH", body: JSON.stringify({ sha: main.object.sha, force: true }) });
+    r = await gh(env, `/repos/${env.REPO}/git/refs/heads/${branch(env)}`, { method: "PATCH", body: JSON.stringify({ sha: main.object.sha, force: true }) });
   }
+  if (r && !r.ok) throw await ghFail(r, `make the branch ${branch(env)}`);
 }
 
 function checkOp(op) {
@@ -150,7 +155,7 @@ async function propose(env, user, body) {
         body: `**${op.kind}** \`${f}\` ${target(op)} — ${user.login}（${op.at}）\n\n典拠: ${op.src}${op.note ? `\n\n注記: ${op.note}` : ""}\n\n\`\`\`json\n${JSON.stringify(op, null, 1)}\n\`\`\`` }) });
       return json({ id: op.id, pr: pr?.html_url || null });
     }
-    if (r.status !== 409 && r.status !== 422) return json({ error: `github ${r.status}` }, 502);
+    if (r.status !== 409 && r.status !== 422) return json({ error: (await ghFail(r, "write")).message }, 502);
   }
   return json({ error: "busy, try again" }, 503);
 }
