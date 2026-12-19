@@ -89,8 +89,8 @@
   <div id="body"></div>
   <footer id="foot"></footer>
 </aside>
-<script src="edit.js?v=20261220b"></script>
-<script src="photo.js?v=20261220b"></script>
+<script src="edit.js?v=20261220c"></script>
+<script src="photo.js?v=20261220c"></script>
 <script src="sheet.js"></script>
 <script>
 // City detail map: buildings (outline from OSM where one is mapped, else a point), each with its description,
@@ -242,6 +242,7 @@ let photoWait = "";
 function photosHtml(list, bid) {
   if (!list.length && !EDIT.editor) return "";
   return `<h2>現地の写真（${list.length}枚）</h2>
+    ${PHOTOS.length ? PHOTO.marksToggle() : ""}
     ${list.length ? `<div class="photo-thumbs">${list.map(p => `<button data-photo="${p.id}" title="${esc(p.caption || "")}"><img src="${PHOTO.url(p.id, true)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
     ${EDIT.editor ? `${PHOTO.button(`data-add-photo="${esc(bid)}"`)}<div data-photo-wait>${photoWait}</div>` : ""}`;
 }
@@ -249,11 +250,18 @@ function showPhoto(id) {
   const p = PHOTOS.find(x => x.id === id); if (!p) return;
   const b = S.buildings.find(x => x.id === p.b);
   document.getElementById("body").innerHTML = `<button class="back2" id="ov">← ${b ? esc(b.name) : esc(S.title_ja) + "の概要"}</button>
-    ${PHOTO.card(p, { actions: EDIT.editor ? `<div><button class="edit-btn" data-fix-photo="${p.id}">✎ 位置・説明を直す</button></div>` : "" })}`;
+    ${PHOTO.card(p, { actions: EDIT.editor ? `<div><button class="edit-btn" data-fix-photo="${p.id}">✎ 位置・説明を直す</button><button class="edit-btn" data-del-photo="${p.id}">写真を消す</button></div>` : "" })}`;
   document.getElementById("ov").onclick = () => b ? showBuilding(b.id) : overview();
   map.easeTo({ center: p.at, zoom: Math.max(map.getZoom(), 18) });
   toPanel();
 }
+// The camera marks on the map shown or not (the same choice as in the models, kept in this browser)
+function photoMarks(on) {
+  PHOTO.marks = on;
+  for (const l of ["photo", "photo-ray"]) if (map?.getLayer(l)) map.setLayoutProperty(l, "visibility", on ? "visible" : "none");
+  document.querySelectorAll("[data-photo-marks]").forEach(c => { c.checked = on; });
+}
+document.addEventListener("change", e => { if (e.target.matches?.("[data-photo-marks]")) photoMarks(e.target.checked); });
 async function refreshPhotos() {
   PHOTOS = PHOTO.collect(await EDIT.ops(`site-${key}`)); photoWait = await PHOTO.waitHtml?.() ?? "";
   map?.getSource("photos")?.setData(PHOTO_FC());
@@ -621,6 +629,7 @@ async function main() {
       paint: { "line-color": "#1d6f8c", "line-width": 2.5, "line-opacity": 0.85 } });
     map.addLayer({ id: "photo", type: "circle", source: "photos", filter: ["==", ["geometry-type"], "Point"],
       paint: { "circle-color": ["case", ["get", "pending"], "#e8c069", "#1d6f8c"], "circle-radius": 6, "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+    photoMarks(PHOTO.marks);
     if (EDIT.editor) {             // (new photos of the other editors, while the page is open; and those that waited for a connection)
       setInterval(() => { if (document.visibilityState === "visible") refreshPhotos(); }, 60000);
       PHOTO.flush().then(refreshPhotos); addEventListener("photos-sent", refreshPhotos);
@@ -635,6 +644,9 @@ async function main() {
     const ed = e.target.closest("[data-edit-building]"); if (ed) editBuilding(ed.dataset.editBuilding);
     const ph = e.target.closest("[data-photo]"); if (ph) showPhoto(ph.dataset.photo);
     const fp = e.target.closest("[data-fix-photo]"); if (fp) fixPhoto(fp.dataset.fixPhoto);
+    const dp = e.target.closest("[data-del-photo]");
+    if (dp) { const p = PHOTOS.find(x => x.id === dp.dataset.delPhoto), b = p?.b;
+      if (p) PHOTO.remove(`site-${key}`, p).then(async ok => { if (ok) { await refreshPhotos(); b ? showBuilding(b) : overview(); } }).catch(err => alert(`消せませんでした：${err.message}`)); }
     if (e.target.closest("[data-add-building]")) editBuilding(null);
     const ai = e.target.closest("[data-add-inscr]"); if (ai) addItem("inscr", ai.dataset.addInscr);
     const af = e.target.closest("[data-add-find]"); if (af) addItem("find", af.dataset.addFind);

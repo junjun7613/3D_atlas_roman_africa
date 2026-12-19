@@ -25,8 +25,10 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
   const tex = { off: pinTexture(false, false), wait: pinTexture(false, true), on: pinTexture(true, false) };
   const file = `site-${key}`, ray = new THREE.Raycaster();
   let items = [], current = null, picking = null, frame = 0, photos = [];
-  el.innerHTML = `<h2>現地の写真</h2><div class="edit-login" data-login></div><div data-list></div><div data-detail></div>`;
+  el.innerHTML = `<h2>現地の写真</h2><div class="edit-login" data-login></div><div data-marks></div><div data-list></div><div data-detail></div>`;
   const list = el.querySelector("[data-list]"), detail = el.querySelector("[data-detail]");
+  group.visible = PHOTO.marks;
+  el.addEventListener("change", e => { if (e.target.matches("[data-photo-marks]")) { PHOTO.marks = group.visible = e.target.checked; if (!group.visible) select(null); } });
 
   function place(p) {
     let x, y, z;
@@ -54,6 +56,7 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
       : `<div class="note">${EDIT.api ? "この建物で撮られた写真はまだない。" : ""}</div>`)
       + (EDIT.editor ? `${PHOTO.button("data-add")}<div data-wait></div>` : "");
     PHOTO.waitHtml().then(h => { const s = list.querySelector("[data-wait]"); if (s) s.innerHTML = h; });
+    el.querySelector("[data-marks]").innerHTML = items.length ? PHOTO.marksToggle(items.length) : "";
     if (current) select(items.find(it => it.p.id === current.p.id) || null, false, false);
     el.hidden = !EDIT.api || (!items.length && !EDIT.me);   // (signed in on the detail map: the session is the same here)
   }
@@ -62,7 +65,7 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
     for (const x of items) x.pin.material.map = x === it ? tex.on : x.pending ? tex.wait : tex.off;
     for (const b of list.querySelectorAll("[data-i]")) b.classList.toggle("on", items[+b.dataset.i] === it);
     if (!it) { detail.innerHTML = ""; return; }
-    detail.innerHTML = PHOTO.card(it.p, { actions: `<div><button class="edit-btn" data-look>この向きから見る</button>${EDIT.editor ? `<button class="edit-btn" data-fix>✎ 位置・説明を直す</button>` : ""}</div>` });
+    detail.innerHTML = PHOTO.card(it.p, { actions: `<div><button class="edit-btn" data-look>この向きから見る</button>${EDIT.editor ? `<button class="edit-btn" data-fix>✎ 位置・説明を直す</button><button class="edit-btn" data-del>写真を消す</button>` : ""}</div>` });
     if (scroll) detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
     if (turn) look(it);
   }
@@ -96,6 +99,7 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
     if (t.dataset.i != null) select(items[+t.dataset.i]);
     else if (t.hasAttribute("data-look") && current) look(current);
     else if (t.hasAttribute("data-fix") && current) form(null, { ...current.p, xyz: current.p.model === model ? current.p.xyz : null });
+    else if (t.hasAttribute("data-del") && current) PHOTO.remove(file, current.p).then(ok => { if (ok) { current = null; return refresh(); } }).catch(err => alert(`消せませんでした：${err.message}`));
   });
   el.addEventListener("photo-file", async e => { try { form(await PHOTO.prepare(e.detail.file), {}); } catch (err) { alert(err.message); } });
   // A click on the model: first a point asked for, then a marker (within 18 px)
