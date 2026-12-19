@@ -140,8 +140,8 @@
   <footer id="foot"></footer>
 </aside>
 <script>var esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);   // (for edit.js, photo.js)</script>
-<script src="edit.js"></script>
-<script src="photo.js"></script>
+<script src="edit.js?v=20261220b"></script>
+<script src="photo.js?v=20261220b"></script>
 <script src="sheet.js"></script>
 <script type="module">
 import * as THREE from "three";
@@ -149,7 +149,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { readManifest, annotationLayer, clean } from "./iiif_annotations.js";
-import { photoLayer } from "./photos3d.js";
+import { photoLayer } from "./photos3d.js?v=20261220b";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "laberii";
