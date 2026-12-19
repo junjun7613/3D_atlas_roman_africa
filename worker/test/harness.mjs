@@ -23,6 +23,8 @@ globalThis.fetch = async (u, init = {}) => {
   if (u.host === "github.com" && u.pathname === "/login/oauth/access_token") return J({ access_token: "user-token" });
   if (u.pathname === "/user") return J({ login: nextUser, name: nextUser });
   let r;
+  // (as GitHub: no User-Agent, refused)
+  if (u.host === "api.github.com" && !(init.headers || {})["User-Agent"]) return J({ message: "Request forbidden by administrative rules. Please make sure your request has a User-Agent header" }, 403);
   if (deny && m !== "GET" && u.pathname.startsWith("/repos/")) return J({ message: "Resource not accessible by personal access token" }, 403);
   if ((r = u.pathname.match(/^\/repos\/o\/r\/contents\/(.+)$/))) {
     const p = decodeURIComponent(r[1]);

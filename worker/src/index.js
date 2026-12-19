@@ -11,6 +11,7 @@
 //   POST /propose { file, op }      → appended; { id, pr }                          (editors only)
 //   POST /photo  (multipart: full, thumb, JPEG) → kept in R2; { id }                 (editors only)
 //   GET  /photo/<id>.jpg, /photo/<id>_t.jpg → the photo, its thumbnail                 (anyone)
+//   GET  /health                    → whether the token reads the repository: { github, message } (no secret shown)
 //
 // Photos taken on site (web/photo.js): the image goes to the R2 bucket bound as PHOTOS, under an id nobody can guess;
 // what it shows and where (photo.add: position, heading, caption, licence; photo.set: a correction) is an operation
@@ -63,7 +64,8 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 // GitHub REST, as the repository's token
 async function gh(env, path, init = {}) {
   const r = await fetch(`https://api.github.com${path}`, { ...init, headers: {
-    Authorization: `Bearer ${String(env.GITHUB_TOKEN || "").trim()}`,   // (a secret pasted with its line's end) Accept: "application/vnd.github+json", "User-Agent": "atlas-edit-worker",
+    // (the token trimmed: a secret pasted with its line's end)
+    Authorization: `Bearer ${String(env.GITHUB_TOKEN || "").trim()}`, Accept: "application/vnd.github+json", "User-Agent": "atlas-edit-worker",
     "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
   return r;
 }
@@ -213,6 +215,14 @@ export default {
         // the user's token is not kept: only the login, in a signed session
         const s = await sign(env, { login: u.login, name: u.name || u.login, exp: Math.floor(Date.now() / 1000) + 7 * DAY });
         return Response.redirect(`${st.ret}#edit_session=${s}`, 302);
+      }
+      if (url.pathname === "/health") {
+        const r = await gh(env, `/repos/${env.REPO}/contents/${filePath("editors")}?ref=main`), t = await r.text();
+        let m = ""; try { m = JSON.parse(t).message || ""; } catch { m = t.replace(/\s+/g, " ").slice(0, 160); }
+        // (and whether the token may write: GitHub's own answer on it, as the repository's permissions)
+        const p = r.ok ? (await (await gh(env, `/repos/${env.REPO}`)).json().catch(() => ({}))).permissions : null;
+        // (the same without the token: whether GitHub refuses this service, or the token)
+        return cors(env, req, json({ github: r.status, message: r.ok ? "ok" : m, write: p ? !!p.push : null }));
       }
       if (url.pathname.startsWith("/photo/") && req.method === "GET") return cors(env, req, await servePhoto(env, url.pathname.slice(7)));
       const user = await session(env, req);
