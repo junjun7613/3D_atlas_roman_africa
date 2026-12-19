@@ -86,8 +86,8 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
     current = null;
     PHOTO.form(detail, { prep, p, where, onCancel: () => select(null),
       onSubmit: async o => {
-        const r = prep ? await PHOTO.send(file, o, prep) : await EDIT.propose(file, { kind: "photo.set", photo: p.id, ...o });
-        await refresh(); setTimeout(() => select(p?.id ? items.find(it => it.p.id === p.id) || null : null, false), 1200); return r;
+        let r; try { r = prep ? await PHOTO.send(file, o, prep) : await EDIT.propose(file, { kind: "photo.set", photo: p.id, ...o }); }
+        finally { if (!prep || r) await refresh(); else PHOTO.waitHtml().then(h => { const s = list.querySelector("[data-wait]"); if (s) s.innerHTML = h; }); } setTimeout(() => select(p?.id ? items.find(it => it.p.id === p.id) || null : null, false), 1200); return r;
       } });
     detail.scrollIntoView({ block: "nearest" });
   }

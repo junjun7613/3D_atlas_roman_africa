@@ -264,7 +264,9 @@ async function addPhoto(bid, file) {
   { let prep; try { prep = await PHOTO.prepare(file); } catch (e) { alert(e.message); return; }
     PHOTO.form(editTo(), { prep, p: { b: bid || "" }, where: photoWhere, buildings: bOptions(false),
       onCancel: () => bid ? showBuilding(bid) : overview(),
-      onSubmit: async o => { const r = await PHOTO.send(`site-${key}`, o, prep); await refreshPhotos(); setTimeout(() => bid ? showBuilding(bid) : overview(), 1200); return r; } });
+      onSubmit: async o => {
+        let r; try { r = await PHOTO.send(`site-${key}`, o, prep); } finally { await refreshPhotos(); }   // (sent or not: the waiting line too)
+        setTimeout(() => bid ? showBuilding(bid) : overview(), 1200); return r; } });
   }
 }
 function fixPhoto(id) {
