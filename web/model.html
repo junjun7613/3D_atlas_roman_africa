@@ -60,6 +60,18 @@
   html.touch #hint { left: 150px; right: auto; margin-right: 12px; bottom: 18px; transition: opacity .6s; pointer-events: none; }
   html.touch #hint.old { opacity: 0; }
   html.touch .keys { display: none; } html:not(.touch) .fingers { display: none; }
+  /* Annotations from IIIF manifests (iiif_annotations.js) */
+  #ann-list { display: flex; flex-direction: column; gap: 3px; margin: 6px 0; }
+  #ann-list button { display: flex; gap: 8px; align-items: baseline; text-align: left; background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 5px 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  #ann-list button:hover, #ann-list button.on { border-color: var(--accent); color: var(--accent); }
+  #ann-list button b { flex: none; min-width: 1.6em; color: var(--accent); font-weight: 600; }
+  #ann-detail:empty { display: none; }
+  #ann-detail { border: 1px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 13px; line-height: 1.7; }
+  #ann-detail h3 { font: 600 15px/1.35 "Palatino", "Georgia", serif; margin: 6px 0 4px; }
+  #ann-detail .body p { margin: 4px 0; } #ann-detail a { color: var(--accent); }
+  #ann-detail .tags span { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 9px; padding: 0 7px; margin: 0 4px 3px 0; color: var(--muted); }
+  #ann-detail .links { font-size: 11.5px; margin: 4px 0 0; padding-left: 1.2em; }
+  #ann-detail + .note, #ann-detail .note { margin-top: 4px; }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -78,6 +90,13 @@
     <div class="note fingers">左下の丸を倒した向きに歩く（いっぱいに倒すと早足）。画面をなぞると見回し、2本指で拡大</div>
     <div class="note keys">W A S D（矢印キー）でいつでも歩き出せる。Shift で早足。立っているときに画面をクリックすると、マウスを動かすだけで見回せる（Esc で戻る）</div>
     <div class="views" id="views"></div>
+    <div id="ann" hidden>
+      <h2>アノテーション</h2>
+      <label class="row"><input type="checkbox" id="t-ann" checked> 印を表示</label>
+      <div id="ann-list"></div>
+      <div id="ann-detail"></div>
+      <div class="note" id="ann-src"></div>
+    </div>
     <h2>表示</h2>
     <label class="row"><input type="checkbox" id="t-roof" checked> 屋根（推定）</label>
     <label class="row"><input type="checkbox" id="t-deco" checked> 柱・壁・床の装飾</label>
@@ -112,6 +131,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
+import { readManifest, annotationLayer, clean } from "./iiif_annotations.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "laberii";
@@ -611,6 +631,55 @@ const wind = { v: 0.35 };
   document.getElementById("wind").oninput = e => { wind.v = +e.target.value; };
 }
 if (!Object.keys(curtains).length) { document.getElementById("curtain-row").hidden = document.getElementById("curtain-note").hidden = true; }
+// Annotations made in the IIIF Semantic Editor on this model, read from the manifests it writes (with the
+// annotations in them): the building's "annotations" (build_sites.py) and any ?annotations=URL (one or more).
+// Numbered markers on points and regions; a click on one, or on the list, shows what was written and turns to it.
+const visibleMesh = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
+const ann = annotationLayer({ scene, camera, renderer,
+  occluders: () => meshes.filter(m => visibleMesh(m) && !m.material.transparent && !/water/.test(m.material.name || "")) });
+ticks.push(() => ann.tick());
+let annShow = () => {};
+{
+  const urls = [...new Set([...(b.annotations || []), ...q.getAll("annotations")])], box = document.getElementById("ann");
+  const src = document.getElementById("ann-src"), list = document.getElementById("ann-list"), detail = document.getElementById("ann-detail");
+  if (urls.length) box.hidden = false;
+  const sources = [];
+  for (const url of urls) {
+    readManifest(url).then(({ label, regions }) => {
+      ann.add(regions); sources.push(`<a style="color:var(--accent)" href="${esc(url)}" target="_blank" rel="noopener">${esc(label || url)}</a>（${regions.length}か所）`);
+      list.innerHTML = ann.items.map(it => `<button data-n="${it.n}"><b>${it.n}</b><span>${esc(it.region.notes.map(x => x.title || "（題なし）").join(" / "))}</span></button>`).join("");
+      src.innerHTML = `IIIF マニフェスト：${sources.join("、")}。IIIF Semantic Editor でつけたもの。屋根の下の印を選ぶと屋根を外す`;
+    }).catch(e => { sources.push(`${esc(url)}：読めない（${esc(e.message)}）`); src.innerHTML = `IIIF マニフェスト：${sources.join("、")}`; });
+  }
+  document.getElementById("t-ann").onchange = e => { ann.group.visible = e.target.checked; if (!e.target.checked) showNote(null); };
+  list.onclick = e => { const n = e.target.closest("button")?.dataset.n; if (n) { showNote(ann.items[n - 1], true); toView(); } };
+  // (from above, the way the view looks now, steeply enough to see over the walls; the roof off if it is over it)
+  const roofOver = p => { ray.set(new THREE.Vector3(p.x, 60, p.z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(meshes.filter(visibleMesh), false)[0]; return h && isRoof(h.object) && h.point.y > p.y + 0.3; };
+  annShow = showNote;
+  function showNote(it, turn = false) {
+    ann.select(it);
+    for (const el of list.children) el.classList.toggle("on", !!it && +el.dataset.n === it.n);
+    if (!it) { detail.innerHTML = ""; return; }
+    detail.innerHTML = it.region.notes.map(x => `<h3>${it.n}. ${esc(x.title || "（題なし）")}</h3>`
+      + (x.tags.length ? `<div class="tags">${x.tags.map(t => `<span>${t.key ? esc(t.key) + "：" : ""}${esc(t.value)}</span>`).join("")}</div>` : "")
+      + (x.html ? `<div class="body">${clean(x.html)}</div>` : "")
+      + (x.links.length ? `<ul class="links">${x.links.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>` : "")).join("");
+    detail.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (!turn) return;
+    if (roofOver(it.at) && document.getElementById("t-roof").checked) { document.getElementById("t-roof").checked = false; apply(); }
+    const t = it.at, from = (look.mode === "orbit" ? camera.position.clone() : camera.position.clone().add(new THREE.Vector3(Math.sin(look.yaw), 0, Math.cos(look.yaw)))).sub(t);
+    from.y = 0; if (from.lengthSq() < 1e-6) from.set(0, 0, 1); from.normalize();
+    // (the first of these that sees the whole place over beams and walls: steep first, round from the present side)
+    const d = it.poly ? Math.max(4, it.radius * 3.2) : 7, a0 = Math.atan2(from.z, from.x);
+    let best = null;
+    for (const el of [62, 75, 88]) for (let k = 0; k < 12 && !(best?.s >= 1); k++) {
+      const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 6, r = d * Math.cos(el * Math.PI / 180);
+      const e = new THREE.Vector3(t.x + Math.cos(a) * r, t.y + d * Math.sin(el * Math.PI / 180), t.z + Math.sin(a) * r), s = ann.seen(e, it);
+      if (!best || s > best.s) best = { e, s };
+    }
+    orbit(best.e.toArray(), [t.x, t.y, t.z]);
+  }
+}
 {
   let down = null; const pick = new THREE.Raycaster(), ndc = new THREE.Vector2();
   // (a tap: one finger, not held, slipping no more than a fingertip does)
@@ -619,6 +688,9 @@ if (!Object.keys(curtains).length) { document.getElementById("curtain-row").hidd
     const game = locked();
     if (!game && (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === "mouse" ? 4 : 12) || e.pointerType !== "mouse" && e.timeStamp - down[2] > 500)) return;
     const r = renderer.domElement.getBoundingClientRect();
+    // (an annotation's marker first; in the game look, the one at the centre of the view)
+    const marked = game ? ann.pickAt(r.left + r.width / 2, r.top + r.height / 2) : ann.pickAt(e.clientX, e.clientY);
+    if (marked) { if (game) document.exitPointerLock(); annShow(marked, ann.current === marked); return; }
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     if (game) ndc.set(0, 0);
     pick.setFromCamera(ndc, camera);
@@ -1472,7 +1544,7 @@ document.getElementById("views").innerHTML = views.map((v, i) => `<button data-v
 document.getElementById("views").onclick = e => { const i = e.target.dataset?.v; if (i != null) { views[+i][1](); toView(); } };
 document.getElementById("up").onclick = () => views[0][1]();
 views[0][1](); look.ready = true;
-window.viewer = { stand, setTime, orbit, look, camera, walls, leaves, controls,
+window.viewer = { stand, setTime, orbit, look, camera, walls, leaves, controls, annotations: ann, showNote: n => annShow(ann.items[n - 1], true),
   scene, renderer, root, parts, extras: X };   // (the last five: scripts/laberii_full.mjs)   // for scripted views
 controls.addEventListener("change", () => { if (look.mode === "orbit") drawMarker(); });
 
