@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script src="webgl.js?v=20261220d"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3Dモデル · Roman West 3D Atlas</title>
 <link rel="icon" href="data:,">
@@ -140,8 +141,8 @@
   <footer id="foot"></footer>
 </aside>
 <script>var esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);   // (for edit.js, photo.js)</script>
-<script src="edit.js?v=20261220c"></script>
-<script src="photo.js?v=20261220c"></script>
+<script src="edit.js?v=20261220d"></script>
+<script src="photo.js?v=20261220d"></script>
 <script src="sheet.js"></script>
 <script type="module">
 import * as THREE from "three";
@@ -149,7 +150,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { readManifest, annotationLayer, clean } from "./iiif_annotations.js";
-import { photoLayer } from "./photos3d.js?v=20261220c";
+import { photoLayer } from "./photos3d.js?v=20261220d";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "laberii";
