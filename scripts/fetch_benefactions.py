@@ -1,7 +1,7 @@
 """Fetch raw/himiko_benefactions.json: the benefaction statements of the inscriptions in the building and
 dedication layer (build_inscriptions.py), from the epigraphic SPARQL endpoint of the roman_atlas project.
 
-Endpoint: https://roman-atlas.vercel.app/api/sparql (POST {"query", "dataset": "network"}), dataset
+Endpoint: https://epigratlas.com/api/sparql (POST {"query", "dataset": "network"}), dataset
 himiko_epigraphy, vocabulary https://epigratlas.com/ontology#. Benefaction statements were extracted from
 the inscriptions with an LLM (Claude Sonnet) and their objects classified by rules; they are not reviewed. Each
 statement is versioned (".../mk/<EDCS id>/benefaction/<n>_v<k>"); only the latest version of each is kept. Path
@@ -27,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_inscriptions import ROOT, select  # noqa: E402
 
-URL = "https://roman-atlas.vercel.app/api/sparql"
+URL = "https://epigratlas.com/api/sparql"
 PREFIX = """PREFIX epig: <https://epigratlas.com/ontology#>
 PREFIX phys: <urn:himiko:ontology:physical:>
 """

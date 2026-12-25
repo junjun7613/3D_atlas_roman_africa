@@ -479,7 +479,7 @@ def main():
     feats = sorted(kept, key=lambda f: -f["properties"]["n"])
     out = {"type": "FeatureCollection",
            "source": "LIRE v3.0 (CC BY 4.0), doi:10.5281/zenodo.8431452; texts from EDCS / EDH; benefactions from "
-                     "https://roman-atlas.vercel.app/sparql (himiko_epigraphy, LLM-extracted, not reviewed)",
+                     "https://epigratlas.com/sparql (himiko_epigraphy, LLM-extracted, not reviewed)",
            "maxSpan": MAX_SPAN, "features": feats}
     print("by region:", write_by_region(ROOT / "web" / "data", "inscriptions.geojson", out))
     items = [i for f in feats for i in f["properties"]["items"]]
