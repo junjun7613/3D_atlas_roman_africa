@@ -2,7 +2,7 @@
 dedication layer (build_inscriptions.py), from the epigraphic SPARQL endpoint of the roman_atlas project.
 
 Endpoint: https://roman-atlas.vercel.app/api/sparql (POST {"query", "dataset": "network"}), dataset
-himiko_epigraphy, vocabulary http://epigraphic-careers.org/ontology#. Benefaction statements were extracted from
+himiko_epigraphy, vocabulary https://epigratlas.com/ontology#. Benefaction statements were extracted from
 the inscriptions with an LLM (Claude Sonnet) and their objects classified by rules; they are not reviewed. Each
 statement is versioned (".../mk/<EDCS id>/benefaction/<n>_v<k>"); only the latest version of each is kept. Path
 (since autumn 2026): inscription phys:bears text; a reading (text version …/v/<hash>) phys:isReadingOf the text and
@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_inscriptions import ROOT, select  # noqa: E402
 
 URL = "https://roman-atlas.vercel.app/api/sparql"
-PREFIX = """PREFIX epig: <http://epigraphic-careers.org/ontology#>
+PREFIX = """PREFIX epig: <https://epigratlas.com/ontology#>
 PREFIX phys: <urn:himiko:ontology:physical:>
 """
 BATCH = 40
