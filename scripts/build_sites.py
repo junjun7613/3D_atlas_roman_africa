@@ -258,7 +258,7 @@ SITES = {
              "model": "uthina_laberii", "photo": True,
              # annotations made on the model in the IIIF Semantic Editor (projects/three_sample): the manifests it
              # writes, with the annotations in them (a public project's), shown by web/model.html
-             "annotations": ["https://3-d-annotation-viewer.vercel.app/api/3/aHR0cHM6Ly9vZ2F3YS5hd3MubGRhcy5qcC9paWlmLzMvMTAxL21hbmlmZXN0/manifest?pid=426282a3-2fdc-4a3e-97a4-5410e19e18b6"]},
+             "annotations": ["https://semanticiiif.com/api/3/aHR0cHM6Ly9vZ2F3YS5hd3MubGRhcy5qcC9paWlmLzMvMTAxL21hbmlmZXN0/manifest?pid=426282a3-2fdc-4a3e-97a4-5410e19e18b6"]},
             {"id": "laberii-baths", "name": "ラベリイ家の浴場", "la": "Thermae Laberiorum", "kind": "baths",
              "wikidata": "Q42600313",
              "desc": "ラベリイ家の邸宅の南にある浴場（Wikidata の登録名による）。",
