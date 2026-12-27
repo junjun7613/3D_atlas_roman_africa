@@ -127,17 +127,18 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { computeBoundsTree, acceleratedRaycast } from "three-mesh-bvh";
 import { photoLayer } from "./photos3d.js?v=20261220d";
+import { sky, sm } from "./sky.js?v=20261228";
+import { walker, EYE } from "./walk.js?v=20261228";
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "capitolium";
 $("back").href = `site.html?site=${encodeURIComponent(key)}`;
-const EYE = 1.6;
 document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "視点・設定" });
 
 // Scene: x east, y up (0: the forum's paving), z south; metres.
-const host = $("view"), hint = $("hint");
+const host = $("view");
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -162,123 +163,22 @@ function draw() {
   scene.background = null; renderer.clearDepth(); renderer.shadowMap.autoUpdate = true; renderer.render(scene, camera); scene.background = bg;
 }
 
-// The sun from the date and the time of day (local solar time, as a sundial at Uthina shows it): its declination
-// with the obliquity of about AD 200 (23.7°), its hour angle, at the site's latitude. Dates by our calendar, for
-// the season.
+// The sun, the hours and the sky (sky.js), drawn by the camera that sees far
 const RAD = Math.PI / 180;
-let LAT = 36.61;
-const sunAt = { az: 180, el: 45, day: 105, hour: 14, rise: 6, set: 18 };
-function solar(day, hour) {
-  const dec = 23.7 * RAD * Math.sin(2 * Math.PI * (284 + day) / 365), H = 15 * (hour - 12) * RAD, phi = LAT * RAD;
-  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
-  const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.sin(phi) * Math.cos(H));
-  const h0 = Math.acos(Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(dec)))) / RAD / 15;
-  return { el: el / RAD, az: (az / RAD + 360) % 360, rise: 12 - h0, set: 12 + h0 };
-}
-const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const dateOf = day => { let m = 0; while (day > MONTHS[m]) day -= MONTHS[m++]; return `${m + 1}月${day}日`; };
-const hm = h => `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.round(h % 1 * 60) % 60).padStart(2, "0")}`;
-// The Roman hours: the daylight in twelve hours from sunrise, the night in four watches (vigiliae) from sunset.
-function romanHour(h, rise, set) {
-  if (h >= rise && h < set) return `昼の第${Math.floor((h - rise) / ((set - rise) / 12)) + 1}時`;
-  const n = (h - set + 24) % 24, len = 24 - (set - rise);
-  return `夜の第${Math.min(4, Math.floor(n / (len / 4)) + 1)}夜警時（vigilia）`;
-}
+const heaven = sky({ scene, camera, renderer, sun, layer: 1, place: d => shade.dir.copy(d) }), { setTime } = heaven;
 
-// Day, dusk and night: the sky, the daylight from it, the sun's colour low down, a faint moonlight (a constant
-// light, without the moon's phases), the lamps lit from dusk; stars.
-const hemi = new THREE.HemisphereLight(0xe8eef2, 0xb09878, 1.25), amb = new THREE.AmbientLight(0xfff4e6, 0.45);
-const moon = new THREE.DirectionalLight(0x9fb4d8, 0); moon.position.set(-40, 70, 30);
-scene.add(hemi, amb, moon);
-const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const COL = { day: new THREE.Color(0xd0dbe2), dusk: new THREE.Color(0xe2a17a), night: new THREE.Color(0x0f1a2e) };
-const stars = (() => {
-  const g = new THREE.BufferGeometry(), p = [];
-  let seed = 3; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 1400; i++) {
-    const u = r() * 2 * Math.PI, v = Math.asin(0.05 + 0.95 * r()), R = 900;
-    p.push(Math.cos(v) * Math.cos(u) * R, Math.sin(v) * R, Math.cos(v) * Math.sin(u) * R);
-  }
-  g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
-  m.visible = false; scene.add(m); return m;
-})();
-// the sky: a dome, from the colour at the horizon to that at the zenith
-const SKY = { day: [0x86a9c6, 0xd0dbe2], dusk: [0x34426a, 0xe2a17a], night: [0x040814, 0x0f1a2e] };
-const dome = new THREE.Mesh(new THREE.SphereGeometry(950, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } },
-  vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `uniform vec3 uZen, uHor; varying vec3 vP; void main() { float h = clamp(normalize(vP).y, 0.0, 1.0);
-    gl_FragColor = vec4(mix(uHor, uZen, pow(h, 0.55)), 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }`,
-}));
-dome.renderOrder = -1; scene.add(dome);
-for (const o of [dome, stars]) o.layers.set(1);
-for (const o of [sun, hemi, amb, moon]) o.layers.enable(1);
-const lightState = { amb: new THREE.Color(), ceil: new THREE.Color(), sky: new THREE.Color(), sun: new THREE.Color(), lamps: 0 };
-const lampHooks = [];
-function setLight(el) {
-  const d = sm(-6, 10, el), s = sm(-1, 6, el), night = 1 - sm(-8, 1, el);
-  sun.intensity = 2.6 * s;
-  sun.color.set(0xff8a48).lerp(new THREE.Color(0xfff0d8), sm(2, 30, el));
-  hemi.intensity = 0.06 + 1.19 * d;
-  hemi.color.set(0x44557d).lerp(new THREE.Color(0xe8eef2), d);
-  hemi.groundColor.set(0x17140f).lerp(new THREE.Color(0xb09878), d);
-  amb.intensity = 0.025 + 0.425 * d;
-  moon.intensity = 0.22 * night;
-  const bg = COL.night.clone().lerp(COL.dusk, sm(-12, -2, el)).lerp(COL.day, sm(0, 14, el));
-  scene.background.copy(bg); scene.fog.color.copy(bg);
-  const mixC = i => new THREE.Color(SKY.night[i]).lerp(new THREE.Color(SKY.dusk[i]), sm(-12, -2, el)).lerp(new THREE.Color(SKY.day[i]), sm(0, 14, el));
-  dome.material.uniforms.uZen.value.copy(mixC(0)); dome.material.uniforms.uHor.value.copy(mixC(1));
-  dome.position.copy(camera.position);
-  stars.visible = el < -3; stars.material.opacity = 1 - sm(-12, -3, el);
-  renderer.toneMappingExposure = 1.05 + 0.45 * (1 - d);
-  lightState.lamps = 1 - sm(-4, 4, el);
-  // for the water's own shading
-  lightState.amb.setRGB(0.46, 0.5, 0.53).multiplyScalar(0.06 + 0.94 * d).add(new THREE.Color(0.13, 0.07, 0.03).multiplyScalar(lightState.lamps));
-  lightState.ceil.setRGB(0.34, 0.29, 0.23).multiplyScalar(0.05 + 0.95 * d).add(new THREE.Color(0.10, 0.055, 0.025).multiplyScalar(lightState.lamps));
-  lightState.sky.copy(bg);
-  lightState.sun.copy(sun.color).multiplyScalar(s);
-  for (const f of lampHooks) f();
-}
-function setTime(day = sunAt.day, hour = sunAt.hour) {
-  const S_ = solar(day, hour);
-  Object.assign(sunAt, { day, hour }, S_);
-  const a = S_.az * RAD, e = Math.max(S_.el, -10) * RAD, r = 100;
-  shade.dir.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
-  setLight(S_.el);
-  document.getElementById("day").value = day; document.getElementById("hour").value = hour;
-  document.getElementById("day-l").textContent = dateOf(day);
-  document.getElementById("hour-l").textContent = hm(hour);
-  document.getElementById("sun-l").textContent = S_.el > -0.8
-    ? `太陽の高さ ${S_.el.toFixed(0)}°、方位 ${S_.az.toFixed(0)}°（北から時計回り）。${romanHour(hour, S_.rise, S_.set)}。日の出 ${hm(S_.rise)}、日の入り ${hm(S_.set)}`
-    : `夜（太陽は地平線の下 ${(-S_.el).toFixed(0)}°）。${romanHour(hour, S_.rise, S_.set)}`;
-}
-document.getElementById("day").oninput = e => setTime(+e.target.value, undefined);
-document.getElementById("hour").oninput = e => setTime(undefined, +e.target.value);
-const playing = { on: false };
-document.getElementById("play").onclick = e => { playing.on = !playing.on; e.target.textContent = playing.on ? "■ 止める" : "▶ 時間を進める"; };
-document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
-  const t = b.dataset.t; setTime(undefined, t === "dusk" ? sunAt.set + 0.35 : +t);
-});
-
-function resize() {
-  const w = host.clientWidth, h = host.clientHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(host); resize();
-
-// Two ways of looking: from above, round a point ("orbit"), and at eye level ("stand").
-const look = { mode: "orbit", yaw: 0, pitch: 0, drag: null, keys: new Set(), ready: false, moved: false, floor: 0, stick: [0, 0] };
-const locked = () => document.pointerLockElement === renderer.domElement;
-let hintT; const say = t => { hint.textContent = t; hint.classList.remove("old"); clearTimeout(hintT); if (SHEET.touch) hintT = setTimeout(() => hint.classList.add("old"), 7000); };
-function standHint() {
-  say(SHEET.touch ? "左下の丸で歩く・なぞって見回す・2本指で拡大" : locked() ? "マウスで見回す・W A S D で歩く・Shift で早足・Esc で終わる"
-    : "W A S D（矢印キー）で歩く・Shift で早足・ドラッグで見回す・クリックするとマウスだけで見回す・ホイールで拡大");
-}
+// Looking and walking (walk.js)
+const cv = renderer.domElement, eyes = walker({ host, camera, controls, renderer, orbitFov: 45, ease: 12, pace: { walk: 3, fast: 8, stick: [3, 3] }, walk, draw: () => drawMarker(),
+  land: yaw => {   // the nearest clear place
+    for (let r = 0; r < 14; r += 1.5) for (let a = 0; a < 6.28; a += r ? 0.8 : 7) {
+      const x = controls.target.x + r * Math.cos(a), z = controls.target.z + r * Math.sin(a), y = placeAt(x, z);
+      if (y !== null && clear(x, y, z)) return stand(x, y, z, yaw);
+    }
+  },
+  hints: {
+    orbit: ["ドラッグで回転・右ドラッグで移動・ホイールで拡大・ダブルクリックした所に立つ", "なぞって回転・2本指で拡大と移動・2回タップした所に立つ"],
+    stand: ["W A S D（矢印キー）で歩く・Shift で早足・ドラッグで見回す・クリックするとマウスだけで見回す・ホイールで拡大", "左下の丸で歩く・なぞって見回す・2本指で拡大"],
+    locked: "マウスで見回す・W A S D で歩く・Shift で早足・Esc で終わる" } }), { look, locked, say, stand, orbit } = eyes;
 // The sun's shadows: sharp round the walker, over the whole from above.
 function shade() {
   const stand = look.mode === "stand", c = stand ? camera.position : new THREE.Vector3(5, 0, 5), r = stand ? 55 : 150, k = sun.shadow.camera;
@@ -294,92 +194,6 @@ function openYaw(x, y, z, yaw) {
   let best = yaw, d = 0; for (let i = 0; i < 24; i++) { const a = yaw + i * Math.PI / 12, f = far(a); if (f > d + 0.5) { d = f; best = a; } }
   return best;
 }
-function stand(x, y, z, yaw = look.yaw, pitch = 0) {
-  look.mode = "stand"; controls.enabled = false; $("up").hidden = false;
-  look.yaw = yaw; look.pitch = pitch; look.floor = y; camera.position.set(x, y + EYE, z);
-  camera.fov = 65; camera.updateProjectionMatrix(); standHint(); drawMarker();
-}
-function orbit(p, t) {
-  look.mode = "orbit"; controls.enabled = true; $("up").hidden = true;
-  if (locked()) document.exitPointerLock();
-  camera.fov = 45; camera.updateProjectionMatrix();
-  camera.position.set(...p); controls.target.set(...t); controls.update();
-  say(SHEET.touch ? "なぞって回転・2本指で拡大と移動・2回タップした所に立つ" : "ドラッグで回転・右ドラッグで移動・ホイールで拡大・ダブルクリックした所に立つ");
-  drawMarker();
-}
-const cv = renderer.domElement;
-// (one finger or the mouse turns the view, two fingers narrow or widen it)
-const fingers = new Map();
-function grab() {
-  const P = [...fingers.values()];
-  look.drag = P.length === 1 ? [...P[0], look.yaw, look.pitch] : null;
-  look.pinch = P.length === 2 ? [Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]), camera.fov] : null;
-}
-cv.addEventListener("pointerdown", e => { if (look.mode !== "stand" || locked()) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); grab(); cv.setPointerCapture(e.pointerId); });
-cv.addEventListener("pointermove", e => {
-  if (look.mode !== "stand") return;
-  const k = (camera.fov * Math.PI / 180) / cv.clientHeight;   // a pixel's angle
-  if (locked()) {
-    look.yaw -= e.movementX * k * 1.5; look.pitch = Math.max(-1.3, Math.min(1.3, look.pitch - e.movementY * k * 1.5));
-    look.moved = true; return;
-  }
-  if (!fingers.has(e.pointerId)) return;
-  fingers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (look.pinch) {
-    const [a, b] = [...fingers.values()];
-    camera.fov = Math.max(25, Math.min(90, look.pinch[1] * look.pinch[0] / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); camera.updateProjectionMatrix(); return;
-  }
-  if (!look.drag) return;
-  look.yaw = look.drag[2] + (e.clientX - look.drag[0]) * k;
-  look.pitch = Math.max(-1.3, Math.min(1.3, look.drag[3] + (e.clientY - look.drag[1]) * k));
-});
-for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => { fingers.delete(e.pointerId); grab(); drawMarker(); });
-cv.addEventListener("wheel", e => {
-  if (look.mode !== "stand") return;
-  e.preventDefault();
-  camera.fov = Math.max(25, Math.min(90, camera.fov * Math.exp(e.deltaY * 0.001))); camera.updateProjectionMatrix();
-}, { passive: false });
-document.addEventListener("pointerlockchange", () => {
-  document.getElementById("cross").hidden = !locked(); look.drag = null;
-  if (look.mode === "stand") standHint();
-});
-// (by the key's place, so that they work with a Japanese input method on and on other layouts)
-const WALK = { KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r" };
-addEventListener("keydown", e => {
-  const k = WALK[e.code];
-  if (!k || e.metaKey || e.ctrlKey || e.altKey || !look.ready) return;
-  // (the sliders keep the arrow keys)
-  if (e.code.startsWith("Arrow") && e.target.closest?.("input[type=range], select")) return;
-  e.preventDefault(); look.keys.add(k); toFeet();
-});
-// From above to one's feet, near the point the view turns about
-function toFeet() {
-  if (look.mode !== "orbit") return;
-  const d = new THREE.Vector3(); camera.getWorldDirection(d);
-  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), h = Math.hypot(d.x, d.z) > 0.1 ? d : up;
-  for (let r = 0; r < 14; r += 1.5) for (let a = 0; a < 6.28; a += r ? 0.8 : 7) {
-    const x = controls.target.x + r * Math.cos(a), z = controls.target.z + r * Math.sin(a), y = placeAt(x, z);
-    if (y !== null && clear(x, y, z)) return stand(x, y, z, Math.atan2(-h.x, -h.z));
-  }
-}
-// The stick: pushed from its middle, the way and the pace (its full reach a quick step).
-{
-  const st = document.getElementById("stick"), knob = st.firstElementChild; let id = null;
-  const move = e => {
-    const r = st.getBoundingClientRect(), R = r.width / 2 - 12; let x = (e.clientX - r.left - r.width / 2) / R, y = (e.clientY - r.top - r.height / 2) / R;
-    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-    knob.style.transform = `translate(${x * R}px, ${y * R}px)`; look.stick = l < 0.12 ? [0, 0] : [x, -y];
-  };
-  const stop = e => { if (e && e.pointerId !== id) return; id = null; look.stick = [0, 0]; knob.style.transform = ""; };
-  st.addEventListener("pointerdown", e => { if (id !== null || !look.ready) return; id = e.pointerId; st.setPointerCapture(id); e.preventDefault(); toFeet(); move(e); });
-  st.addEventListener("pointermove", e => { if (e.pointerId === id) move(e); });
-  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) st.addEventListener(t, stop);
-  st.addEventListener("contextmenu", e => e.preventDefault());
-  addEventListener("blur", () => stop());
-}
-addEventListener("keyup", e => { look.keys.delete(WALK[e.code]); });
-for (const ev of ["keydown", "keyup"]) addEventListener(ev, e => { look.fast = e.shiftKey; });
-addEventListener("blur", () => look.keys.clear());
 
 
 // The model: its groups, the materials' textures (drawn here, in metres on each face: the script's UVs)
@@ -395,7 +209,7 @@ $("title").innerHTML = `${esc(b.name)}<small>${esc(S.title_ja)} · ${b.la ? `<i>
 const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/"));
 const gltf = await loader.parseAsync(await (await fetch(fileOf("model"), { cache: "no-cache" })).arrayBuffer(), DIR);
 const root = gltf.scene, X = root.userData; scene.add(root);
-LAT = X.origin_lonlat[1];
+heaven.lat = X.origin_lonlat[1];
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, c) => a + (c - a) * rnd();
 function texture(metres, W, draw, H = W) {
   const c = document.createElement("canvas"); c.width = W; c.height = H; draw(c.getContext("2d"), W, H);
@@ -648,7 +462,7 @@ function drawMarker() {
   const p = here(), x = p.x + MAP / 2, z = p.z + MAP / 2;
   const yaw = look.mode === "stand" ? look.yaw : Math.atan2(camera.position.x - p.x, camera.position.z - p.z), a = r => [x - Math.sin(yaw + r) * 26, z - Math.cos(yaw + r) * 26].map(n => n.toFixed(1)).join(" ");
   svg.innerHTML = `<path d="M${x} ${z} L${a(-.5)} L${a(.5)}Z" fill="rgba(255,120,40,.45)"/><circle cx="${x}" cy="${z}" r="4" fill="#e2401c" stroke="#fff" stroke-width="1.2"/>`;
-  const [lo, la] = [X.origin_lonlat[0] + p.x / (111320 * Math.cos(LAT * RAD)), X.origin_lonlat[1] - p.z / 110950].map(n => n.toFixed(6));
+  const [lo, la] = [X.origin_lonlat[0] + p.x / (111320 * Math.cos(heaven.lat * RAD)), X.origin_lonlat[1] - p.z / 110950].map(n => n.toFixed(6));
   if (placeS !== la + lo) { placeS = la + lo; $("place").innerHTML = `${look.mode === "stand" ? "いま立っている所" : "画面の中心"}：北緯 ${la}、東経 ${lo}<br>${look.mode === "stand" ? `足もとの標高 約${Math.round(look.floor + X.sea)} m<br>` : ""}<a href="https://www.google.com/maps/@?api=1&map_action=map&center=${la}%2C${lo}&zoom=19&basemap=satellite" target="_blank" rel="noopener">Google マップの衛星写真 ↗</a>　<a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=19/${la}/${lo}" target="_blank" rel="noopener">OpenStreetMap ↗</a>`; }
 }
 const toView = () => { if (SHEET.on) SHEET.aside.set("peek"); else if (SHEET.side && SHEET.small) SHEET.aside.fold(true); };
@@ -706,19 +520,10 @@ let moved = true; controls.addEventListener("change", () => { moved = true; });
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (look.mode === "stand") {
-    const K = look.keys, f = K.has("f") - K.has("b") + look.stick[1], r = K.has("r") - K.has("l") + look.stick[0];
-    if (f || r) {
-      const l = Math.hypot(...look.stick), v = (look.fast ? 8 : l ? 3 * l + 3 * Math.max(0, l - 0.8) / 0.2 : 3) * dt / Math.hypot(f, r), sy = Math.sin(look.yaw), cy = Math.cos(look.yaw);
-      look.floor = walk((-sy * f + cy * r) * v, (-cy * f - sy * r) * v); look.moved = true;
-    }
-    const dy = look.floor + EYE - camera.position.y;                // (the eye rises and sinks smoothly on the stairs)
-    camera.position.y = Math.abs(dy) < 1e-3 ? look.floor + EYE : camera.position.y + dy * (1 - Math.exp(-12 * dt));
-    camera.rotation.set(look.pitch, look.yaw, 0);
-    if (look.moved) { look.moved = false; drawMarker(); }
-  } else { controls.update(); if (moved) { moved = false; keepAbove(); } }
-  if (playing.on) setTime(undefined, (sunAt.hour + dt * 0.25) % 24);
-  photos.tick(); shade(); dome.position.copy(camera.position); stars.position.copy(camera.position);
+  if (look.mode === "stand") eyes.tick(dt);
+  else { controls.update(); if (moved) { moved = false; keepAbove(); } }
+  heaven.tick(dt);
+  photos.tick(); shade();
   draw();
 });
 setTime(105, 10); show(q.get("v") === "plan" ? "plan" : "view");

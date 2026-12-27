@@ -151,15 +151,16 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { readManifest, annotationLayer, clean } from "./iiif_annotations.js";
 import { photoLayer } from "./photos3d.js?v=20261220d";
+import { sky } from "./sky.js?v=20261228";
+import { walker, EYE } from "./walk.js?v=20261228";
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const q = new URLSearchParams(location.search), key = q.get("site") || "uthina", bid = q.get("b") || "laberii";
 document.getElementById("back").href = `site.html?site=${encodeURIComponent(key)}`;
-const EYE = 1.6;
 document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "視点・設定" });
 
 // Scene: x east, y up, z south (as the glTF the Blender script writes); metres.
-const host = document.getElementById("view"), hint = document.getElementById("hint");
+const host = document.getElementById("view");
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -181,215 +182,18 @@ scene.add(sun, sun.target);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(600, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9c8762, roughness: 1 }));
 ground.position.y = -0.3; ground.receiveShadow = true; scene.add(ground);
 
-// The sun from the date and the time of day (local solar time, as a sundial at Uthina shows it): its declination
-// with the obliquity of about AD 200 (23.7°), its hour angle, at the house's latitude. Dates by our calendar, for
-// the season.
-const RAD = Math.PI / 180;
-let LAT = 36.61;
-const sunAt = { az: 180, el: 45, day: 105, hour: 14, rise: 6, set: 18 };
-function solar(day, hour) {
-  const dec = 23.7 * RAD * Math.sin(2 * Math.PI * (284 + day) / 365), H = 15 * (hour - 12) * RAD, phi = LAT * RAD;
-  const el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
-  const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.sin(phi) * Math.cos(H));
-  const h0 = Math.acos(Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(dec)))) / RAD / 15;
-  return { el: el / RAD, az: (az / RAD + 360) % 360, rise: 12 - h0, set: 12 + h0 };
-}
-const MONTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const dateOf = day => { let m = 0; while (day > MONTHS[m]) day -= MONTHS[m++]; return `${m + 1}月${day}日`; };
-const hm = h => `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.round(h % 1 * 60) % 60).padStart(2, "0")}`;
-// The Roman hours: the daylight in twelve hours from sunrise, the night in four watches (vigiliae) from sunset.
-function romanHour(h, rise, set) {
-  if (h >= rise && h < set) return `昼の第${Math.floor((h - rise) / ((set - rise) / 12)) + 1}時`;
-  const n = (h - set + 24) % 24, len = 24 - (set - rise);
-  return `夜の第${Math.min(4, Math.floor(n / (len / 4)) + 1)}夜警時（vigilia）`;
-}
-
-// Day, dusk and night: the sky, the daylight from it, the sun's colour low down, a faint moonlight (a constant
-// light, without the moon's phases), the lamps lit from dusk; stars.
-const hemi = new THREE.HemisphereLight(0xe8eef2, 0xb09878, 1.25), amb = new THREE.AmbientLight(0xfff4e6, 0.45);
-const moon = new THREE.DirectionalLight(0x9fb4d8, 0); moon.position.set(-40, 70, 30);
-scene.add(hemi, amb, moon);
-const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const COL = { day: new THREE.Color(0xd0dbe2), dusk: new THREE.Color(0xe2a17a), night: new THREE.Color(0x0f1a2e) };
-const stars = (() => {
-  const g = new THREE.BufferGeometry(), p = [];
-  let seed = 3; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 1400; i++) {
-    const u = r() * 2 * Math.PI, v = Math.asin(0.05 + 0.95 * r()), R = 900;
-    p.push(Math.cos(v) * Math.cos(u) * R, Math.sin(v) * R, Math.cos(v) * Math.sin(u) * R);
-  }
-  g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
-  m.visible = false; scene.add(m); return m;
-})();
-// the sky: a dome, from the colour at the horizon to that at the zenith
-const SKY = { day: [0x86a9c6, 0xd0dbe2], dusk: [0x34426a, 0xe2a17a], night: [0x040814, 0x0f1a2e] };
-const dome = new THREE.Mesh(new THREE.SphereGeometry(950, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } },
-  vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `uniform vec3 uZen, uHor; varying vec3 vP; void main() { float h = clamp(normalize(vP).y, 0.0, 1.0);
-    gl_FragColor = vec4(mix(uHor, uZen, pow(h, 0.55)), 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }`,
-}));
-dome.renderOrder = -1; scene.add(dome);
-const lightState = { amb: new THREE.Color(), ceil: new THREE.Color(), sky: new THREE.Color(), sun: new THREE.Color(), lamps: 0 };
-const lampHooks = [];
-function setLight(el) {
-  const d = sm(-6, 10, el), s = sm(-1, 6, el), night = 1 - sm(-8, 1, el);
-  sun.intensity = 2.6 * s;
-  sun.color.set(0xff8a48).lerp(new THREE.Color(0xfff0d8), sm(2, 30, el));
-  hemi.intensity = 0.06 + 1.19 * d;
-  hemi.color.set(0x44557d).lerp(new THREE.Color(0xe8eef2), d);
-  hemi.groundColor.set(0x17140f).lerp(new THREE.Color(0xb09878), d);
-  amb.intensity = 0.025 + 0.425 * d;
-  moon.intensity = 0.22 * night;
-  const bg = COL.night.clone().lerp(COL.dusk, sm(-12, -2, el)).lerp(COL.day, sm(0, 14, el));
-  scene.background.copy(bg); scene.fog.color.copy(bg);
-  const mixC = i => new THREE.Color(SKY.night[i]).lerp(new THREE.Color(SKY.dusk[i]), sm(-12, -2, el)).lerp(new THREE.Color(SKY.day[i]), sm(0, 14, el));
-  dome.material.uniforms.uZen.value.copy(mixC(0)); dome.material.uniforms.uHor.value.copy(mixC(1));
-  dome.position.copy(camera.position);
-  stars.visible = el < -3; stars.material.opacity = 1 - sm(-12, -3, el);
-  renderer.toneMappingExposure = 1.05 + 0.45 * (1 - d);
-  lightState.lamps = 1 - sm(-4, 4, el);
-  // for the water's own shading
-  lightState.amb.setRGB(0.46, 0.5, 0.53).multiplyScalar(0.06 + 0.94 * d).add(new THREE.Color(0.13, 0.07, 0.03).multiplyScalar(lightState.lamps));
-  lightState.ceil.setRGB(0.34, 0.29, 0.23).multiplyScalar(0.05 + 0.95 * d).add(new THREE.Color(0.10, 0.055, 0.025).multiplyScalar(lightState.lamps));
-  lightState.sky.copy(bg);
-  lightState.sun.copy(sun.color).multiplyScalar(s);
-  for (const f of lampHooks) f();
-}
-function setTime(day = sunAt.day, hour = sunAt.hour) {
-  const S_ = solar(day, hour);
-  Object.assign(sunAt, { day, hour }, S_);
-  const a = S_.az * RAD, e = Math.max(S_.el, -10) * RAD, r = 100;
-  sun.position.set(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, -Math.cos(a) * Math.cos(e) * r);
-  setLight(S_.el);
-  document.getElementById("day").value = day; document.getElementById("hour").value = hour;
-  document.getElementById("day-l").textContent = dateOf(day);
-  document.getElementById("hour-l").textContent = hm(hour);
-  document.getElementById("sun-l").textContent = S_.el > -0.8
-    ? `太陽の高さ ${S_.el.toFixed(0)}°、方位 ${S_.az.toFixed(0)}°（北から時計回り）。${romanHour(hour, S_.rise, S_.set)}。日の出 ${hm(S_.rise)}、日の入り ${hm(S_.set)}`
-    : `夜（太陽は地平線の下 ${(-S_.el).toFixed(0)}°）。${romanHour(hour, S_.rise, S_.set)}。ランプの灯り（推定）`;
-}
-document.getElementById("day").oninput = e => setTime(+e.target.value, undefined);
-document.getElementById("hour").oninput = e => setTime(undefined, +e.target.value);
-const playing = { on: false };
-document.getElementById("play").onclick = e => { playing.on = !playing.on; e.target.textContent = playing.on ? "■ 止める" : "▶ 時間を進める"; };
-document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => {
-  const t = b.dataset.t; setTime(undefined, t === "dusk" ? sunAt.set + 0.35 : +t);
-});
+// The sun, the hours and the sky (sky.js); the sun 100 m off
+const heaven = sky({ scene, camera, renderer, sun, place: d => sun.position.copy(d).multiplyScalar(100), nightNote: "。ランプの灯り（推定）" }), { setTime, lightState, lampHooks } = heaven;
 setTime();
 
-function resize() {
-  const w = host.clientWidth, h = host.clientHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(host); resize();
-
-// Two ways of looking: "orbit" round a point (from above), and "stand": the eye stays where it stands and turns
-// about itself — drag to look round (the scene follows the pointer), or, as in a game, a click and the mouse alone
-// (pointer lock); the wheel to zoom (field of view); the arrow keys or W A S D to walk, Shift to go faster. The
-// keys also start the walk from "orbit", at the point it turns about.
-const look = { mode: "orbit", yaw: 0, pitch: 0, drag: null, keys: new Set(), ready: false, moved: false };
-const locked = () => document.pointerLockElement === renderer.domElement;
-// (on a touch screen the hint goes after a while)
-let hintT; const say = t => { hint.textContent = t; hint.classList.remove("old"); clearTimeout(hintT); if (SHEET.touch) hintT = setTimeout(() => hint.classList.add("old"), 7000); };
-function standHint() {
-  say(SHEET.touch ? "左下の丸で歩く・なぞって見回す・2本指で拡大・扉やカーテンはタップで開け閉め" : locked() ? "マウスで見回す・W A S D で歩く・Shift で早足・クリックで扉やカーテンを開け閉め・Esc で終わる"
-    : "W A S D（矢印キー）で歩く・Shift で早足・ドラッグで見回す・クリックするとマウスだけで見回す・ホイールで拡大");
-}
-function stand(x, z, yaw = look.yaw, pitch = -0.05) {
-  look.mode = "stand"; controls.enabled = false; document.getElementById("up").hidden = false;
-  look.yaw = yaw; look.pitch = pitch;
-  look.floor = floorAt(x, z); camera.position.set(x, look.floor + EYE, z);
-  camera.fov = 65; camera.updateProjectionMatrix();
-  standHint();
-  drawMarker();
-}
-function orbit(p, t) {
-  look.mode = "orbit"; controls.enabled = true; document.getElementById("up").hidden = true;
-  if (locked()) document.exitPointerLock();
-  camera.fov = 50; camera.updateProjectionMatrix();
-  camera.position.set(...p); controls.target.set(...t); controls.update();
-  say(SHEET.touch ? "なぞって回転・2本指で拡大と移動・左下の丸で中を歩く" : "ドラッグで回転・右ドラッグで移動・ホイールで拡大・W A S D で中を歩く");
-  drawMarker();
-}
-const cv = renderer.domElement;
-// (one finger or the mouse turns the view, two fingers narrow or widen it)
-const fingers = new Map();
-function grab() {
-  const P = [...fingers.values()];
-  look.drag = P.length === 1 ? [...P[0], look.yaw, look.pitch] : null;
-  look.pinch = P.length === 2 ? [Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]), camera.fov] : null;
-}
-cv.addEventListener("pointerdown", e => { if (look.mode !== "stand" || locked()) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); grab(); cv.setPointerCapture(e.pointerId); });
-cv.addEventListener("pointermove", e => {
-  if (look.mode !== "stand") return;
-  const k = (camera.fov * Math.PI / 180) / cv.clientHeight;   // a pixel's angle
-  if (locked()) {
-    look.yaw -= e.movementX * k * 1.5; look.pitch = Math.max(-1.3, Math.min(1.3, look.pitch - e.movementY * k * 1.5));
-    look.moved = true; return;
-  }
-  if (!fingers.has(e.pointerId)) return;
-  fingers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (look.pinch) {
-    const [a, b] = [...fingers.values()];
-    camera.fov = Math.max(25, Math.min(90, look.pinch[1] * look.pinch[0] / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])))); camera.updateProjectionMatrix(); return;
-  }
-  if (!look.drag) return;
-  look.yaw = look.drag[2] + (e.clientX - look.drag[0]) * k;
-  look.pitch = Math.max(-1.3, Math.min(1.3, look.drag[3] + (e.clientY - look.drag[1]) * k));
-});
-for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => { fingers.delete(e.pointerId); grab(); drawMarker(); });
-cv.addEventListener("wheel", e => {
-  if (look.mode !== "stand") return;
-  e.preventDefault();
-  camera.fov = Math.max(25, Math.min(90, camera.fov * Math.exp(e.deltaY * 0.001))); camera.updateProjectionMatrix();
-}, { passive: false });
-document.addEventListener("pointerlockchange", () => {
-  document.getElementById("cross").hidden = !locked(); look.drag = null;
-  if (look.mode === "stand") standHint();
-});
-// (by the key's place, so that they work with a Japanese input method on and on other layouts)
-const WALK = { KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r" };
-addEventListener("keydown", e => {
-  const k = WALK[e.code];
-  if (!k || e.metaKey || e.ctrlKey || e.altKey || !look.ready) return;
-  // (the sliders keep the arrow keys)
-  if (e.code.startsWith("Arrow") && e.target.closest?.("input[type=range], select")) return;
-  e.preventDefault(); look.keys.add(k); toFeet();
-});
-// From above to one's feet, where the view turns about
-function toFeet() {
-  if (look.mode === "orbit") {
-    const d = new THREE.Vector3(); camera.getWorldDirection(d);
-    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);   // (looking straight down: the page's top)
-    const h = Math.hypot(d.x, d.z) > 0.1 ? d : up;
-    stand(...free(controls.target.x, controls.target.z), Math.atan2(-h.x, -h.z));
-  }
-}
-// The stick: pushed from its middle, the way and the pace (its full reach a quick step).
-look.stick = [0, 0];
-{
-  const st = document.getElementById("stick"), knob = st.firstElementChild; let id = null;
-  const move = e => {
-    const r = st.getBoundingClientRect(), R = r.width / 2 - 12; let x = (e.clientX - r.left - r.width / 2) / R, y = (e.clientY - r.top - r.height / 2) / R;
-    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-    knob.style.transform = `translate(${x * R}px, ${y * R}px)`; look.stick = l < 0.12 ? [0, 0] : [x, -y];
-  };
-  const stop = e => { if (e && e.pointerId !== id) return; id = null; look.stick = [0, 0]; knob.style.transform = ""; };
-  st.addEventListener("pointerdown", e => { if (id !== null || !look.ready) return; id = e.pointerId; st.setPointerCapture(id); e.preventDefault(); toFeet(); move(e); });
-  st.addEventListener("pointermove", e => { if (e.pointerId === id) move(e); });
-  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) st.addEventListener(t, stop);
-  st.addEventListener("contextmenu", e => e.preventDefault());
-  addEventListener("blur", () => stop());
-}
-addEventListener("keyup", e => { look.keys.delete(WALK[e.code]); });
-for (const ev of ["keydown", "keyup"]) addEventListener(ev, e => { look.fast = e.shiftKey; });
-addEventListener("blur", () => look.keys.clear());
+// Looking and walking (walk.js)
+const eyes = walker({ host, camera, controls, renderer, orbitFov: 50, ease: 14, pace: { walk: 2.2, fast: 5, stick: [2.4, 1.4] }, walk, draw: () => drawMarker(),
+  land: yaw => stand(...free(controls.target.x, controls.target.z), yaw),
+  hints: {
+    orbit: ["ドラッグで回転・右ドラッグで移動・ホイールで拡大・W A S D で中を歩く", "なぞって回転・2本指で拡大と移動・左下の丸で中を歩く"],
+    stand: ["W A S D（矢印キー）で歩く・Shift で早足・ドラッグで見回す・クリックするとマウスだけで見回す・ホイールで拡大", "左下の丸で歩く・なぞって見回す・2本指で拡大・扉やカーテンはタップで開け閉め"],
+    locked: "マウスで見回す・W A S D で歩く・Shift で早足・クリックで扉やカーテンを開け閉め・Esc で終わる" } }), { look, locked, say, orbit } = eyes;
+function stand(x, z, yaw = look.yaw, pitch = -0.05) { eyes.stand(x, floorAt(x, z), z, yaw, pitch); }
 
 // The walker is a circle of 22 cm radius, kept off the lines that walls, columns and bases make when cut level
 // (filled in when the model is loaded; a door's only while it is shut), so it slides along them. It steps
@@ -421,21 +225,8 @@ function walk(dx, dz) {
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (look.mode === "stand") {
-    const K = look.keys, f = K.has("f") - K.has("b") + look.stick[1], r = K.has("r") - K.has("l") + look.stick[0];
-    if (f || r) {
-      const l = Math.hypot(...look.stick), v = (look.fast ? 5 : l ? 2.4 * l + 1.4 * Math.max(0, l - 0.8) / 0.2 : 2.2) * dt / Math.hypot(f, r), sy = Math.sin(look.yaw), cy = Math.cos(look.yaw);
-      look.floor = walk((-sy * f + cy * r) * v, (-cy * f - sy * r) * v);
-      look.moved = true;
-    }
-    // (the eye rises and sinks smoothly at a step)
-    const dy = look.floor + EYE - camera.position.y;
-    camera.position.y = Math.abs(dy) < 1e-3 ? look.floor + EYE : camera.position.y + dy * (1 - Math.exp(-14 * dt));
-    camera.rotation.set(look.pitch, look.yaw, 0);
-    if (look.moved) { look.moved = false; camera.updateMatrixWorld(); drawMarker(); }
-  } else controls.update();
-  if (playing.on) setTime(undefined, (sunAt.hour + dt * 0.25) % 24);   // an hour in 4 seconds
-  dome.position.copy(camera.position); stars.position.copy(camera.position);
+  if (look.mode === "stand") eyes.tick(dt); else controls.update();
+  heaven.tick(dt);
   for (const f of window.ticks || []) f(now / 1000);
   renderer.render(scene, camera);
 });
@@ -1480,7 +1271,7 @@ const views = [
 // Lamps for the night (where they stood is not known: one bronze lampstand, a candelabrum with an oil lamp on it,
 // in each room, more in the large ones). Every flame glows; the eight nearest the eye also light the rooms, with
 // shadows (so that no light passes through a wall), moved to the nearest lamps as the eye goes.
-if (X.origin_lonlat) { LAT = X.origin_lonlat[1]; }
+if (X.origin_lonlat) heaven.lat = X.origin_lonlat[1];
 if (X.lamps?.length) {
   const bronze = new THREE.MeshStandardMaterial({ color: 0x7a5530, metalness: 0.7, roughness: 0.4 });
   const stand = new THREE.Group();

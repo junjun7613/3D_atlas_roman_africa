@@ -93,6 +93,7 @@ web/data/sites/<地点>/
     model/ maps/ textures/ photo/   あるものだけ
 ```
 
+- 3Dビューアの共通部分：`web/sky.js`（日付と時刻から太陽の位置、照明、空、星、ローマの時刻）と `web/walk.js`（俯瞰と歩行の切り替え、見回し、キー・指・スティックの操作）を `model.html`（邸宅）と `monument.html`（屋外の建物）で共用する。壁や階段との当たり判定は、それぞれのページの `walk`
 - 手で書いた JSON を変えたら `scripts/build_sites.py [地点 …]` を実行する。平面図の画像と、GIS 用の位置ファイル `.pgw`（EPSG:4326）も書く。`files` にあるファイルがない、並び順に入っていない建物がある、などの食い違いは止まって知らせる
 - 建物を足す：フォルダと `building.json` を作り、`source.json` の `buildings` に id を加える（id に `_` は使わない。写実版の別案の区切りに使う）
 - 古い平面図を足す：`building.json`（町全体なら `source.json`）の `maps` に1件加え、スキャンを `raw/sites/<地点>/scans/` に置く
