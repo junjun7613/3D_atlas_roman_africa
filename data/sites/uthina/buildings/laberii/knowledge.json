@@ -253,6 +253,28 @@
    ]
   },
   {
+   "id": "pool-7",
+   "statement": "部屋7の中央の海の情景の区画を、部屋21と同じく床から3.5cm下げた浅い水盤とし、雨水が覆う。推定：目録は中央を「インプルウィウム」と呼ぶが、水盤の深さや水のことは書かない。",
+   "status": "assumed",
+   "rooms": [
+    "7"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "120",
+     "quote": "vium rectangulaire central, et galerie couverte de pourtour.",
+     "inferred": true
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "POOL"
+    }
+   ]
+  },
+  {
    "id": "roof-17-open",
    "statement": "部屋17は、柱の列より中庭側の細長い半分を空に開き、反対側を屋根のある回廊とする。推定：目録は「インプルウィウム」と「屋根のある回廊」に分かれると書くが、空に開いていたとは書かない。どちら側かは床の絵（船のある側を水盤とみた）からの判断。",
    "status": "assumed",
@@ -286,7 +308,7 @@
   },
   {
    "id": "roof-openings-edges",
-   "statement": "部屋7・17・30の吹き抜けの縁は柱の中心線の少し内側、回廊の屋根は部屋21と同じ高さとする。床の水盤と排水は作っていない。",
+   "statement": "部屋7・17・30の吹き抜けの縁は柱の中心線の少し内側、回廊の屋根は部屋21と同じ高さとする。部屋17・30の床の水盤と、どの水盤の排水も作っていない。",
    "status": "assumed",
    "rooms": [
     "7",
@@ -298,6 +320,15 @@
     {
      "file": "scripts/laberii_plan.py",
      "name": "OPENABLE"
+    }
+   ],
+   "earlier": [
+    {
+     "until": "2026-12-28",
+     "id": "roof-openings-edges",
+     "statement": "部屋7・17・30の吹き抜けの縁は柱の中心線の少し内側、回廊の屋根は部屋21と同じ高さとする。床の水盤と排水は作っていない。",
+     "status": "assumed",
+     "because": "部屋7に水盤を作った"
     }
    ]
   },

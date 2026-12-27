@@ -960,17 +960,17 @@ const WATER_GLSL = `
           }
           c /= 4.0; c = 1.17 - pow(c, 1.4); return pow(abs(c), 8.0);
         }`;
-// Room 21's basin: the house's own mosaic of the farm, its fields and its hunts, which lay there (Gauckler, Inventaire,
+// The basins under open roofs, each with its mosaic (scene.js: poolMosaic). Room 21's: the house's own of the farm, its fields and its hunts, which lay there (Gauckler, Inventaire,
 // no. 362), seen through the water. The water is a shader: small moving ripples, the mosaic seen by refraction through
 // them, the sun's caustics on it, light lost with the depth, and by Fresnel's law the sky (through the roof's opening)
 // or the room's ceiling reflected.
 // (without the mosaic: the basin's bottom of plain waterproof mortar)
 const plainBasin = new THREE.DataTexture(new Uint8Array([214, 204, 186, 255]), 1, 1); plainBasin.colorSpace = THREE.SRGBColorSpace; plainBasin.needsUpdate = true;
-if (X.pools?.length && A.pool_floor != null && BD.files.rural) {
-  const tex = await floorTex("rural");
+if (X.pools?.length && A.pool_floor != null && SC.poolMosaic) {
   if (parts.pool_water) parts.pool_water.visible = false;
   const roofY = (A.beam_top ?? 4.14) + 0.26;
-  for (const flat of X.pools) {
+  for (const [i, flat] of X.pools.entries()) {
+    const room = X.pool_rooms[i], tex = await floorTex(SC.poolMosaic[room]);
     const P = []; for (let i = 0; i < flat.length; i += 2) P.push(new THREE.Vector3(flat[i], 0, -flat[i + 1]));
     const U = P[1].clone().sub(P[0]), V = P[3].clone().sub(P[0]);
     const quad = y => {
@@ -982,7 +982,7 @@ if (X.pools?.length && A.pool_floor != null && BD.files.rural) {
       return g;
     };
     const bottom = new THREE.Mesh(quad(A.pool_floor + 0.003), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 }));
-    bottom.name = "room21_mosaic"; bottom.receiveShadow = true; scene.add(bottom);
+    bottom.name = `room${room}_mosaic`; bottom.receiveShadow = true; scene.add(bottom);
     poolMosaics.push(show => { const t = show ? tex : plainBasin; bottom.material.map = t; bottom.material.needsUpdate = true; uni.uMap.value = t; });
     const uni = {
       uTime: { value: 0 }, uMap: { value: tex }, uC0: { value: P[0].clone() }, uU: { value: U }, uV: { value: V },
@@ -1026,7 +1026,7 @@ if (X.pools?.length && A.pool_floor != null && BD.files.rural) {
           #include <colorspace_fragment>
         }`,
     });
-    const water = new THREE.Mesh(quad(A.pool_water), mat); water.name = "room21_water"; scene.add(water);
+    const water = new THREE.Mesh(quad(A.pool_water), mat); water.name = `room${room}_water`; scene.add(water);
     ticks.push(t => { uni.uTime.value = t; uni.uSun.value.copy(sun.position).sub(sun.target.position).normalize(); });
   }
 }
