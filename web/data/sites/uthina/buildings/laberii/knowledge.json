@@ -203,6 +203,15 @@
      "file": "scripts/laberii_plan.py",
      "name": "RINGS"
     }
+   ],
+   "against": [
+    {
+     "source": "gauckler-1910",
+     "pages": "120",
+     "quote": "vium rectangulaire central, et galerie couverte de pourtour.",
+     "inferred": true,
+     "statement": "部屋7はアトリウムで、馬蹄形の柱の列によって、中央の長方形のインプルウィウムと、まわりの屋根のある回廊に分かれる。"
+    }
    ]
   },
   {
@@ -219,6 +228,21 @@
     {
      "file": "scripts/laberii_plan.py",
      "name": "ROWS"
+    }
+   ],
+   "against": [
+    {
+     "source": "gauckler-1910",
+     "pages": "125",
+     "quote": "et galerie couverte entourant sur trois côtés cette cour à ciel ouvert.",
+     "statement": "部屋30はアトリウムで、柱の列によって中央のインプルウィウムと屋根のある回廊に分かれる。中央は「空に開いた中庭」と明記されている。"
+    },
+    {
+     "source": "gauckler-1910",
+     "pages": "121",
+     "quote": "tudinale en impluvium et galerie couverte.",
+     "inferred": true,
+     "statement": "部屋17はアトリウムで、縦方向の柱の列によってインプルウィウムと屋根のある回廊に分かれる。屋根があると書かれるのは回廊の側だけである。"
     }
    ]
   },
@@ -896,7 +920,51 @@
      "file": "scripts/laberii_floors.py"
     }
    ]
+  },
+  {
+   "id": "gauckler-1910-126",
+   "statement": "部屋33の奥に半円形の水盤がある。",
+   "status": "recorded",
+   "rooms": [
+    "33"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "126",
+     "quote": "bassin demi-circulaire; à droite et à gauche, deux chambrettes"
+    }
+   ]
+  },
+  {
+   "id": "gauckler-1910-127",
+   "statement": "部屋33の中央の大きな絵は5.60×4.35m。",
+   "status": "recorded",
+   "rooms": [
+    "33"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "127",
+     "quote": "Oecus n\" 33. — Grand tableau pittoresque : 5 m. 60 x 4 m. 35."
+    }
+   ]
   }
  ],
- "read": []
+ "read": [
+  {
+   "source": "gauckler-1910",
+   "pages": "117-129",
+   "on": "2026-12-28",
+   "proposal": "gauckler-1910_20261228-020938",
+   "accepted": [
+    1,
+    2,
+    3,
+    26,
+    32
+   ]
+  }
+ ]
 }

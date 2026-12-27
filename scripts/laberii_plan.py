@@ -16,7 +16,10 @@ the top of the plan, 16.16 px to the metre from the west side's 40.50 m).
 Doorways (gaps in the wall lines, see "Doorways" below) get walling above the door height in the model.
 Writes scripts/data/laberii_plan.json.
 Run: uv run --with numpy --with pillow --with scipy --with shapely python scripts/laberii_plan.py
+A proposal, to be looked at beside the model as it is: --open 7,17,30 --out FILE (the middle of those rooms open to the
+sky, see OPENABLE; laberii_house.py --plan FILE --out GLB makes the model of it).
 """
+import argparse
 import json
 import math
 from pathlib import Path
@@ -28,6 +31,13 @@ from shapely.geometry import MultiPolygon, box
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
+_a = argparse.ArgumentParser()
+_a.add_argument("--open", default="", help="rooms of OPENABLE, as 7,17,30")
+_a.add_argument("--out", type=Path, default=ROOT / "scripts" / "data" / "laberii_plan.json")
+ARGS = _a.parse_args()
+OPENED = [k for k in ARGS.open.split(",") if k]
+if OPENED and ARGS.out.resolve() == (ROOT / "scripts" / "data" / "laberii_plan.json").resolve():
+    raise SystemExit("--open is a proposal: give it an --out of its own")
 PLACE = {"at_px": [776.4, 897.5], "lonlat": [10.1721111, 36.6089025], "up_bearing": 287.2, "px_per_m": 16.16}
 X0, Y0, X1, Y1 = 280, 470, 1045, 1145          # the plan on the page (its legend line below left out)
 
@@ -109,6 +119,8 @@ for horiz in (True, False):
     for i, sl in enumerate(ndi.find_objects(lab), 1):
         if is_door(WM, sl, lab[sl] == i, horiz):
             doors[sl] |= lab[sl] == i
+if "17" in OPENED:   # no wall crosses room 17 on the plan: the rule above took the space between two walls' ends for a doorway
+    doors[626 - Y0:667 - Y0, 612 - X0:726 - X0] = False
 
 
 # The outer wall at the plan's foot west of the portico (rooms 36–40) is drawn broken (ragged ink with gaps): its
@@ -177,6 +189,17 @@ RINGS = {"21": ([452, 522, 573, 600], [470, 535, 575, 590]), "33": ([413, 870, 5
 POOL = {"21": [494, 527, 554, 574]}
 OPEN_TO = {"21": 524}   # the opening's far side: the wall's face
 ROWS = {"17": [625, 632, 715, 652], "30": [360, 710, 420, 842], "38": [470, 1080, 530, 1096]}
+# Not in the model yet (proposed): the catalogue of 1910 calls these rooms atria, a colonnade parting an impluvium from a
+# covered gallery; of 30 it says outright "cette cour à ciel ouvert" (no. 370), of 7 and 17 not (nos. 355, 359). The
+# room (its walls' faces) and the opening: to the columns' axes, and where the plan draws the picture of the impluvium up
+# to a wall, 5 px into that wall (the roof's edge comes back as much): 7 to the outer wall, its columns a horseshoe with
+# six gaps; 30 to the outer wall, the gallery round three sides; 17 the long half with the galleys, the birds' covered.
+OPENABLE = {"7": ([899, 748, 996, 855], [None, None, 1001, None]), "17": ([609, 622, 728, 668], [604, None, 733, 673]),
+            "30": ([362, 686, 443, 862], [357, None, None, None])}
+if set(OPENED) - set(OPENABLE):
+    raise SystemExit(f"--open: only {', '.join(OPENABLE)}")
+for k in OPENED:
+    RINGS[k] = (OPENABLE[k][0], RINGS[k][1] if k in RINGS else ROWS.pop(k))
 inside = lambda c, b: b[0] <= c[0] <= b[2] and b[1] <= c[1] <= b[3]
 
 
@@ -203,13 +226,16 @@ def chain(pts):
     return out
 
 
-rings = []
+rings, opened_at = [], {}
 for k, (room, b) in RINGS.items():
     cs = [c for c in cols if inside(c, b)]
     hole = [min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs)]
     if k in OPEN_TO:
         hole[1] = OPEN_TO[k]
-    rings.append({"room": k, "rect": rect(room), "hole": rect(hole), **({"pool": rect(POOL[k])} if k in POOL else {})})
+    if k in OPENED:
+        hole = [h if o is None else o for h, o in zip(hole, OPENABLE[k][1])]
+        opened_at[k] = hole
+    rings.append({"room": k, "rect": rect(room), "hole": rect(hole), **({"pool": rect(POOL[k])} if k in POOL else {}), **({"open": True} if k in OPENED else {})})
 rows = [{"room": k, "line": [en(c[0], c[1]) for c in chain([c for c in cols if inside(c, b)])]} for k, b in ROWS.items()]
 roof = unary_union([box(*w) for w in WINGS]).buffer(0.25 * PLACE["px_per_m"], join_style=2)
 roof = roof.difference(unary_union([box(*r[0]) for r in RINGS.values()]))
@@ -248,6 +274,14 @@ for k in range(1, nlab + 1):
         d = ((P_[ok] - c) ** 2).sum(1)
         x, y = P_[ok][np.argmin(d)]
         lamps.append(en(x + X0, y + Y0))
+# (of a proposal: a lamp under an opening goes to the nearest place under the gallery's roof)
+for i, (e, n) in enumerate(lamps):
+    x, y = min(((x, y) for y in range(Y0, Y1) for x in range(X0, X1)), key=lambda q: math.dist(en(*q), (e, n))) if opened_at else (0, 0)
+    for h in opened_at.values():
+        if inside((x, y), h):
+            ys, xs = np.nonzero((lab == lab[y - Y0, x - X0]) & (dt >= 0.35 * ppm))
+            ok = [(a + X0, b + Y0) for a, b in zip(xs, ys) if not inside((a + X0, b + Y0), h)]
+            lamps[i] = en(*min(ok, key=lambda q: math.dist(q, (x, y))))
 # by hand: round room 21's basin (in its portico), and the court's portico on the side the rule left dark
 lamps += [en(x, y) for x, y in [(464, 565), (542, 592), (722, 697)]]
 
@@ -379,7 +413,7 @@ out = {
     # rows of (index, run length); page px of its corner; page axes' and scale's inverse: en() above
     "room_map": {"rows": rle, "x0": X0, "y0": Y0, "at_px": PLACE["at_px"], "px_per_m": ppm, "up": UP, "right": RIGHT, "door": DOOR},
 }
-p = ROOT / "scripts" / "data" / "laberii_plan.json"
+p = ARGS.out
 p.write_text(json.dumps(out, separators=(",", ":")))
 print(f"{len(out['walls'])} wall pieces, {len(cols)} columns and piers, {len(conj)} conjectured; "
       f"{len(lamps)} lamps; walls {walls.area / PLACE['px_per_m'] ** 2:.0f} m², floor {floor.area / PLACE['px_per_m'] ** 2:.0f} m² → {p.name}")

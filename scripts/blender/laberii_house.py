@@ -11,18 +11,26 @@ colonnade the plan leaves out (scripts/laberii_plan.py).
 Axes: Blender x east, y north, z up (glTF x east, y up, z south). Origin: the plan point placed on the site
 (origin_lonlat); walls and floor reach BASE m below it, for the slope of the ground.
 Run: /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python scripts/blender/laberii_house.py
+A proposal beside it: … laberii_house.py -- --plan FILE --out GLB (scripts/laberii_plan.py --open)
 """
+import argparse
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 import bmesh
 import bpy
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-P = json.loads((ROOT / "scripts" / "data" / "laberii_plan.json").read_text())
-OUT = ROOT / "web/data/sites/uthina/buildings/laberii/model/laberii.glb"
+_a = argparse.ArgumentParser()
+_a.add_argument("--plan", type=Path, default=ROOT / "scripts" / "data" / "laberii_plan.json")
+_a.add_argument("--out", type=Path, default=ROOT / "web/data/sites/uthina/buildings/laberii/model/laberii.glb")
+_args = _a.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+P, OUT = json.loads(_args.plan.read_text()), _args.out
+if any(r.get("open") for r in P["rings"]) and _args.out == _a.get_default("out"):
+    raise SystemExit("this plan is a proposal: give it an --out of its own")
 
 WALL_H = 4.8        # walls above the floor (one storey)
 FLOOR = 0.1         # floor of the rooms and porticoes
@@ -474,8 +482,9 @@ mesh_obj("row_walls", bm, M["wall"], "conjecture")
 # courts' porticoes lower, on the beams, from the walls to just beyond the beams over the open middle.
 roofs = to_mesh([prism(f"roof{i}", rings, WALL_H, WALL_H + ROOF_T, M["roof"]) for i, rings in enumerate(P["roof"])], "roofs")
 low = [prism("portico_roof", [inset(P["portico"], -TUCK), inset(col, PORTICO_OVER)], TOP, TOP + LOW_T, M["roof"])]
-# Room 21 alone open to the sky over its basin; rooms 33 and 7 roofed over (their columns carry the roof).
-low += [prism(f"ring_roof{i}", [inset(r["rect"], -TUCK)] + ([inset(r["hole"], 0.3)] if "pool" in r else []),
+# Room 21 alone open to the sky over its basin (and those a proposal opens); rooms 33 and 7 roofed over (their columns
+# carry the roof).
+low += [prism(f"ring_roof{i}", [inset(r["rect"], -TUCK)] + ([inset(r["hole"], 0.3)] if "pool" in r or r.get("open") else []),
               TOP, TOP + LOW_T, M["roof"]) for i, r in enumerate(P["rings"])]
 # the step between the two roofs: walling on the lower roofs' edge (the portico's back walls, the small courts' room
 # walls), so that nothing is open between them whatever the plan's walls do there
