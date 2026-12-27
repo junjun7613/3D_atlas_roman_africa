@@ -14,6 +14,12 @@ def stucco(name):
     """The columns: brick and stone under white stucco, the lower part red."""
     def f(m): z = m.z - .1; return m.mix((z > 1.28) * 1., (.30, .05, .03, 1), (.12, .03, .02, 1)), (z < 1.31) * 1.
     return plaster(name, (.68, .63, .54), paint=f, broken=.55, relief=.008)
+def rainwater(name):
+    """Two centimetres of clear water over a mosaic: refracted and mirrored to the eye, and letting the light down to the
+    stones and back (Cycles drops light that glass has bent, and left them black)."""
+    m = Mat(name); h = m.noise(3.2, 4, .5) + m.noise(14., 3) * .2; bu = m.node("ShaderNodeBump", {"Height": h, "Distance": .022}); g = m.node("ShaderNodeBsdfGlass", {"Color": (.96, .99, .98, 1), "IOR": 1.33, "Roughness": .0, "Normal": S(m.t, bu.outputs[0])})
+    lp = m.node("ShaderNodeLightPath"); tr = m.node("ShaderNodeBsdfTransparent", {0: (.96, .985, .975, 1)}); mx = m.node("ShaderNodeMixShader", {0: S(m.t, lp.outputs["Is Shadow Ray"]).max(S(m.t, lp.outputs["Is Diffuse Ray"]))}); o = m.node("ShaderNodeOutputMaterial")
+    m.t.links.new(g.outputs[0], mx.inputs[1]); m.t.links.new(tr.outputs[0], mx.inputs[2]); m.t.links.new(mx.outputs[0], o.inputs[0]); return m.mat
 old = {m.name: m for m in list(bpy.data.materials)}; CUT, TILE, WOOD, BR, CLOTH = {}, None, timber("p_wood"), bronze("p_bronze"), cloth("p_cloth")
 garden = {int(o.name[7:]): [o.matrix_world @ v.co for v in o.data.vertices] for o in meshes() if o.name[7:].isdigit() and o.name.startswith("garden_")}
 for o in [o for o in meshes() if o.name[7:].isdigit() and o.name.startswith("garden_")]: bpy.data.objects.remove(o)
@@ -32,7 +38,8 @@ for k, mt in old.items():
     elif b == "floor_edge": new = plain("p_edge", (.40, .34, .26))
     elif b in ("uthina_laberii_rural", "uthina_laberii_hunt", "uthina_ikarios", "rural", "sea", "hunt", "ikarios"): new = mosaic("p_" + k, im)
     elif b in ("signinum", "basin_mortar"): m = Mat("p_" + k); c, ro, d = m.scan("gravel_floor_02", .6, None, (.42, .25, .17)); new = m.done(m.weather(c, (), .7, .4, 0), .7, d, .004)
-    elif b in ("water_deep", "water_clear"): new = water("p_" + k)
+    elif b == "water_deep": new = water("p_" + k)
+    elif b == "water_clear": new = rainwater("p_" + k)
     elif any(s.material == mt for o in bpy.data.objects if o.name.startswith("curtain") and o.type == "MESH" for s in o.material_slots): new = CLOTH
     elif any(s.material == mt for o in bpy.data.objects if o.name.startswith("room33") for s in o.material_slots): new = mosaic("p_" + k, None, (.55, .51, .43) if "ground" in str([o.name for o in bpy.data.objects if o.name.startswith("room33") and any(s.material == mt for s in o.material_slots)]) else (.12, .11, .10))
     elif any(s.material == mt for o in bpy.data.objects if o.name.startswith("doryphoros") for s in o.material_slots): new = carved("p_statue", (.68, .63, .54), relief=.002, size=1.2, streak=.8)
@@ -79,6 +86,11 @@ for i in range(3): p = Vector((-4.75 + i * .12, -20.55 + i * .37, .1)); put_mesh
 b = Vector((-.45, -15.2, .1)); place(bask, b, 1.1); [place(pom, b + Vector((R.uniform(-.11, .11), R.uniform(-.08, .08), .05 + R.uniform(0, .05))), .85, None, R.uniform(0, 2)) for _ in range(9)]; put_mesh(jug, (-.2, -15.75, .1), 1., 1.)
 # what a photographer adds indoors: a wide soft light under the ceiling, not itself seen
 def soft(x, y, z, w, watt, c=(1., .86, .68)): l = bpy.data.lights.new("soft", "AREA"); l.size = w; l.energy = watt; l.color = c; o = bpy.data.objects.new("soft", l); o.location = (x, y, z); sc.collection.objects.link(o); o.visible_camera = o.visible_glossy = False
-soft(-23.5, -8.6, 4.2, 3., 60., (.85, .92, 1.)); soft(-2.3, -17.9, 3.9, 4., 170.)
+soft(-23.5, -8.6, 4.2, 3., 60., (.85, .92, 1.)); soft(-2.3, -17.9, 3.9, 4., 170.); soft(5.4, -19.2, 3.5, 1.4, 45.); soft(7.2, -20.0, 3.5, 1.4, 45.); soft(-5.2, 12.6, 3.6, 1.1, 30.); soft(-17.75, -1.6, 3.6, .9, 25.); soft(-13.8, -18.2, 3.6, 1.4, 30.); soft(-16.8, 9.2, 3.8, 3.5, 110.)
 E = 1.65
-VIEWS = {"portico": ((-13.5, -3.3, .1 + E), (-3, -2.2, 1.0), 22, .8), "court": ((3.6, -3.1, -.2 + E), (-6, .5, 1.1), 24, .4), "garden": ((-5.9, .6, -.2 + E), (4, -6, .8), 22, .4), "room33": ((-3.6, -19.4, .1 + E), (-1.6, -14.5, .6), 18, 1.5), "pool": ((-21.9, -7.2, .1 + E), (-26.5, -9.4, .4), 20, 2.0)}
+VIEWS = {"portico": ((-13.5, -3.3, .1 + E), (-3, -2.2, 1.0), 22, .8), "court": ((3.6, -3.1, -.2 + E), (-6, .5, 1.1), 24, .4), "garden": ((-5.9, .6, -.2 + E), (4, -6, .8), 22, .4), "room33": ((-3.6, -19.4, .1 + E), (-1.6, -14.5, .6), 18, 1.5), "pool": ((-21.9, -7.2, .1 + E), (-26.5, -9.4, .4), 20, 2.0),
+         "room7": ((-5.25, 12.3, .1 + E), (-2.2, 12.95, .1), 18, 1.9),
+         "room17": ((-17.75, -1.6, .1 + E), (-15.4, -1.75, .3), 18, 1.8),
+         "room12": ((-18.7, 9.8, .1 + E), (-12.7, 6.3, 1.2), 18, 1.6),
+         "room38": ((5.15, -20.2, .1 + E), (6.9, -17.3, .9), 18, 1.25),
+         "room30": ((-13.6, -18.4, .1 + E), (-16.0, -20.9, .5), 18, 1.8)}

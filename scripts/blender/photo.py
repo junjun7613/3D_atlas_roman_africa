@@ -86,7 +86,7 @@ class Mat:
     def noise(m, scale, detail=6, rough=.6, v=None, dist=0.): return S(m.t, m.node("ShaderNodeTexNoise", {"Vector": v or m.P, "Scale": scale, "Detail": detail, "Roughness": rough, "Distortion": dist}).outputs["Fac"])
     def ramp(m, x, a, b): n = m.node("ShaderNodeMapRange", {"Value": x, "From Min": a, "From Max": b}, interpolation_type="SMOOTHSTEP"); return S(m.t, n.outputs[0])
     def mix(m, f, a, b, mode="MIX"): n = m.node("ShaderNodeMixRGB", {0: f, 1: a, 2: b}, blend_type=mode); return S(m.t, n.outputs[0])
-    def grey(m, x): return S(m.t, m.node("ShaderNodeCombineRGB", {0: x, 1: x, 2: x}).outputs[0])
+    def grey(m, x): return S(m.t, m.node("ShaderNodeCombineColor", {0: x, 1: x, 2: x}).outputs[0])
     def scan(m, name, size, shift=None, tint=None, flat=None, uv=None):
         """A scanned surface `size` m across, thrown on from three sides. tint: the mean colour it is brought to."""
         v = uv or m.P; sh = shift if shift is not None else 0.
