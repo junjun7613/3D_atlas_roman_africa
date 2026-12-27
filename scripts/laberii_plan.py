@@ -277,14 +277,15 @@ for k in range(1, nlab + 1):
         d = ((P_[ok] - c) ** 2).sum(1)
         x, y = P_[ok][np.argmin(d)]
         lamps.append(en(x + X0, y + Y0))
-# (a lamp under an opening goes to the nearest place under the gallery's roof)
+# (a lamp under an opening, under the beam round it or against a column goes to the nearest place under the roof clear
+# of them: the viewer looks for the floor from above, and would set it on the beam or on the column's head)
+near = [[a - 6, b - 6, c + 6, d + 6] for a, b, c, d in opened_at.values()]
+clear = lambda q: not any(inside(q, h) for h in near) and all(math.dist(q, c[:2]) > 0.5 * ppm for c in cols)
 for i, (e, n) in enumerate(lamps):
-    x, y = min(((x, y) for y in range(Y0, Y1) for x in range(X0, X1)), key=lambda q: math.dist(en(*q), (e, n))) if opened_at else (0, 0)
-    for h in opened_at.values():
-        if inside((x, y), h):
-            ys, xs = np.nonzero((lab == lab[y - Y0, x - X0]) & (dt >= 0.35 * ppm))
-            ok = [(a + X0, b + Y0) for a, b in zip(xs, ys) if not inside((a + X0, b + Y0), h)]
-            lamps[i] = en(*min(ok, key=lambda q: math.dist(q, (x, y))))
+    x, y = min(((x, y) for y in range(Y0, Y1) for x in range(X0, X1)), key=lambda q: math.dist(en(*q), (e, n)))
+    if not clear((x, y)):
+        ys, xs = np.nonzero((lab == lab[y - Y0, x - X0]) & (dt >= 0.35 * ppm))
+        lamps[i] = en(*min((q for q in zip(xs + X0, ys + Y0) if clear(q)), key=lambda q: math.dist(q, (x, y))))
 # by hand: round room 21's basin (in its portico), and the court's portico on the side the rule left dark
 lamps += [en(x, y) for x, y in [(464, 565), (542, 592), (722, 697)]]
 

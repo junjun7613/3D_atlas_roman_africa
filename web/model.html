@@ -962,8 +962,8 @@ const WATER_GLSL = `
         }`;
 // The basins under open roofs, each with its mosaic (scene.js: poolMosaic). Room 21's: the house's own of the farm, its fields and its hunts, which lay there (Gauckler, Inventaire,
 // no. 362), seen through the water. The water is a shader: small moving ripples, the mosaic seen by refraction through
-// them, the sun's caustics on it, light lost with the depth, and by Fresnel's law the sky (through the roof's opening)
-// or the room's ceiling reflected.
+// them, the sun's caustics on it where the sun's own shadow map lets it in, light lost with the depth, and by Fresnel's
+// law the room itself mirrored, as in the court's fountain (from afar only the sky through the opening, or the ceiling).
 // (without the mosaic: the basin's bottom of plain waterproof mortar)
 const plainBasin = new THREE.DataTexture(new Uint8Array([214, 204, 186, 255]), 1, 1); plainBasin.colorSpace = THREE.SRGBColorSpace; plainBasin.needsUpdate = true;
 if (X.pools?.length && A.pool_floor != null && SC.poolMosaic) {
@@ -988,20 +988,27 @@ if (X.pools?.length && A.pool_floor != null && SC.poolMosaic) {
       uTime: { value: 0 }, uMap: { value: tex }, uC0: { value: P[0].clone() }, uU: { value: U }, uV: { value: V },
       uFloor: { value: A.pool_floor }, uRoof: { value: roofY }, uSun: { value: new THREE.Vector3(0, 1, 0) },
       uAmb: { value: lightState.amb }, uCeil: { value: lightState.ceil }, uSkyC: { value: lightState.sky }, uSunC: { value: lightState.sun },
+      uShadow: { value: null }, uShM: { value: sun.shadow.matrix }, uShOn: { value: 0 }, uRefl: { value: 0 },
     };
-    const mat = new THREE.ShaderMaterial({
-      uniforms: uni, fog: false,
-      vertexShader: `varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    const LU = U.length(), LV = V.length(), water = new Reflector(new THREE.PlaneGeometry(LU, LV), { textureWidth: 1024, textureHeight: 1024, clipBias: 0.002, multisample: 4, shader: {
+      name: "PoolWater", uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
+      vertexShader: `uniform mat4 textureMatrix; varying vec3 vW; varying vec4 vR; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vR = textureMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: `
         uniform float uTime, uFloor, uRoof; uniform sampler2D uMap; uniform vec3 uC0, uU, uV, uSun, uAmb, uCeil, uSkyC, uSunC;
-        varying vec3 vW;
+        uniform sampler2D tDiffuse, uShadow; uniform mat4 uShM; uniform float uShOn, uRefl; varying vec3 vW; varying vec4 vR;
+        #include <packing>
         vec2 toUV(vec3 p) { vec3 d = p - uC0; return vec2(dot(d, uU) / dot(uU, uU), dot(d, uV) / dot(uV, uV)); }
         float inside(vec2 uv, float soft) { vec2 e = smoothstep(vec2(-soft), vec2(soft), uv) * smoothstep(vec2(-soft), vec2(soft), 1.0 - uv); return e.x * e.y; }
         // light through the roof's opening (about the basin's own rectangle, at the low roof's top)
         float sky(vec3 p, vec3 d) { if (d.y <= 0.02) return 0.0; return inside(toUV(p + d * (uRoof - p.y) / d.y), 0.04); }
         ${WATER_GLSL}
+        float shade(vec3 p) {   // the sun's shadow map at a point of the surface
+          vec4 s = uShM * vec4(p, 1.0); vec3 k = s.xyz / s.w; float a = 0.0;
+          for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += step(k.z - 0.0006, unpackRGBAToDepth(texture2D(uShadow, k.xy + vec2(i, j) / 4096.0)));
+          return a / 9.0;
+        }
         void main() {
-          vec2 s = waves(vW.xz, uTime);
+          vec2 s = waves(vW.xz, uTime) * 1.8;
           vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
           vec3 v = normalize(vW - cameraPosition);
           // through the surface to the floor (or a side of the basin)
@@ -1011,22 +1018,31 @@ if (X.pools?.length && A.pool_floor != null && SC.poolMosaic) {
           float onFloor = inside(uv, 0.002);
           vec3 base = mix(vec3(0.42, 0.38, 0.32), texture2D(uMap, clamp(uv, 0.0, 1.0)).rgb, onFloor);
           float sunUp = max(uSun.y, 0.0);
-          float lit = sky(q, uSun) * sky(vW, uSun);
+          float lit = sunUp > 0.0 ? (uShOn > 0.5 ? shade(vec3(vW.x, vW.y + 0.004, vW.z)) : sky(q, uSun) * sky(vW, uSun)) : 0.0;
           float cs = caustic(q.xz * 0.7 + s * 3.0, uTime * 0.45) + 0.6 * caustic(q.xz * 1.3 + 2.1, uTime * 0.38);
-          vec3 light = uAmb + uSunC * lit * sunUp * 0.9 * (0.45 + 2.2 * cs);
+          vec3 light = uAmb * 1.05 + uSunC * lit * sunUp * 0.6 * (0.42 + 2.4 * cs);
           vec3 below = base * light * exp(-L * vec3(1.1, 0.34, 0.24)) + vec3(0.015, 0.05, 0.055) * (1.0 - exp(-L * 2.0));
           // reflected: the sky through the opening, else the ceiling and walls round it
           vec3 rd = reflect(v, n);
           vec3 up = mix(uCeil, uSkyC * 1.4, sky(vW, rd));
+          if (uRefl > 0.5) { vec3 off = (viewMatrix * vec4(n - vec3(0, 1, 0), 0.0)).xyz; up = texture2D(tDiffuse, clamp(vR.xy / vR.w + off.xy * vec2(0.22, 0.30), 0.002, 0.998)).rgb; }
           float F = 0.02 + 0.98 * pow(1.0 - max(dot(-v, n), 0.0), 5.0);
-          F = min(1.0, F * 1.6);   // the surface a little more visible than the bare law gives (no other reflection here)
+          F = min(1.0, F * 1.5);   // (a little more than the bare law, for the water to be seen)
           vec3 col = mix(below, up, F) + uSunC * 6.0 * pow(max(dot(rd, uSun), 0.0), 600.0) * lit;
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
-        }`,
-    });
-    const water = new THREE.Mesh(quad(A.pool_water), mat); water.name = `room${room}_water`; scene.add(water);
+        }` } });
+    Object.assign(water.material.uniforms, uni);
+    const Un = U.clone().normalize(), up = new THREE.Vector3(0, 1, 0);
+    water.name = `room${room}_water`; water.position.copy(P[0]).add(P[2]).multiplyScalar(0.5).setY(A.pool_water);
+    water.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Un, up.clone().cross(Un), up)); scene.add(water);
+    const mirror = water.onBeforeRender;   // (only from near: a second drawing of the room)
+    water.onBeforeRender = function (r, s, cam) {
+      uni.uRefl.value = cam.position.distanceTo(water.position) < 9 ? 1 : 0;
+      uni.uShadow.value = sun.shadow.map?.texture ?? null; uni.uShOn.value = uni.uShadow.value ? 1 : 0;
+      if (uni.uRefl.value) mirror.call(this, r, s, cam);
+    };
     ticks.push(t => { uni.uTime.value = t; uni.uSun.value.copy(sun.position).sub(sun.target.position).normalize(); });
   }
 }
