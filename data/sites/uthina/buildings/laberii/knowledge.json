@@ -1,0 +1,902 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "laberii",
+ "note": "この建物について何が分かっていて、何が推定か。status：recorded 文献の記述による／read 図や写真から読み取った／assumed 推定／illustrative 一般例による例示。basis 根拠、against 食い違う記述（消さずに残す）、model その項目が決めている部分。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "walls-plan",
+   "statement": "壁の位置と厚さは、ゴークレールの平面図の黒い塗りを書き起こしたもの。",
+   "status": "read",
+   "basis": [
+    {
+     "source": "gauckler-1896",
+     "pages": "fig. 1（p. 185）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py"
+    },
+    {
+     "file": "scripts/data/laberii_plan.json"
+    }
+   ]
+  },
+  {
+   "id": "scale-west-side",
+   "statement": "邸宅の西辺の長さは40.50m。平面図の縮尺（1mあたり16.16画素）はこれで決めた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "gauckler-1896",
+     "pages": "p. 183"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "PLACE.px_per_m",
+     "value": 16.16
+    }
+   ]
+  },
+  {
+   "id": "closed-outside",
+   "statement": "家は通りに面した入口でしか外とつながっていなかった。途切れて描かれる外周の壁は、これに従って閉じた。",
+   "status": "recorded",
+   "rooms": [
+    "12"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1896"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "WALL_CONJ"
+    }
+   ]
+  },
+  {
+   "id": "wall-height",
+   "statement": "壁の高さは4.8m（平屋）。高さを示す資料は見ていない。",
+   "status": "assumed",
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/blender/laberii_house.py",
+     "name": "WALL_H",
+     "value": 4.8
+    }
+   ]
+  },
+  {
+   "id": "door-height",
+   "statement": "戸口の高さは2.8m。その上は壁。",
+   "status": "assumed",
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/blender/laberii_house.py",
+     "name": "DOOR_H",
+     "value": 2.8
+    }
+   ]
+  },
+  {
+   "id": "columns-plan",
+   "statement": "柱と柱脚の位置は平面図による。",
+   "status": "read",
+   "basis": [
+    {
+     "source": "gauckler-1896",
+     "pages": "fig. 1（p. 185）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py"
+    }
+   ]
+  },
+  {
+   "id": "columns-order",
+   "statement": "柱はトスカナ式で、柱身3.0m。形も高さも資料がない。",
+   "status": "assumed",
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/blender/laberii_house.py",
+     "name": "COL"
+    }
+   ]
+  },
+  {
+   "id": "court-south-columns",
+   "statement": "中庭の南の列柱の2本は、図では後の改変の範囲で描かれていないため、北の列の間隔で補った。",
+   "status": "assumed",
+   "rooms": [
+    "1"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1896",
+     "pages": "fig. 1（p. 185）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py"
+    }
+   ]
+  },
+  {
+   "id": "court-basin",
+   "statement": "中庭に泉水（47）がある。位置と輪郭は平面図による。",
+   "status": "read",
+   "rooms": [
+    "47"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1896",
+     "pages": "fig. 1（p. 185）"
+    }
+   ]
+  },
+  {
+   "id": "court-basin-build",
+   "statement": "泉水の縁の石積み、水の深さ46cm、白い石片の文様を入れた防水モルタルの底。",
+   "status": "assumed",
+   "rooms": [
+    "47"
+   ],
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/blender/laberii_house.py"
+    }
+   ]
+  },
+  {
+   "id": "roof-flat",
+   "statement": "屋根は平らな陸屋根。ローマ領アフリカでは瓦の勾配屋根も考えられ、この家の屋根を示す記録は見ていない。",
+   "status": "assumed",
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/blender/laberii_house.py",
+     "name": "ROOF_T",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "id": "roof-21-open",
+   "statement": "部屋21は中央を吹き抜けとし、床から3.5cm下げた浅い水盤で雨水を受ける。",
+   "status": "assumed",
+   "rooms": [
+    "21"
+   ],
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "POOL"
+    }
+   ]
+  },
+  {
+   "id": "roof-7-33-covered",
+   "statement": "部屋7と33は、柱の上まで屋根で覆う（吹き抜けにしない）。",
+   "status": "assumed",
+   "rooms": [
+    "7",
+    "33"
+   ],
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "RINGS"
+    }
+   ]
+  },
+  {
+   "id": "roof-17-30-38-covered",
+   "statement": "部屋17・30・38は柱の列の上に梁と壁を載せ、部屋全体を屋根で覆う（吹き抜けにしない）。",
+   "status": "assumed",
+   "rooms": [
+    "17",
+    "30",
+    "38"
+   ],
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "ROWS"
+    }
+   ]
+  },
+  {
+   "id": "room-46-walls",
+   "statement": "部屋46の壁は図では輪郭線と斜線（改修）で描かれる。厚さ0.5mの壁を立て、床と屋根をかけた。",
+   "status": "assumed",
+   "rooms": [
+    "46"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1896",
+     "pages": "fig. 1（p. 185）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py"
+    }
+   ]
+  },
+  {
+   "id": "doors-curtains",
+   "statement": "幅1.6mまでの戸口は木の扉、それより広い間口は赤い無地のカーテンで閉じる。",
+   "status": "assumed",
+   "basis": [
+    {
+     "cite": "セネカ『書簡』81（室内のカーテン）"
+    },
+    {
+     "cite": "ヘルクラネウム出土の鉄のカーテン棒"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "NARROW",
+     "value": 1.6
+    }
+   ]
+  },
+  {
+   "id": "street-door",
+   "statement": "玄関は部屋12の外壁の、2本の半円の付け柱の間の開口と、その脇の小さな開口。扉そのものは推定。",
+   "status": "read",
+   "rooms": [
+    "12"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1896",
+     "pages": "fig. 1（p. 185）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "STREET"
+    }
+   ]
+  },
+  {
+   "id": "wall-painting",
+   "statement": "壁画と柱の彩色は、ローマの住宅の一般的な例にならった例示。この家の彩色を伝える資料は見ていない。",
+   "status": "illustrative",
+   "basis": [],
+   "model": [
+    {
+     "file": "web/data/sites/uthina/buildings/laberii/scene.js"
+    }
+   ]
+  },
+  {
+   "id": "garden",
+   "statement": "中庭の植栽、小道、像、噴水は、一般的な復元図にならった例示。",
+   "status": "illustrative",
+   "rooms": [
+    "1"
+   ],
+   "basis": []
+  },
+  {
+   "id": "lamps",
+   "statement": "ランプの形と置き場所は推定。",
+   "status": "illustrative",
+   "basis": []
+  },
+  {
+   "id": "floor-layout",
+   "statement": "各部屋の床の割り付けと文様の種類は、サドゥーの平面図とゴークレールの目録による。色と文様の細部は推定。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "sadoux-1904",
+     "pages": "fig. 5249"
+    },
+    {
+     "source": "gauckler-1910",
+     "pages": "348〜380番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-1",
+   "statement": "柱廊の床は蜂の巣形の六角形、縁は組紐。東寄りは後に、八角形と四角形の粗い床に敷き直された。",
+   "status": "recorded",
+   "rooms": [
+    "1"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "349番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-2",
+   "statement": "部屋2の床は、鳥や花文の入る星形と円形のメダイヨンの中央に、エウロペの絵。画像がないので絵は無地の枠にした。",
+   "status": "recorded",
+   "rooms": [
+    "2"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "350番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-3",
+   "statement": "部屋3の床は、鳥の入るメダイヨン4個が2列。縁は組紐。",
+   "status": "recorded",
+   "rooms": [
+    "3"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "351番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-4",
+   "statement": "部屋4の床は、鳥の入る円形のメダイヨン9個（3列）。",
+   "status": "recorded",
+   "rooms": [
+    "4"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "352番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-5",
+   "statement": "部屋5の床は、花文の入る四角9個。部屋3との間の戸口の敷居はばら色の大理石。",
+   "status": "recorded",
+   "rooms": [
+    "5"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "353番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-6",
+   "statement": "部屋6の床は、四角2列と菱形。",
+   "status": "recorded",
+   "rooms": [
+    "6"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "354番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-7",
+   "statement": "部屋7は柱の内側に海の情景、柱の間に獣の絵6面、まわりに四角と菱形。",
+   "status": "recorded",
+   "rooms": [
+    "7"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "355番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-8",
+   "statement": "部屋8の床は、月桂樹の弧の下に四角い枠が5列×3個。",
+   "status": "recorded",
+   "rooms": [
+    "8"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "356番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-9",
+   "statement": "部屋9の床は、八つの菱形でできた星2個。",
+   "status": "recorded",
+   "rooms": [
+    "9"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "357番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-14",
+   "statement": "部屋14の床は大理石の板。",
+   "status": "recorded",
+   "rooms": [
+    "14"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "358番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-17",
+   "statement": "部屋17は柱の内側に2隻のガレー船のいる海、柱の間に獣の絵3面、壁側に鳥の入るメダイヨン10個。",
+   "status": "recorded",
+   "rooms": [
+    "17"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "359番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-18",
+   "statement": "部屋18の床は白地に雷文の縁、中央に小さなヘリオスの胸像。画像がないので無地の枠にした。",
+   "status": "recorded",
+   "rooms": [
+    "18"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "360番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-19",
+   "statement": "部屋19の床は白地に雷文の縁、中央にアテナ。画像がないので無地の枠にした。",
+   "status": "recorded",
+   "rooms": [
+    "19"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "361番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-21",
+   "statement": "部屋21は柱の内側に農園と狩りの風景、柱の間に獣の絵4面、まわりに2列56個のメダイヨン。",
+   "status": "recorded",
+   "rooms": [
+    "21"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "362番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-22",
+   "statement": "部屋22の床は幾何学文（四角の中に斜めの四角、間に長い六角形）。",
+   "status": "recorded",
+   "rooms": [
+    "22"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "366番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-26",
+   "statement": "部屋26の床は獣と鳥のメダイヨン、中央にケレス。画像がないので無地の枠にした。",
+   "status": "recorded",
+   "rooms": [
+    "26"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "368番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-27",
+   "statement": "部屋27の床は花文のメダイヨン、中央にセレネとエンデュミオン。画像がないので無地の枠にした。",
+   "status": "recorded",
+   "rooms": [
+    "27"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "369番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-28",
+   "statement": "部屋28の床は、鳥と花文が交互に入る星形。縁は組紐。",
+   "status": "recorded",
+   "rooms": [
+    "28"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "371番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-29",
+   "statement": "部屋29の床は、四角と、菱形でできた八芒星。",
+   "status": "recorded",
+   "rooms": [
+    "29"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "372番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-30",
+   "statement": "部屋30は柱の内側に10枚の小さな絵、柱の間に獣の絵5面、まわりに花文の四角。",
+   "status": "recorded",
+   "rooms": [
+    "30"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "370番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-31",
+   "statement": "部屋31の床は中央が失われ、まわりに小さな絵の帯と傘形の花文8個、リボンを巻いた花綱の縁。",
+   "status": "recorded",
+   "rooms": [
+    "31"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "373番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-32",
+   "statement": "部屋32の床は花文の入る八芒星、縁は雷文。",
+   "status": "recorded",
+   "rooms": [
+    "32"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "377番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-33",
+   "statement": "部屋33の中央は「ブドウの木をイカリオスに授けるディオニュソス」。まわりは8本骨の傘形の花文。実物はバルド博物館蔵。",
+   "status": "recorded",
+   "rooms": [
+    "33"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "376番"
+    },
+    {
+     "source": "merlin-alaoui",
+     "pages": "pl. III"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-35",
+   "statement": "部屋35の床は円形のメダイヨン16個。",
+   "status": "recorded",
+   "rooms": [
+    "35"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "378番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-38",
+   "statement": "部屋38の床は鱗文、縁に菱形の帯。",
+   "status": "recorded",
+   "rooms": [
+    "38"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "380番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-23-24-25",
+   "statement": "部屋23・24・25の床はどれも白地に雷文の縁で、中央に小さな頭部（バッコス、ファウヌス、シレノス）。画像がないので無地の枠にした。",
+   "status": "recorded",
+   "rooms": [
+    "23",
+    "24",
+    "25"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "363〜365番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-33-threshold",
+   "statement": "部屋33の広い戸口の敷居に、猟犬エデラトゥスとムステラの狩りの絵（2.30×1.10m）。",
+   "status": "recorded",
+   "rooms": [
+    "33"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "375番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-36-37-39",
+   "statement": "部屋36の床は白の無地。37・39も同じとした（37・39は推定）。",
+   "status": "recorded",
+   "rooms": [
+    "36",
+    "37",
+    "39"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "379番"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "floor-undescribed",
+   "statement": "記述のない部屋10・11・13・15・16は白い床、部屋20はモルタルの床とした。",
+   "status": "assumed",
+   "rooms": [
+    "10",
+    "11",
+    "13",
+    "15",
+    "16",
+    "20"
+   ],
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  },
+  {
+   "id": "motifs-borrowed",
+   "statement": "メダイヨンの鳥・獣と、部屋7・17の魚・舟は、同じ一族の浴場などの実物の写真から借りた。どの動物がどこにいたかは分からない。",
+   "status": "illustrative",
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/laberii_floors.py"
+    }
+   ]
+  }
+ ],
+ "read": []
+}
