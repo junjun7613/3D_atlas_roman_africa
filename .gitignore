@@ -6,7 +6,7 @@ raw/
 web/data/sites/**/literature/*
 !web/data/sites/**/literature/literature.json
 # What sources would change in knowledge.json, for a person to judge (scripts/knowledge.py)
-/proposals/
+web/data/sites/**/proposals/
 # Film: dependencies, caches, rendered videos and synthesized narration (all made again by the scripts)
 film/node_modules/
 film/out/

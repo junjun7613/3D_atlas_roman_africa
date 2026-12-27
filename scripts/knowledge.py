@@ -4,7 +4,8 @@
       Sources named that are in no list, values the model's scripts no longer have, sources not read yet.
   python3 scripts/knowledge.py propose site/building FILE … --source ID [--pages 125-137] [--printed 118]
       Claude reads the source (PDF, pictures, or .txt) beside knowledge.json and writes a proposal, for a person to
-      judge: proposals/<site>_<building>_<source>_<time>.json, and .md to read. Nothing else is changed. ID: an entry of literature.json, or a
+      judge: proposals/<source>_<time>.json in the building's folder, and .md to read (not in git, nor in the zips
+      of export_package.py). Nothing else is changed. ID: an entry of literature.json, or a
       photo of site-photos. --pages: the PDF's pages (from 1); --printed: the number printed on the first of them.
       A picture's page: its file name's …p123. PDF needs pymupdf (pip install pymupdf).
   python3 scripts/knowledge.py accept PROPOSAL 1 3 5 | none
@@ -32,7 +33,7 @@ from pathlib import Path
 
 import site_records as R
 
-MODEL, OUT = "claude-opus-5-6", R.ROOT / "proposals"
+MODEL = "claude-opus-5-6"
 STATUS = ("recorded", "read", "assumed", "illustrative")
 RELATION = {"supports": "裏付け", "contradicts": "食い違い", "new": "新しい情報"}
 MOST = 40   # pages at once
@@ -236,8 +237,8 @@ def propose(a):
     now = datetime.datetime.now()
     P = {"where": a.where, "source": a.source, "cite": src[a.source], "pages": [n for n, _, _ in pages], "on": now.isoformat(timespec="seconds"), "model": a.model,
          "cost_usd": j.get("total_cost_usd"), "not_readable": j["structured_output"]["not_readable"], "findings": found}
-    OUT.mkdir(exist_ok=True)
-    p = OUT / f"{a.where.replace('/', '_')}_{a.source}_{now:%Y%m%d-%H%M%S}.json"
+    (d / "proposals").mkdir(exist_ok=True)
+    p = d / "proposals" / f"{a.source}_{now:%Y%m%d-%H%M%S}.json"
     p.write_text(json.dumps(P, ensure_ascii=False, indent=1) + "\n")
     p.with_suffix(".md").write_text(report(P, {i["id"]: i for i in K["items"]}))
     print(f"{len(found)} findings ({', '.join(f'{v} {sum(f['relation'] == k for f in found)}' for k, v in RELATION.items())}), {sum(not f['acceptable'] for f in found)} not acceptable; {p.relative_to(R.ROOT)}, .md")

@@ -112,7 +112,7 @@ def main():
                 text = text.replace("<head>\n", "<head>\n" + flag, 1)
             z.writestr(top + name, text)
         for f in sorted(folder.rglob("*")):
-            if f.is_file() and not f.name.startswith("."):
+            if f.is_file() and not f.name.startswith(".") and "proposals" not in f.relative_to(folder).parts:   # (not judged yet: scripts/knowledge.py)
                 z.write(f, top + str(f.relative_to(WEB)))
         if bid:
             z.writestr(top + f"data/sites/{site}/site.json", json.dumps(S, ensure_ascii=False))
