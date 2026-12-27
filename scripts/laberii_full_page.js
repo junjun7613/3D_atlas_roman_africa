@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
-const { scene, renderer, root, parts, extras: X, leaves } = window.viewer, { doors, px: PX, glow, versions } = window.FULL, FLOOR = X.assumed.floor;
+const { scene, renderer, root, parts, extras: X, leaves, fileOf } = window.viewer, { doors, px: PX, glow, versions } = window.FULL, FLOOR = X.assumed.floor;
 scene.updateMatrixWorld(true);
 const full = new THREE.Scene(); full.name = "House of the Laberii, Uthina";
 full.userData = { origin_lonlat: X.origin_lonlat, axes: "metres; x east, y up, z south", source: X.source, assumed: X.assumed };
@@ -111,8 +111,8 @@ const columnStrip = g => {   // white stucco, the shaft's lower third red: a str
   const o = new THREE.BufferGeometry(); o.setIndex(g.index); for (const k of ["position", "normal"]) o.setAttribute(k, g.attributes[k]); o.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   return o;
 };
-const F = await (await fetch("data/sites/uthina_laberii_floors.json")).json();
-const floorMap = jpeg(await new THREE.TextureLoader().loadAsync("data/sites/uthina_laberii_floors.jpg")); floorMap.flipY = false; floorMap.colorSpace = THREE.SRGBColorSpace;
+const F = await (await fetch(fileOf("floors_place"))).json();
+const floorMap = jpeg(await new THREE.TextureLoader().loadAsync(fileOf("floors"))); floorMap.flipY = false; floorMap.colorSpace = THREE.SRGBColorSpace;
 const floorMat = std({ map: floorMap, roughness: 0.75, side: THREE.DoubleSide }, "floor_mosaics"), edgeMat = std({ color: 0xb9ab92, roughness: 0.85, side: THREE.DoubleSide }, "floor_edge");
 function floorMeshes(m) {   // its upper face takes the picture of all the floors, by place
   const g = m.geometry.toNonIndexed().applyMatrix4(m.matrixWorld), P = g.attributes.position, [o, r, d] = F.corners.map(([e, n]) => new THREE.Vector2(e, -n)); r.sub(o); d.sub(o);

@@ -1,5 +1,5 @@
 # Even, bright light for showing the House of the Laberii in Blender, its rooms included. In Blender, with
-# web/data/sites/uthina_laberii_full.glb imported: Scripting tab > Open > this file > Run (it can be run again after
+# web/data/sites/uthina/buildings/laberii/model/laberii_full.glb imported: Scripting tab > Open > this file > Run (it can be run again after
 # changing the numbers). Every surface gives off a little of its own colour, so that closed rooms are lit too;
 # a pale sky and a soft sun keep the shapes.
 import bpy

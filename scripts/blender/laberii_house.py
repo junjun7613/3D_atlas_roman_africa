@@ -1,5 +1,5 @@
 """The House of the Laberii at Uthina as a 3D model, from the walls and columns traced off Gauckler's plan
-(scripts/data/laberii_plan.json, made by scripts/laberii_plan.py). Writes web/data/sites/uthina_laberii.glb.
+(scripts/data/laberii_plan.json, made by scripts/laberii_plan.py). Writes web/data/sites/uthina/buildings/laberii/model/laberii.glb.
 
 What comes from the plan: the walls' lines and thickness, the doorways, the columns and piers, the court's
 colonnade, the basin (47). What is assumed (no elevation survives; values usual for houses of Roman Africa):
@@ -22,7 +22,7 @@ import bpy
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 P = json.loads((ROOT / "scripts" / "data" / "laberii_plan.json").read_text())
-OUT = ROOT / "web" / "data" / "sites" / "uthina_laberii.glb"
+OUT = ROOT / "web/data/sites/uthina/buildings/laberii/model/laberii.glb"
 
 WALL_H = 4.8        # walls above the floor (one storey)
 FLOOR = 0.1         # floor of the rooms and porticoes

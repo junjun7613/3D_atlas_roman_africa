@@ -47,6 +47,6 @@ for f in me.polygons:
     f.use_smooth = True
 me.materials.clear()
 o.name = "doryphoros"
-out = ROOT / "web" / "data" / "sites" / "doryphoros.glb"
+out = ROOT / "web" / "data" / "shared" / "doryphoros.glb"
 bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True, export_materials="NONE", export_texcoords=False)
 print("wrote", out, out.stat().st_size, "bytes", len(me.polygons), "triangles; foot", [round((hi[k] - lo[k]) * s, 2) for k in range(3)])

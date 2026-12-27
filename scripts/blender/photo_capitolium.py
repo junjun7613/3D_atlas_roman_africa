@@ -83,7 +83,7 @@ BR, GILT, RED, LAUREL, CLAY = bronze("p_bronze"), bronze("p_gilt", 1.), cloth("p
 COAL = Mat("p_coal"); COAL = COAL.done(COAL.mix(COAL.ramp(COAL.noise(26., 4), .45, .6), (.025, .02, .018, 1), (.30, .28, .26, 1)), .95, COAL.noise(26., 5), .03)
 MARB = carved("p_statue", (.68, .63, .54), dirt=.5, streak=.8, relief=.002, size=1.2)
 # statues on the forum's bases (the Doryphoros, as on the page), busts on pillars along the porticoes
-dor = [o for o in load("doryphoros.glb") if o.type == "MESH"]
+dor = [o for o in load("../shared/doryphoros.glb") if o.type == "MESH"]
 def statue(p, H, yaw, mat):
     P = [o.matrix_world @ Vector(c) for o in dor for c in o.bound_box]; lo, hi = [Vector([f(q[i] for q in P) for i in range(3)]) for f in (min, max)]; M = Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Scale(H / (hi.z - lo.z), 4) @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z))
     for o in dor: q = bpy.data.objects.new("statue", o.data.copy()); sc.collection.objects.link(q); q.matrix_world = M @ o.matrix_world; q.data.materials.clear(); q.data.materials.append(mat)

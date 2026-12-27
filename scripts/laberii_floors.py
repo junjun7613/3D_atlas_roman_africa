@@ -1,5 +1,5 @@
 """The floors of the House of the Laberii (Uthina), one picture for the whole house seen straight down, one pixel a
-tessera of 1 cm: web/data/sites/uthina_laberii_floors.jpg, laid by web/model.html on the model's floor. Also the two
+tessera of 1 cm: web/data/sites/uthina/buildings/laberii/textures/floors.jpg, laid by web/model.html on the model's floor. Also the two
 figured pavements of which whole photographs exist: the rural scenes of room 21 and the hunt on room 33's threshold.
 
 What each room had comes from
@@ -25,7 +25,7 @@ import numpy as np
 import skia
 
 ROOT = Path(__file__).resolve().parent.parent
-ART, OUT = ROOT / "raw/sites/uthina/art", ROOT / "web/data/sites"
+ART, OUT = ROOT / "raw/sites/uthina/art", ROOT / "web/data/sites/uthina/buildings/laberii/textures"
 P = json.loads((ROOT / "scripts/data/laberii_plan.json").read_text())
 RM = P["room_map"]; PPM = RM["px_per_m"]; S = 100 / PPM      # plan px → 1 cm
 rows = []
@@ -409,7 +409,7 @@ for i, n in enumerate(NAMES, 1):
     m = MAP == i; ys, xs = np.where(m); cx, cy = m.sum(0), m.sum(1)
     X, Y = np.where(cx > cx.max() * .5)[0], np.where(cy > cy.max() * .5)[0]
     BOX[n] = (X[0] * S, Y[0] * S, (X[-1] + 1 - X[0]) * S, (Y[-1] + 1 - Y[0]) * S)
-px = lambda x0, y0, x1, y1: (x0 * S, (y0 + 6) * S, (x1 - x0) * S, (y1 - y0) * S)      # read on uthina_laberii_house.png
+px = lambda x0, y0, x1, y1: (x0 * S, (y0 + 6) * S, (x1 - x0) * S, (y1 - y0) * S)      # read on maps/plan.png
 ins = lambda b, d, e=None: (b[0] + d, b[1] + (e if e is not None else d), b[2] - 2 * d, b[3] - 2 * (e if e is not None else d))
 fit = lambda b, s: (max(1, round(b[2] / s)), max(1, round(b[3] / s)))
 MARBLE, LIME = ["#b9bcbc", "#cfc9bb", "#a9b0b4", "#d8cfbf"], ["#cdbf9f", "#c6b794", "#d4c8ab", "#bfb08d"]
@@ -561,14 +561,14 @@ for d in P["doorways"]:
 g = np.random.default_rng(3); v = im.astype(np.float32)
 v *= 1 + g.normal(0, .045, (H, W, 1)).astype(np.float32); v += g.normal(0, 2.2, (H, W, 3)).astype(np.float32)
 n = cv2.resize(g.normal(0, 1, (H // 130, W // 130)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC); v *= 1 + .008 * n[..., None]
-cv2.imwrite(str(OUT / "uthina_laberii_floors.jpg"), cv2.cvtColor(np.uint8(np.clip(v, 0, 255)), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 84])
+cv2.imwrite(str(OUT / "floors.jpg"), cv2.cvtColor(np.uint8(np.clip(v, 0, 255)), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 84])
 print("floors", W, H)
 # where there are no tesserae (paving stones, marble, mortar, sills), and where the picture lies: corners in metres (e, n)
 stone = np.full((H, W), 255, np.uint8)
 for b in (px(502, 44, 627, 196), px(372, 46, 425, 101), ins(BOX["20"], -10)):
     stone[int(b[1]):int(b[1] + b[3]), int(b[0]):int(b[0] + b[2])] = 0
 stone[(im == (203, 188, 172)).all(2) | (im == (120, 110, 100)).all(2)] = 0
-cv2.imwrite(str(OUT / "uthina_laberii_floors_stone.png"), cv2.resize(stone, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST))
+cv2.imwrite(str(OUT / "floors_stone.png"), cv2.resize(stone, (W // 4, H // 4), interpolation=cv2.INTER_NEAREST))
 
 
 def en(x, y):                                            # raster px of the plan → metres
@@ -576,7 +576,7 @@ def en(x, y):                                            # raster px of the plan
     return [round(a * right[0] + b * up[0], 3), round(a * right[1] + b * up[1], 3)]
 
 
-(OUT / "uthina_laberii_floors.json").write_text(json.dumps({"size": [W, H], "corners": [en(0, 0), en(WP, 0), en(0, HP)], "hunt": {"at": en(261.2, 477), "size": [2.3, 1.1]}}))
+(OUT / "floors.json").write_text(json.dumps({"size": [W, H], "corners": [en(0, 0), en(WP, 0), en(0, HP)], "hunt": {"at": en(261.2, 477), "size": [2.3, 1.1]}}))
 
 
 # --- the two pavements seen whole in photographs, set square
@@ -620,10 +620,10 @@ surf = skia.Surface(FW, FH); C = surf.getCanvas(); C.clear(skia.ColorWHITE); C.s
 im = np.array(surf.makeImageSnapshot().convert(colorType=skia.kRGBA_8888_ColorType))[..., :3].copy(); yy, xx = np.mgrid[0:FH, 0:FW] // Q
 im = im * (1 + .05 * g.normal(0, 1, (292, 372)))[yy, xx][..., None]; im[(np.mgrid[0:FH, 0:FW] % Q == 0).any(0)] *= .86
 im[BW * Q:BW * Q + IH, BW * Q:BW * Q + IW] = out
-cv2.imwrite(str(OUT / "uthina_laberii_rural.jpg"), cv2.cvtColor(np.uint8(np.clip(im, 0, 255)), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 86])
+cv2.imwrite(str(OUT / "rural.jpg"), cv2.cvtColor(np.uint8(np.clip(im, 0, 255)), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 86])
 
 # Room 33's great bay (no. 375): the hunt, 2.30 x 1.10 m, in its festoons
 SITE = photo("room33_site.jpg"); z = 2193 / 1800
 src = np.float32([(283, 66), (1474, 48), (1672, 392), (118, 411)]) * z + np.float32([939, 2035])
 a = cv2.warpPerspective(SITE, cv2.getPerspectiveTransform(src, np.float32([(0, 0), (1380, 0), (1380, 660), (0, 660)])), (1380, 660), flags=cv2.INTER_CUBIC)
-cv2.imwrite(str(OUT / "uthina_laberii_hunt.jpg"), cv2.cvtColor(np.uint8(stretch(a)), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 86])
+cv2.imwrite(str(OUT / "hunt.jpg"), cv2.cvtColor(np.uint8(stretch(a)), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 86])

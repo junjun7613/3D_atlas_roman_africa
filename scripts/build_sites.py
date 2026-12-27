@@ -27,6 +27,33 @@ FR_WIKI = "fr.wikipedia « Oudna » (2025)"
 FRW = lambda t: f"fr.wikipedia « {t} » (2026)"
 EN_WIKI = "en.wikipedia “Uthina”"
 
+
+# A building with a folder of its own, web/data/sites/<site>/buildings/<id>/: its entry and its old plans are written in
+# the folder's building.json, with its files (model, textures, maps, photo) beside it, so that the folder can be given
+# away whole (scripts/export_package.py puts the viewer to it).
+def folder_json(site, bid):
+    return json.loads((ROOT / "web/data/sites" / site / "buildings" / bid / "building.json").read_text())
+
+
+def folder_building(site, bid):
+    return {**folder_json(site, bid)["building"], "folder": f"sites/{site}/buildings/{bid}"}
+
+
+def folder_maps(site, bid):
+    return [{**o, "file": f"{site}/buildings/{bid}/{o['file']}", "world_file": True} for o in folder_json(site, bid)["maps"]]
+
+
+def write_world_file(o):
+    """The place of a map for GIS programs (EPSG:4326), beside its picture: .pgw."""
+    from PIL import Image
+    p = ROOT / "web/data/sites" / o["file"]
+    w, h = Image.open(p).size
+    tl, tr, _, bl = o["corners"]
+    ax, ay, bx, by = (tr[0] - tl[0]) / w, (tr[1] - tl[1]) / w, (bl[0] - tl[0]) / h, (bl[1] - tl[1]) / h
+    c = [ax, ay, bx, by, tl[0] + (ax + bx) / 2, tl[1] + (ay + by) / 2]
+    p.with_suffix(".pgw").write_text("".join(f"{v:.12f}\n" for v in c))
+
+
 SITES = {
     "thugga": {
         "pleiades": "315223",
@@ -246,19 +273,7 @@ SITES = {
                       "温浴室は小さなレンガの柱で床を持ち上げた床下暖房（ヒュポカウストゥム）、冷浴室はヴォールト天井で浴槽があった。"
                       "後の時代、冷浴室の跡にオリーブ油の搾り場が設けられ、搾り台とモザイク敷きの部屋が見つかっている。"),
              "src": [FR_WIKI]},
-            {"id": "laberii", "name": "ラベリイ家の邸宅", "la": "Domus Laberiorum", "kind": "house",
-             "wikidata": "Q42600410",
-             "desc": ("約2,300m²に30ほどの部屋が、四方を柱廊で囲んだ中庭のまわりに並ぶ邸宅。ほぼすべての部屋にモザイクが敷かれていた。"
-                      "19世紀末の発掘で見つかり、元のモザイクはバルド博物館にあり、現地にあるのは複製。"
-                      "セレネとエンデュミオン、農村の暮らし（羊と山羊の群れ、はねつるべの井戸、牛で耕す農夫、狩り）、"
-                      "応接間の「ディオニュソスがイカリオスにブドウの木を授ける」などがある。"),
-             "src": [FR_WIKI], "finds": {"Q137787246": "応接間（" + FR_WIKI + "）"},
-             # 3D model (web/model.html): walls and columns from Gauckler's plan, scripts/laberii_plan.py and
-             # scripts/blender/laberii_house.py
-             "model": "uthina_laberii", "photo": True,
-             # annotations made on the model in the IIIF Semantic Editor (projects/three_sample): the manifests it
-             # writes, with the annotations in them (a public project's), shown by web/model.html
-             "annotations": ["https://semanticiiif.com/api/3/aHR0cHM6Ly9vZ2F3YS5hd3MubGRhcy5qcC9paWlmLzMvMTAxL21hbmlmZXN0/manifest?pid=426282a3-2fdc-4a3e-97a4-5410e19e18b6"]},
+            folder_building("uthina", "laberii"),   # in its own folder: building.json
             {"id": "laberii-baths", "name": "ラベリイ家の浴場", "la": "Thermae Laberiorum", "kind": "baths",
              "wikidata": "Q42600313",
              "desc": "ラベリイ家の邸宅の南にある浴場（Wikidata の登録名による）。",
@@ -317,21 +332,7 @@ SITES = {
                 ["M''", "別のヴィッラ"], ["N", "バシリカ？"], ["O", "橋"], ["P", "ドルメン？"], ["Q", "バシリカ"],
                 ["R", "よく残る小さな建物"], ["S", "浴場？"], ["T", "個人の貯水槽"], ["V", "個人の浴場？"], ["X", "井戸と貯水槽"],
             ],
-        }, {
-            "id": "laberii", "file": "uthina_laberii_house.png", "building": "laberii",
-            "title": "ラベリイ家の邸宅の平面図（ゴークレール 1896）",
-            "cite": ("P. Gauckler, « Le domaine des Laberii à Uthina », Monuments et mémoires de la Fondation Eugène Piot 3, 1896, "
-                     "p. 177–229, fig. 1 (p. 185). doi:10.3406/piot.1896.1756"),
-            "scan": ("HathiTrust（オハイオ州立大学所蔵本、Google によるデジタル化、パブリックドメイン）"
-                     "https://hdl.handle.net/2027/osu.32435058394818"),
-            "page_png": "hathi_p185.png", "frame": [280, 476, 1045, 1128],
-            # The plan's compass (in the court) puts west at the top. Scale from the text: the west side measures
-            # 40.50 m (p. 183), 654 px on this scan. Placed with the court on the open court seen on the site today.
-            "place": {"at_px": [776.4, 897.5], "lonlat": [10.1721111, 36.6089025], "up_bearing": 287.2, "px_per_m": 16.16},
-            "how": ("図の方位（中庭の十字：上が西）と、本文の寸法（西辺40.50m）による縮尺で、中庭を現在の遺跡の中庭に合わせた。"
-                    "外周の壁の向き（北北東・東南東）は OpenStreetMap の輪郭と合う。数字は図の部屋番号（本文の説明の番号）。"),
-            "legend": [["1", "中庭と列柱廊（ペリステュリウム）"], ["47", "中庭の泉水"]],
-        }, {
+        }, *folder_maps("uthina", "laberii"), {
             "id": "laberii-baths", "file": "uthina_laberii_baths.png", "building": "laberii-baths",
             "title": "ラベリイ家の浴場の平面図（サドゥー作図、ゴークレール 1896）",
             "cite": ("Thermes des Laberii à Uthina, dessin de M. E. Sadoux. P. Gauckler, « Le domaine des Laberii à Uthina », "
@@ -939,7 +940,7 @@ def build(key, site):
     out = {"key": key, "pleiades": site["pleiades"], "title": site["title"], "title_ja": site["title_ja"],
            "center": site["center"], "zoom": site["zoom"], "intro": site["intro"], "intro_src": site["intro_src"],
            "buildings": buildings, "unlocated": unloc, **({"survey": site["survey"]} if site.get("survey") else {}),
-           "overlays": [{**{k: v for k, v in o.items() if k not in ("frame", "page_png", "place", "control")},
+           "overlays": [{**{k: v for k, v in o.items() if k not in ("frame", "page_png", "place", "control", "world_file")},
                          **({} if "corners" in o else place_overlay(o) if "place" in o else fit_overlay(o))} for o in site.get("overlays", [])], "inscriptions": city_inscr, "finds": city_finds,
            "features": {"type": "FeatureCollection", "features": feats},
            "sources": ["建物の輪郭：© OpenStreetMap contributors（ODbL）", "建物と出土物の記録：Wikidata（CC0）",
@@ -954,6 +955,9 @@ def build(key, site):
     for o in site.get("overlays", []):
         if "scan" in o:
             overlay_image(key, o)
+    for o, done in zip(site.get("overlays", []), out["overlays"]):
+        if o.get("world_file"):
+            write_world_file(done)
     if site.get("drc"):   # in a file of its own, loaded with the page
         fc, counts = drc_layers(raw / site["drc"])
         # structures that belong to a building of the list: tied both ways; a building with no outline of its own

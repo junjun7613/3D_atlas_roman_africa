@@ -1,5 +1,5 @@
 """The all-round pictures of scripts/blender/photo.py for the web: web/data/sites/photo/ (full, _s for phones, _t in the
-list) and what web/photo.html says of each place.
+list; for a building with its own folder, the photo/ in it) and what web/photo.html says of each place.
 Run: uv run --with pillow python scripts/photo_pages.py DIR   (DIR: where photo.py wrote them)"""
 import json
 import math
@@ -42,13 +42,14 @@ SITES["capitolium"]["alt"] = SITES["capitolium_plan"]["alt"] = ALT; SITES["capit
 SITES["capitolium_plan"]["about"] = [HOW, ["この案について", "ゴルヴァンの平面図と立面図にもとづく案。ユピテルの大神殿を中央に、小神殿を左右に置く。「再現図の案」（俯瞰図にもとづく）とは神殿の形が違い、どちらが正しいかは決められていない。広場と大階段は二つの案で同じ。主神の台座の上の像は、形が分からないので置いていない。"], *SITES["capitolium"]["about"][1:]]
 for k, d in SITES.items():
     if not any((SRC / f"{k}_{q[0]}.jpg").exists() for q in d["points"]): print("no pictures of", k); continue
-    P = []
+    own = ROOT / "web/data/sites/uthina/buildings" / k; own = own if (own / "building.json").exists() else None
+    dst, pre, about = (own / "photo", "", "photo.json") if own else (OUT, f"uthina_{k}_", f"uthina_{k}.json"); dst.mkdir(exist_ok=True); P = []
     for i, title, note, p, t in d["points"]:
-        n, f = f"uthina_{k}_{i}", SRC / f"{k}_{i}.jpg"; x, y, z = (b - a for a, b in zip(p, t)); yaw = math.degrees(math.atan2(x, y)); pitch = math.degrees(math.atan2(z, math.hypot(x, y)))
+        n, f = f"{pre}{i}", SRC / f"{k}_{i}.jpg"; x, y, z = (b - a for a, b in zip(p, t)); yaw = math.degrees(math.atan2(x, y)); pitch = math.degrees(math.atan2(z, math.hypot(x, y)))
         if f.exists():
-            im = Image.open(f).convert("RGB"); w, h = im.size; im.save(OUT / f"{n}.jpg", quality=88, progressive=True, subsampling=0); im.resize((min(w, 3072), min(h, 1536)), Image.LANCZOS).save(OUT / f"{n}_s.jpg", quality=84, progressive=True)
-            c = im.resize((3600, 1800), Image.LANCZOS); cx = (yaw / 360 + .5) * 3600; big = Image.new("RGB", (7200, 1800)); big.paste(c, (0, 0)); big.paste(c, (3600, 0)); cx += 3600 if cx < 500 else 0; cy = min(1500, max(300, 900 - pitch * 10)); big.crop((int(cx - 450), int(cy - 180), int(cx + 450), int(cy + 180))).resize((720, 288), Image.LANCZOS).save(OUT / f"{n}_t.jpg", quality=82)
+            im = Image.open(f).convert("RGB"); w, h = im.size; im.save(dst / f"{n}.jpg", quality=88, progressive=True, subsampling=0); im.resize((min(w, 3072), min(h, 1536)), Image.LANCZOS).save(dst / f"{n}_s.jpg", quality=84, progressive=True)
+            c = im.resize((3600, 1800), Image.LANCZOS); cx = (yaw / 360 + .5) * 3600; big = Image.new("RGB", (7200, 1800)); big.paste(c, (0, 0)); big.paste(c, (3600, 0)); cx += 3600 if cx < 500 else 0; cy = min(1500, max(300, 900 - pitch * 10)); big.crop((int(cx - 450), int(cy - 180), int(cx + 450), int(cy + 180))).resize((720, 288), Image.LANCZOS).save(dst / f"{n}_t.jpg", quality=82)
         else: print("missing", f)
         P.append(dict(id=i, title=title, note=note, at=p, look=[round(yaw, 1), round(pitch, 1)], img=n, to=TO[k][i]))
-    (OUT / f"uthina_{k}.json").write_text(json.dumps({**d, "points": P}, ensure_ascii=False, indent=1) + "\n")
+    (dst / about).write_text(json.dumps({**d, "points": P}, ensure_ascii=False, indent=1) + "\n")
 print(sum(f.stat().st_size for f in OUT.iterdir()) // 1024, "KB")

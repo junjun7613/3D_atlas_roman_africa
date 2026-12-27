@@ -1,5 +1,5 @@
 """The mosaic of Dionysos giving the vine to Ikarios (Uthina, House of the Laberii; now in the Bardo), whole and seen
-straight on, for the floor of room 33 in the 3D model: web/data/sites/uthina_ikarios.jpg. Two sources laid together:
+straight on, for the floor of room 33 in the 3D model: web/data/sites/uthina/buildings/laberii/textures/ikarios.jpg. Two sources laid together:
 - A. Merlin, Guide du musée Alaoui, pl. III (public domain), the whole mosaic in black and white:
   https://commons.wikimedia.org/wiki/File:Guide_du_musée_Alaoui_par_Alfred_Merlin_7.jpg
 - Pascal Radigue's colour photograph (CC BY-SA 4.0), the middle without the top and the foot:
@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC, OUT = ROOT / "raw" / "sites" / "uthina" / "art", ROOT / "web" / "data" / "sites" / "uthina_ikarios.jpg"
+SRC, OUT = ROOT / "raw" / "sites" / "uthina" / "art", ROOT / "web/data/sites/uthina/buildings/laberii/textures/ikarios.jpg"
 plate, photo = cv2.imread(str(SRC / "ikarios_merlin.jpg"), 0), cv2.imread(str(SRC / "ikarios.jpg"))
 W, H = 1500, 1960
 # the frame round the vines (outer edge; plate px: top left, top right, foot right, foot left) to a true rectangle

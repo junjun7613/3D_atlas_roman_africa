@@ -1,10 +1,10 @@
 // The House of the Laberii with its decoration in one file, to publish or to open in other programs:
-//   node scripts/laberii_full.mjs [--doors open] [--px 128]   → web/data/sites/uthina_laberii_full.glb
+//   node scripts/laberii_full.mjs [--doors open] [--px 128]   → web/data/sites/uthina/buildings/laberii/model/laberii_full.glb
 // For exhibitions, bright in its closed rooms whatever the lights (every surface gives off --glow of its own colour),
 // with the roofs and without:
 //   node scripts/laberii_full.mjs --display [--glow 0.42] [--doors open] [--px 128]
 //     → exports/uthina_laberii_display.glb, exports/uthina_laberii_display_noroof.glb (not in git: made again by this)
-// The viewer (web/model.html) keeps the building (uthina_laberii.glb) and its decoration apart and stays as it is:
+// The viewer (web/model.html) keeps the building (model/laberii.glb) and its decoration apart and stays as it is:
 // this opens it in a headless Chrome and lets scripts/laberii_full_page.js gather what it shows. Run it again after
 // any change to the model or to the viewer's decoration. CHROME=… for a Chrome elsewhere.
 import { spawn } from "node:child_process";
@@ -15,7 +15,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), web = path.join(here,
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i < 0 ? d : process.argv[i + 1]; };
 const display = process.argv.includes("--display"), opts = { doors: arg("doors", "closed"), px: +arg("px", 128), glow: display ? +arg("glow", 0.42) : 0, versions: display ? ["roofs", "noroof"] : ["roofs"] };
 if (!(opts.px > 0) || !(opts.glow >= 0 && opts.glow <= 1)) { console.error("--px: above 0; --glow: 0 to 1"); process.exit(1); }
-const outOf = v => display ? path.join(here, "../exports", `uthina_laberii_display${v === "noroof" ? "_noroof" : ""}.glb`) : path.join(web, "data/sites/uthina_laberii_full.glb");
+const outOf = v => display ? path.join(here, "../exports", `uthina_laberii_display${v === "noroof" ? "_noroof" : ""}.glb`) : path.join(web, "data/sites/uthina/buildings/laberii/model/laberii_full.glb");
 const CREDITS = `House of the Laberii (Domus Laberiorum), Uthina (Oudna, Tunisia): a trial reconstruction, Roman West 3D Atlas. CC BY-SA 4.0.
 Walls, columns, doorways: after P. Gauckler, "Le domaine des Laberii à Uthina", Monuments Piot 3, 1896, fig. 1 (public domain).
 Floors: layout and kinds of pattern after E. Sadoux's plan (Daremberg-Saglio, Dictionnaire des antiquités III-2, 1904, fig. 5249) and Gauckler, Inventaire des mosaïques II, 1910, nos. 348-380 (public domain).

@@ -1,6 +1,6 @@
 """The small pictures on the walls of the House of the Laberii's 3D model: four Roman landscape paintings cut out of
 photographs (Gary Todd, Wikimedia Commons, public domain) of frescoes in the Naples museum, set side by side in
-one image, web/data/sites/roman_pictures.jpg (2 x 2, each square). The paintings are from Campania, not from Uthina:
+one image, web/data/shared/roman_pictures.jpg (2 x 2, each square). The paintings are from Campania, not from Uthina:
 they stand for the kind of picture such walls carried. Photographs: raw/sites/uthina/art/, 1920 px wide, from
 https://commons.wikimedia.org/wiki/File:<title>.
 Run: uv run --with pillow --with numpy python scripts/laberii_pictures.py
@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC, OUT, N = ROOT / "raw" / "sites" / "uthina" / "art", ROOT / "web" / "data" / "sites" / "roman_pictures.jpg", 640
+SRC, OUT, N = ROOT / "raw" / "sites" / "uthina" / "art", ROOT / "web" / "data" / "shared" / "roman_pictures.jpg", 640
 # file, title on Commons, the picture's corners in the photograph (top left, top right, bottom right, bottom left; as
 # fractions of its width), the light it was taken in taken out (gains for red, green, blue)
 PICS = [
