@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "hammam",
+ "building": {
+  "id": "hammam",
+  "from": 180,
+  "name": "アイン・エル・ハンマームの貯水槽",
+  "kind": "water",
+  "plan_no": "35",
+  "wikidata": "Q33996717",
+  "osm": "way/96369553",
+  "desc": "6つの貯水槽、約6,000m³。コンモドゥス帝の時代の水道で水を引き、4世紀の第4四半期に修復された。カエレスティスの神殿の近く。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

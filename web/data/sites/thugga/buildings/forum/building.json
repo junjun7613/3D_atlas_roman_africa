@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "forum",
+ "building": {
+  "id": "forum",
+  "name": "フォルム（広場）",
+  "la": "Forum",
+  "kind": "public",
+  "plan_no": "8",
+  "wikidata": "Q555365",
+  "osm": "way/96369446",
+  "desc": "924m²の小さな広場で、保存の状態はまちまち。ビザンツ時代の砦がその多くを壊した。カピトリウムの裏にマシニッサの聖域がある。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

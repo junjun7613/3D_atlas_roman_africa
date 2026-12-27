@@ -1,5 +1,5 @@
-"""The all-round pictures of scripts/blender/photo.py for the web: web/data/sites/photo/ (full, _s for phones, _t in the
-list; for a building with its own folder, the photo/ in it) and what web/photo.html says of each place.
+"""The all-round pictures of scripts/blender/photo.py for the web: photo/ in the building's folder (full, _s for phones,
+_t in the list) and what web/photo.html says of each place.
 Run: uv run --with pillow python scripts/photo_pages.py DIR   (DIR: where photo.py wrote them)"""
 import json
 import math
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent; SRC, OUT = Path(sys.argv[1]), ROOT / "web/data/sites/photo"; OUT.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parent.parent; SRC = Path(sys.argv[1])
 B = math.radians(33); at = lambda u, v, z: [round(u * math.cos(B) - v * math.sin(B), 2), round(u * math.sin(B) + v * math.cos(B), 2), z]
 CREDIT = "石・漆喰・土などの素材、草木、胸像、鉢、籠などの小物、空：Poly Haven（CC0）。像：ポリュクレイトス《ドリュフォロス》、デンマーク国立美術館の石膏コピー KAS11 の3Dスキャン（CC0）。描画：Blender / Cycles。"
 HOW = ["作り方", "歩ける3Dモデルと同じ形に、実物をスキャンした石や漆喰の素材を貼り、光の反射を計算して描いた360°画像。実際の写真ではない。見る場所は決まっていて、自由には歩けない。"]
@@ -42,8 +42,8 @@ SITES["capitolium"]["alt"] = SITES["capitolium_plan"]["alt"] = ALT; SITES["capit
 SITES["capitolium_plan"]["about"] = [HOW, ["この案について", "ゴルヴァンの平面図と立面図にもとづく案。ユピテルの大神殿を中央に、小神殿を左右に置く。「再現図の案」（俯瞰図にもとづく）とは神殿の形が違い、どちらが正しいかは決められていない。広場と大階段は二つの案で同じ。主神の台座の上の像は、形が分からないので置いていない。"], *SITES["capitolium"]["about"][1:]]
 for k, d in SITES.items():
     if not any((SRC / f"{k}_{q[0]}.jpg").exists() for q in d["points"]): print("no pictures of", k); continue
-    own = ROOT / "web/data/sites/uthina/buildings" / k; own = own if (own / "building.json").exists() else None
-    dst, pre, about = (own / "photo", "", "photo.json") if own else (OUT, f"uthina_{k}_", f"uthina_{k}.json"); dst.mkdir(exist_ok=True); P = []
+    bld, _, version = k.partition("_")      # (capitolium_plan: a second version of the Capitol's)
+    dst, pre, about = ROOT / "web/data/sites/uthina/buildings" / bld / "photo", version and version + "_", (version or "photo") + ".json"; dst.mkdir(exist_ok=True); P = []
     for i, title, note, p, t in d["points"]:
         n, f = f"{pre}{i}", SRC / f"{k}_{i}.jpg"; x, y, z = (b - a for a, b in zip(p, t)); yaw = math.degrees(math.atan2(x, y)); pitch = math.degrees(math.atan2(z, math.hypot(x, y)))
         if f.exists():
@@ -52,4 +52,4 @@ for k, d in SITES.items():
         else: print("missing", f)
         P.append(dict(id=i, title=title, note=note, at=p, look=[round(yaw, 1), round(pitch, 1)], img=n, to=TO[k][i]))
     (dst / about).write_text(json.dumps({**d, "points": P}, ensure_ascii=False, indent=1) + "\n")
-print(sum(f.stat().st_size for f in OUT.iterdir()) // 1024, "KB")
+    print(k, sum(f.stat().st_size for f in dst.iterdir()) // 1024, "KB")

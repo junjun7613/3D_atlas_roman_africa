@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "hannibal",
+ "building": {
+  "id": "hannibal",
+  "name": "ハンニバル地区",
+  "kind": "quarter",
+  "wikidata": "Q16175298",
+  "desc": "ビュルサの丘の南斜面で掘り出された、前2世紀のポエニ時代の住宅地。第二次ポエニ戦争の後、スフェス（最高職）となったハンニバルの事業と結びつけてこう呼ばれる。ローマのフォルム造成のときに埋められたため残った。",
+  "src": [
+   "fr.wikipedia « Byrsa » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

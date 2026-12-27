@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "lacheb",
+ "building": {
+  "id": "lacheb",
+  "from": 164,
+  "name": "ダル・ラシェブ",
+  "la": "Dar Lacheb",
+  "kind": "temple",
+  "plan_no": "11",
+  "wikidata": "Q11916611",
+  "osm": "way/96369429",
+  "date": "164–166年",
+  "desc": "カピトリウムと同じ頃（164–166年）の、50mほど離れた建物。何の建物かははっきりせず、アスクレピオスの聖域とする説と神殿とする説（プワンソ）がある。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

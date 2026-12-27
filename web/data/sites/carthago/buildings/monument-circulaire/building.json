@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "monument-circulaire",
+ "building": {
+  "id": "monument-circulaire",
+  "name": "円形の建物",
+  "kind": "ruin",
+  "osm": "way/26336830",
+  "desc": "ユネスコの国際調査で発掘された「方形の基壇の上の円堂」。キリスト教時代のものともされ、霊廟と考える研究者もいる。近くでアスクレピオスへの大きな奉献碑が見つかり、ポエニのエシュムンの神殿がこのあたりにあったと推測されている。",
+  "src": [
+   "fr.wikipedia « Colline de l'odéon et parc des villas romaines de Carthage » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

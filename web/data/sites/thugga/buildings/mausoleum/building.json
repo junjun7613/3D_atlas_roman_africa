@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "mausoleum",
+ "building": {
+  "id": "mausoleum",
+  "from": -200,
+  "name": "アタバンの霊廟（リビア・ポエニの霊廟）",
+  "kind": "necropolis",
+  "wikidata": "Q1146714",
+  "osm": "way/96369459",
+  "date": "前2世紀",
+  "desc": "高さ約21mの霊廟。イエプマタトとパルの子アタバンに捧げられたとされる。1842年に壊され、1908–1910年にルイ・プワンソが組み直した。二言語の碑文は大英博物館にある。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ],
+  "finds": {
+   "Q17014680": "二言語の碑文"
+  }
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

@@ -1,0 +1,25 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "theatre",
+ "building": {
+  "id": "theatre",
+  "from": 168,
+  "name": "劇場",
+  "la": "Theatrum",
+  "kind": "spectacle",
+  "plan_no": "2",
+  "wikidata": "Q2291068",
+  "osm": "way/96369578",
+  "date": "168–169年",
+  "desc": "168年か169年に、プブリウス・マルキウス・クアドラトゥスが建てた。3,500席。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

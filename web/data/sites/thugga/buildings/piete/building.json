@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "piete",
+ "building": {
+  "id": "piete",
+  "from": 117,
+  "name": "アウグストゥスの敬虔の神殿",
+  "la": "Pietas Augusta",
+  "kind": "temple",
+  "wikidata": "Q33996482",
+  "osm": "way/204663423",
+  "date": "ハドリアヌス帝の時代",
+  "desc": "ハドリアヌス帝の時代に、カイウス・ポンペイウス・ナハニウスの寄進で建てられた。1631年にトマ・ダルコスが同定した。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

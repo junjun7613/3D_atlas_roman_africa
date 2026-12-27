@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "cyclops",
+ "building": {
+  "id": "cyclops",
+  "from": 200,
+  "name": "キュクロプスの浴場",
+  "kind": "baths",
+  "plan_no": "19",
+  "wikidata": "Q3625044",
+  "osm": "way/96369393",
+  "date": "3世紀",
+  "desc": "床のキュクロプスのモザイク（バルド博物館）から3世紀のものとされる。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ],
+  "finds": {
+   "Q90490705": "床（キュクロプスのモザイク）"
+  }
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

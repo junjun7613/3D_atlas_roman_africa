@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "tellus",
+ "building": {
+  "id": "tellus",
+  "name": "テッルスの神殿",
+  "kind": "temple",
+  "plan_no": "12",
+  "wikidata": "Q35322622",
+  "osm": "way/204663430",
+  "desc": "OpenStreetMap・Wikidata の名前による神殿（fr.wikipedia の記事には単独の項目がない）。",
+  "src": [
+   "OpenStreetMap",
+   "Wikidata"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

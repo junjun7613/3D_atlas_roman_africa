@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "minerva",
+ "building": {
+  "id": "minerva",
+  "from": 90,
+  "name": "ミネルウァの神殿（I・II）",
+  "kind": "temple",
+  "plan_no": "32",
+  "wikidata": "Q9085741",
+  "osm": [
+   "way/96369463",
+   "way/204663428"
+  ],
+  "desc": "1世紀末の第1の神殿（町の保護者の寄進）と、アントニヌス・ピウス帝の時代に女神官ユリア・パウラ・ラエナティアナが建てた第2の神殿。アイン・ミゼブの貯水槽の近く。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

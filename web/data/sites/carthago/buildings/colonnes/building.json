@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "colonnes",
+ "building": {
+  "id": "colonnes",
+  "name": "列柱の建物",
+  "kind": "public",
+  "wikidata": "Q3579117",
+  "osm": "way/26335785",
+  "desc": "ユノの丘にある、二本ずつ組になったコリント式の柱の並ぶ建物。床はモザイク。用途は分かっておらず、市民のバシリカとする説と、文献に見えるガルギリウスの浴場の運動場（パラエストラ）とする説がある。2世紀前半の建物を4世紀に改修したものとされる。1921–1922年に掘り出され、1926年に柱が立て直された。下の斜面の「馬の家」から「馬のモザイク」が出た。",
+  "src": [
+   "fr.wikipedia « Édifice à colonnes de Carthage » (2026)",
+   "fr.wikipedia « Mosaïque des chevaux de Carthage » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "latrines",
+ "building": {
+  "id": "latrines",
+  "name": "公衆便所",
+  "kind": "public",
+  "osm": "way/204663421",
+  "desc": "OpenStreetMap の名前による（キュクロプスの浴場の近く）。",
+  "src": [
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

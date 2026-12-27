@@ -1,5 +1,5 @@
 """The inscriptions of the amphitheatre of Uthina, placed on the model (scripts/blender/uthina_amphitheatre.py) for
-web/monument.html: web/data/sites/uthina_amphitheatre_inscriptions.json.
+web/monument.html: web/data/sites/uthina/buildings/amphitheatre/inscriptions.json.
 
 The texts are EDH's diplomatic ones (via LIRE), sizes from EDH where it gives them, else from the letters' height. 16
 are names cut on the parapet over the arena's wall ("Podium, Brüstung"): where each stood is not recorded, so they are
@@ -62,7 +62,7 @@ panels.insert(0, {"edh": "HD052465", "title": "ハドリアヌス帝の時代の
                   "place": "アレナの壁、東の門の脇（仮の場所）。闘技場で出土したが、もとの場所は記録にない。",
                   "made": "幅124×高さ59cm、厚さ5cmの銘板、文字8〜5.3cm（EDH）。実寸の石板を壁にはめ込んだ。行ごとの文字の高さは記録の範囲で割り振った推定。",
                   "slab": [1.24, 0.59, 0.05], "slab_at": 2.55})
-out = ROOT / "web/data/sites/uthina_amphitheatre_inscriptions.json"
+out = ROOT / "web/data/sites/uthina/buildings/amphitheatre/inscriptions.json"
 out.write_text(json.dumps({"about": __doc__.split("\n\n")[0] + " (scripts/amphitheatre_inscriptions.py)", "panels": panels,
                            "note": "EDH に写真はない。名の銘の文字は欄干の石に彫った姿で作った。文字の組み方と碑面の大きさは推定。"}, ensure_ascii=False, indent=1))
 print(out, len(panels))

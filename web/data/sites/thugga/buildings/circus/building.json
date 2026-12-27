@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "circus",
+ "building": {
+  "id": "circus",
+  "from": 225,
+  "name": "戦車競技場（キルクス）",
+  "la": "Circus",
+  "kind": "spectacle",
+  "wikidata": "Q42609133",
+  "osm": "way/204663414",
+  "date": "225年",
+  "desc": "214年にガビニウス家が土地を寄進し、225年に造営官の費用で造られた。長さ393m、中央分離帯190m。北の丘の上（Wikidata）。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

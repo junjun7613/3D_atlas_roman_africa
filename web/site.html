@@ -96,7 +96,7 @@
 <script>
 // City detail map: buildings (outline from OSM where one is mapped, else a point), each with its description,
 // the inscriptions found in it (EDH findspot) and the finds whose place of discovery is recorded (Wikidata).
-// Data: data/sites/<site>.json, built by scripts/build_sites.py.
+// Data: data/sites/<site>/site.json, built by scripts/build_sites.py.
 const KIND = {
   temple: ["神殿", "#c0574a"], spectacle: ["見世物の施設", "#d9873a"], baths: ["浴場", "#4f8fb8"],
   house: ["邸宅", "#8f9a52"], water: ["水道・貯水", "#5fb3b0"], bridge: ["橋", "#a08f74"], ruin: ["遺構", "#b59f7c"],
@@ -556,13 +556,13 @@ function setSelected(id) {
 
 async function main() {
   document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "説明・一覧" });
-  S = await (await fetch(`data/sites/${key}.json`, { cache: "no-cache" })).json();
+  S = await (await fetch(`data/sites/${key}/site.json`, { cache: "no-cache" })).json();
   await EDIT.init();
   { const ops = await EDIT.ops(`site-${key}`); applySiteOps(ops); PHOTOS = PHOTO.collect(ops); photoWait = await PHOTO.waitHtml?.() ?? ""; }
   EDIT.widget(document.getElementById("edit-login"));
   document.title = `${S.title} · 詳細マップ`;
   document.getElementById("title").innerHTML = `${esc(S.title)}<small>${esc(S.title_ja)} · 建物・碑文・出土物</small>`;
-  document.getElementById("back").href = `index.html?place=${S.pleiades}`;
+  document.getElementById("back").href = `index.html?place=${S.pleiades}`; if (window.PACKAGE) document.getElementById("back").hidden = true;
   document.getElementById("foot").innerHTML = S.sources.map(esc).join("<br>") + "<br>地形：Mapzen Terrain Tiles（AWS Open Data）";
   const labels = { type: "FeatureCollection", features: S.buildings.map(b => ({ type: "Feature", geometry: { type: "Point", coordinates: b.label }, properties: { b: b.id, name: b.name, kind: b.kind, n: count(b) } })) };
   const color = ["match", ["get", "kind"], ...Object.entries(KIND).flatMap(([k, [, c]]) => [k, c]), "#999"];

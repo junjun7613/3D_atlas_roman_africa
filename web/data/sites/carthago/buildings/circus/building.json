@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "circus",
+ "building": {
+  "id": "circus",
+  "name": "戦車競技場（キルクス）",
+  "la": "Circus",
+  "kind": "spectacle",
+  "wikidata": "Q2974258",
+  "desc": "町の外れの戦車競技場。いまは地面のくぼみとしてしか見えず、道路が横切る。3世紀の司教キプリアヌスはその人気を嘆いた。439年10月19日、住民が競技場にいる間にヴァンダル人が町を奇襲して占領した。輪郭の記録がないため、Wikidata の位置を点で示す。",
+  "src": [
+   "fr.wikipedia « Cirque de Carthage » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

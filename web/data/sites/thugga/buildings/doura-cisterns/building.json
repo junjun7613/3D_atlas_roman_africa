@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "doura-cisterns",
+ "building": {
+  "id": "doura-cisterns",
+  "name": "アイン・ドゥーラの貯水槽",
+  "kind": "water",
+  "wikidata": "Q35322549",
+  "osm": "way/96369540",
+  "desc": "アイン・ドゥーラの浴場の上の貯水槽（Wikidata・OSM）。",
+  "src": [
+   "Wikidata",
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

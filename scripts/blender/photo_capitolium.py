@@ -2,7 +2,7 @@
 SKY = ("kloofendal_48d_partly_cloudy_puresky", 70, 1.)
 B = math.radians(33); u2w = Matrix.Rotation(B, 4, "Z")
 def at(u, v, z=0.): return u2w @ Vector((u, v, z))
-load("uthina_capitolium.glb")
+load("uthina/buildings/capitolium/model/capitolium.glb")
 # (parts resting on other than their group's basis come as "<group>-<basis>_<material>": joined back to their kind,
 # "<group>_<material>", which is what is asked for below)
 KIND = {}
@@ -75,7 +75,7 @@ for o in list(meshes()):
         elif k in ("paving", "floor"): wear(o, .9, .010)
 
 # the inscriptions on their bases
-J = json.loads((SITES / "uthina_capitolium_inscriptions.json").read_text())["panels"]
+J = json.loads((SITES / "uthina/buildings/capitolium/inscriptions.json").read_text())["panels"]
 for i, q in enumerate(J):
     u, v, w, d, h = q["base"]; sl = q.get("slab"); lettering(i, at(u, v - d / 2 - (.008 if sl else .004), q.get("slab_at") or .09 + h / 2), sl[0] if sl else w - .2, sl[1] if sl else h - .82, B)
 

@@ -1,5 +1,5 @@
 """The Capitol of Uthina, its forum and the buildings round it, as a 3D model after J.-C. Golvin.
-Writes web/data/sites/uthina_capitolium.glb.
+Writes web/data/sites/uthina/buildings/capitolium/model/capitolium.glb.
 
 Three drawings by Golvin, which do not agree on the temple:
  - the bird's-eye view (data/oudhna_plan_golvin.jpg; reference only, not in the repository): a smaller temple with an
@@ -31,7 +31,7 @@ from pathlib import Path
 import bpy
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-OUT = ROOT / "web" / "data" / "sites" / "uthina_capitolium.glb"
+OUT = ROOT / "web/data/sites/uthina/buildings/capitolium/model/capitolium.glb"
 # Where the plan lies: laid over the aerial view, the apse's inner curve, the podium's rooms and the pillars to the
 # north-east falling on their remains (to about 2 m).
 LAT0, LON0, E0, N0, BEARING = 36.60478, 10.17258, -0.4, -17.3, -33.0
@@ -577,7 +577,7 @@ B = None
 # monuments: the altar before the stairs, statues, the bases of the two equestrian statues, the half-round bench
 pedestal(0, -27.15, 3.6, 2.5, 0, 1.65, 2, .95)
 B = "conjecture"                                  # (the inscriptions' places are supposed)
-for p in json.loads((ROOT / "web/data/sites/uthina_capitolium_inscriptions.json").read_text())["panels"]: statue_base(*p["base"], field="slab" not in p)      # (their statues lost)
+for p in json.loads((ROOT / "web/data/sites/uthina/buildings/capitolium/inscriptions.json").read_text())["panels"]: statue_base(*p["base"], field="slab" not in p)      # (their statues lost)
 B = None
 for u, v in ((31, -55.5), (24.5, -55.5), (-37, -54)): bollard_statue(u, v, 0, 2.0, 2.4)
 for u, v, w in ((43, -52, 1), (-33, -22, 1)): pedestal(u, v, 4.0, 1.9, 0, 2.15, 3, .95)

@@ -1,0 +1,96 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "capitolium",
+ "origin_lonlat": [
+  10.1725755,
+  36.6046241
+ ],
+ "axes": "glTF: metres; x east, y up, z south; the origin at origin_lonlat",
+ "building": {
+  "id": "capitolium",
+  "name": "カピトリウム",
+  "la": "Capitolium",
+  "kind": "temple",
+  "wikidata": "Q42600815",
+  "desc": "ユピテル・ユノ・ミネルウァを祀る3つの神殿からなる。中央のユピテルの神殿は43×27mで、町を見下ろす非常に高い基壇の上に建ち、途中に踊り場のある2段の大階段で上る。各段の下には大きなヴォールト天井の部屋がある。ローマ領アフリカで最大級の神殿の一つ。神殿そのものは残らず、中央神殿の正面の柱が残り、コリント式の柱頭が一つ元の位置に戻されている。",
+  "src": [
+   "fr.wikipedia « Oudna » (2025)"
+  ],
+  "findspot": "Kapitol",
+  "model": "uthina_capitolium",
+  "model_page": "monument.html",
+  "photo": true
+ },
+ "files": {
+  "model": "model/capitolium.glb",
+  "scene": "scene.js",
+  "inscriptions": "inscriptions.json",
+  "map_view": "maps/view.jpg",
+  "map_plan": "maps/plan.jpg",
+  "photo": "photo/photo.json",
+  "photo_plan": "photo/plan.json"
+ },
+ "maps": [
+  {
+   "id": "capitolium",
+   "file": "maps/top.png",
+   "building": "capitolium",
+   "title": "カピトリウムとフォルムの復元（3Dモデルを真上から見た図）",
+   "corners": [
+    [
+     10.170897,
+     36.6059761
+    ],
+    [
+     10.174254,
+     36.6059761
+    ],
+    [
+     10.174254,
+     36.6032721
+    ],
+    [
+     10.170897,
+     36.6032721
+    ]
+   ],
+   "legend": [],
+   "note": "J.-C. ゴルヴァンの平面図・立面図と俯瞰の再現図による3Dモデル。神殿は縮尺付きの平面図を衛星写真の遺構に重ねて置いた（誤差は約2m）。フォルムとバシリカは再現図から測ったもので、数m以上の誤差がある。東の貯水槽の輪郭は OpenStreetMap による。"
+  }
+ ],
+ "shared": [
+  "doryphoros.glb"
+ ],
+ "licences": [
+  {
+   "files": [
+    "model/capitolium.glb",
+    "maps/",
+    "photo/",
+    "scene.js"
+   ],
+   "licence": null,
+   "source": "Roman West 3D Atlas, after drawings by J.-C. Golvin (not included; plans and elevation published at https://www.inp2020.tn/en/2020/03/10/oudhna/)"
+  },
+  {
+   "files": [
+    "inscriptions.json"
+   ],
+   "licence": null,
+   "source": "Texts: EDCS / EDH; translations and places: Roman West 3D Atlas"
+  },
+  {
+   "files": [
+    "shared/doryphoros.glb"
+   ],
+   "licence": "CC0",
+   "source": "Scan of plaster cast KAS11, Statens Museum for Kunst (Wikimedia Commons)"
+  }
+ ],
+ "notes": {
+  "building.model": "The model's lasting name, by which the photos taken on site are tied to it: not a file, not to be changed.",
+  "model/capitolium.glb": "After Golvin's drawings: scripts/blender/uthina_capitol.py.",
+  "maps": "The 3D model from above (scripts/capitol_top.mjs), 300 m across, north up, its middle at the model's origin."
+ }
+}

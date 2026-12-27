@@ -1,10 +1,10 @@
-// The Capitol's two restorations from straight above (web/data/sites/uthina_capitolium_{view,plan}.jpg): the map in
-// web/monument.html, 300 m across, north up; and cut out, as an overlay of the detailed map (uthina_capitolium_top.png:
+// The Capitol's two restorations from straight above (maps/{view,plan}.jpg in its folder): the map in
+// web/monument.html, 300 m across, north up; and cut out, as an overlay of the detailed map (maps/top.png:
 // the temple of the plan, the forum, without the invented houses and ground). Run with web/ served:
 //   (cd web && python3 -m http.server 8791) & node scripts/capitol_top.mjs [http://localhost:8791] [amphitheatre]
-// With "amphitheatre": the amphitheatre's map only (uthina_amphitheatre_view.jpg).
+// With "amphitheatre": the amphitheatre's map only (maps/view.jpg in its folder).
 import { spawn } from "child_process"; import fs from "fs"; import os from "os"; import path from "path"; import { fileURLToPath } from "url";
-const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../web/data/sites/"), B = process.argv[2] || "http://localhost:8791", AM = process.argv[3] === "amphitheatre";
+const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../web/data/sites/uthina/buildings/"), B = process.argv[2] || "http://localhost:8791", AM = process.argv[3] === "amphitheatre";
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), "top-")), zz = ms => new Promise(r => setTimeout(r, ms));
 const c = spawn(process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=9379", "--user-data-dir=" + prof, "--window-size=1200,900", "--enable-unsafe-swiftshader", "--use-angle=metal", "about:blank"], { stdio: "ignore" });
 let t; for (let i = 0; i < 40 && !t; i++) { await zz(300); try { t = (await (await fetch("http://127.0.0.1:9379/json")).json()).find(x => x.type === "page"); } catch { /* not up yet */ } }
@@ -23,6 +23,6 @@ const shot = (variant, W, bare, type) => ev(`(async () => {
   r2.toneMapping = THREE.ACESFilmicToneMapping; r2.toneMappingExposure = 1.05; cam.layers.set(0); r2.render(v.scene, cam); const u = r2.domElement.toDataURL("${type}", 0.85); r2.dispose();
   hide.forEach((o, i) => o.visible = was[i]); v.scene.background = bg; v.scene.fog = fog; return u; })()`);
 for (const [n, a] of AM ? [["view.jpg", ["view", 1000, false, "image/jpeg"]]] : [["view.jpg", ["view", 1000, false, "image/jpeg"]], ["plan.jpg", ["plan", 1000, false, "image/jpeg"]], ["top.png", ["plan", 1500, true, "image/png"]]]) {
-  const u = await shot(...a); const F = OUT + (AM ? "uthina_amphitheatre_" : "uthina_capitolium_") + n; fs.writeFileSync(F, Buffer.from(u.split(",")[1], "base64")); console.log(F, fs.statSync(F).size);
+  const u = await shot(...a); const F = path.join(OUT, AM ? "amphitheatre" : "capitolium", "maps", n); fs.writeFileSync(F, Buffer.from(u.split(",")[1], "base64")); console.log(F, fs.statSync(F).size);
 }
 ws.close(); c.kill(); await zz(800); fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); process.exit(0);

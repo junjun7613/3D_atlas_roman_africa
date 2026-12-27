@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "rose",
+ "building": {
+  "id": "rose",
+  "name": "風配図の広場",
+  "la": "Place de la Rose des vents",
+  "kind": "public",
+  "plan_no": "4",
+  "wikidata": "Q42608381",
+  "desc": "舗石に風の向きの名が刻まれていることからの名。メルクリウスの神殿に面し、トガを着た人の像がある。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

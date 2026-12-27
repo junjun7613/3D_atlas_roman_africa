@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "macellum",
+ "building": {
+  "id": "macellum",
+  "from": 50,
+  "name": "市場（マケッルム）",
+  "la": "Macellum",
+  "kind": "public",
+  "plan_no": "6",
+  "wikidata": "Q33994128",
+  "osm": "way/204663422",
+  "date": "1世紀半ば",
+  "desc": "35.5×28m の柱廊に囲まれた市場。1世紀半ばのもので、1918–1919年に発掘された。ビザンツの砦のために大部分が壊された。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "victoires",
+ "building": {
+  "id": "victoires",
+  "from": 214,
+  "name": "カラカッラの勝利の神殿",
+  "kind": "temple",
+  "osm": "way/204663431",
+  "date": "214年",
+  "desc": "214年、カラカッラとユリア・ドムナの安泰のために、ガビニア・ヘルミオナの遺言による10万セステルティウスで建てられた。4世紀末に教会に変えられた。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

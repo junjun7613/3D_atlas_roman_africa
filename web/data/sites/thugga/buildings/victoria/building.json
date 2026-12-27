@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "victoria",
+ "building": {
+  "id": "victoria",
+  "from": 380,
+  "name": "ウィクトリアの教会",
+  "kind": "church",
+  "plan_no": "28",
+  "wikidata": "Q33996528",
+  "osm": "way/96369470",
+  "date": "4世紀末〜5世紀初め",
+  "desc": "異教の墓地の中の小さな殉教者の教会。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

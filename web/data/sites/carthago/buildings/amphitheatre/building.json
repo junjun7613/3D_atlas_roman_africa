@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "amphitheatre",
+ "building": {
+  "id": "amphitheatre",
+  "name": "円形闘技場",
+  "la": "Amphitheatrum",
+  "kind": "spectacle",
+  "wikidata": "Q2844404",
+  "osm": "way/26336599",
+  "date": "1世紀末〜2世紀初め",
+  "desc": "ビュルサの丘の西の平地に建てられた闘技場。アレナは64.66×36.70m、外形は120×93mで、3世紀に156×128mに拡張され、約3万人を収容した。133–139年の碑文が使用を伝え、6世紀初めのヴァンダル時代にも使われていた。11世紀のバクリーは「カルタゴで最も驚くべき建物」と書いたが、その後石材を取られて地面まで崩され、いまはアレナだけが残る。1887年に殉教者ペルペトゥアとフェリキタスを記念する十字架が立てられた。",
+  "src": [
+   "fr.wikipedia « Amphithéâtre de Carthage » (2026)"
+  ],
+  "findspot": "Amphitheater"
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

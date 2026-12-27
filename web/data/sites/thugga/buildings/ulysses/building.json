@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "ulysses",
+ "building": {
+  "id": "ulysses",
+  "name": "ディオニュソスとユリシーズの家",
+  "kind": "house",
+  "osm": "way/204663416",
+  "desc": "ユリシーズとセイレーンのモザイク（260–268年ごろ、バルド博物館）が出た家。fr.wikipedia では「ユリシーズと海賊の家」と呼ばれ、同じ列柱の中庭から「ネプトゥヌスと海賊」のモザイクも出た。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ],
+  "finds": {
+   "Q52525018": "列柱の中庭"
+  }
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

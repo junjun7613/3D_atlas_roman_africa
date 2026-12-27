@@ -440,14 +440,14 @@ renderer.setAnimationLoop(now => {
   renderer.render(scene, camera);
 });
 
-const S = await (await fetch(`data/sites/${key}.json`, { cache: "no-cache" })).json();
+const S = await (await fetch(`data/sites/${key}/site.json`, { cache: "no-cache" })).json();
 const b = S.buildings.find(x => x.id === bid);
 if (!b?.model || !b.folder) { document.getElementById("msg").textContent = "この建物の3Dモデルはありません"; throw new Error("no model"); }
 // The building's folder (data/sites/<site>/buildings/<id>/): building.json names its files; scene.js, what only it has.
 const DIR = `data/${b.folder}/`, BD = await (await fetch(DIR + "building.json", { cache: "no-cache" })).json();
 const fileOf = k => DIR + BD.files[k], SC = BD.files.scene ? await import(new URL(fileOf("scene"), location.href)) : {};
 if (SC.planNote) document.getElementById("plan-note").textContent = SC.planNote;
-if (window.PACKAGE) document.getElementById("back").hidden = true;   // (scripts/export_package.py: no detail map in it)
+if (window.PACKAGE === "building") document.getElementById("back").hidden = true;   // (scripts/export_package.py: no detail map in it)
 document.title = `${b.name} · 3Dモデル`;
 document.getElementById("title").innerHTML = `${esc(b.name)}<small>${esc(S.title_ja)} · ${b.la ? `<i>${esc(b.la)}</i> · ` : ""}3Dモデル（試作）</small>`;
 

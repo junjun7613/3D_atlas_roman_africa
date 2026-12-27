@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "liber",
+ "building": {
+  "id": "liber",
+  "name": "リベル・パテルの神殿",
+  "kind": "temple",
+  "osm": "relation/2746913",
+  "desc": "リベル・パテルの神殿。付属の「講堂」は入信者の儀礼の場だったとされる（OSM の名はフルギフェルとリベル・パテルの神殿）。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

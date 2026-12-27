@@ -1,4 +1,4 @@
-"""The amphitheatre of Uthina, as a 3D model after its remains. Writes web/data/sites/uthina_amphitheatre.glb.
+"""The amphitheatre of Uthina, as a 3D model after its remains. Writes web/data/sites/uthina/buildings/amphitheatre/model/amphitheatre.glb.
 
 No section or elevation of it is to hand. Where it stands and which way it lies: the outlines on OpenStreetMap
 (relation 1399868: the outer wall and the arena, fitted with ellipses: the middle between their centres, the long axis
@@ -31,7 +31,7 @@ from pathlib import Path
 import bpy
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-OUT = ROOT / "web" / "data" / "sites" / "uthina_amphitheatre.glb"
+OUT = ROOT / "web/data/sites/uthina/buildings/amphitheatre/model/amphitheatre.glb"
 ORIGIN, BEARING = [10.1692278, 36.6086147], -30.0
 KX, KY = 111320 * math.cos(math.radians(ORIGIN[1])), 110950
 

@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "mercury",
+ "building": {
+  "id": "mercury",
+  "name": "メルクリウスの神殿",
+  "kind": "temple",
+  "plan_no": "5",
+  "wikidata": "Q35322666",
+  "osm": "way/204663427",
+  "desc": "テッルスにも捧げられた、三つの神室をもつ神殿。1904–1908年に発掘・補強された。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

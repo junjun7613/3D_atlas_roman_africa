@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "gorgon",
+ "building": {
+  "id": "gorgon",
+  "name": "ゴルゴンの家",
+  "kind": "house",
+  "osm": "way/204663417",
+  "desc": "OpenStreetMap の名前による。",
+  "src": [
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}
