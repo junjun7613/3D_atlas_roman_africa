@@ -1,0 +1,146 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "laberii",
+ "origin_lonlat": [
+  10.1721111,
+  36.6089025
+ ],
+ "axes": "glTF: metres; x east, y up, z south; the origin at origin_lonlat",
+ "building": {
+  "id": "laberii",
+  "name": "ラベリイ家の邸宅",
+  "la": "Domus Laberiorum",
+  "kind": "house",
+  "wikidata": "Q42600410",
+  "desc": "約2,300m²に30ほどの部屋が、四方を柱廊で囲んだ中庭のまわりに並ぶ邸宅。ほぼすべての部屋にモザイクが敷かれていた。19世紀末の発掘で見つかり、元のモザイクはバルド博物館にあり、現地にあるのは複製。セレネとエンデュミオン、農村の暮らし（羊と山羊の群れ、はねつるべの井戸、牛で耕す農夫、狩り）、応接間の「ディオニュソスがイカリオスにブドウの木を授ける」などがある。",
+  "src": [
+   "fr.wikipedia « Oudna » (2025)"
+  ],
+  "finds": {
+   "Q137787246": "応接間（fr.wikipedia « Oudna » (2025)）"
+  },
+  "model": "uthina_laberii",
+  "photo": true,
+  "annotations": [
+   "https://semanticiiif.com/api/3/aHR0cHM6Ly9vZ2F3YS5hd3MubGRhcy5qcC9paWlmLzMvMTAxL21hbmlmZXN0/manifest?pid=426282a3-2fdc-4a3e-97a4-5410e19e18b6"
+  ]
+ },
+ "files": {
+  "model": "model/laberii.glb",
+  "model_full": "model/laberii_full.glb",
+  "scene": "scene.js",
+  "floors": "textures/floors.jpg",
+  "floors_stone": "textures/floors_stone.png",
+  "floors_place": "textures/floors.json",
+  "ikarios": "textures/ikarios.jpg",
+  "hunt": "textures/hunt.jpg",
+  "rural": "textures/rural.jpg",
+  "photo": "photo/photo.json"
+ },
+ "maps": [
+  {
+   "id": "laberii",
+   "file": "maps/plan.png",
+   "building": "laberii",
+   "title": "ラベリイ家の邸宅の平面図（ゴークレール 1896）",
+   "cite": "P. Gauckler, « Le domaine des Laberii à Uthina », Monuments et mémoires de la Fondation Eugène Piot 3, 1896, p. 177–229, fig. 1 (p. 185). doi:10.3406/piot.1896.1756",
+   "scan": "HathiTrust（オハイオ州立大学所蔵本、Google によるデジタル化、パブリックドメイン）https://hdl.handle.net/2027/osu.32435058394818",
+   "page_png": "hathi_p185.png",
+   "frame": [
+    280,
+    476,
+    1045,
+    1128
+   ],
+   "place": {
+    "at_px": [
+     776.4,
+     897.5
+    ],
+    "lonlat": [
+     10.1721111,
+     36.6089025
+    ],
+    "up_bearing": 287.2,
+    "px_per_m": 16.16
+   },
+   "how": "図の方位（中庭の十字：上が西）と、本文の寸法（西辺40.50m）による縮尺で、中庭を現在の遺跡の中庭に合わせた。外周の壁の向き（北北東・東南東）は OpenStreetMap の輪郭と合う。数字は図の部屋番号（本文の説明の番号）。",
+   "legend": [
+    [
+     "1",
+     "中庭と列柱廊（ペリステュリウム）"
+    ],
+    [
+     "47",
+     "中庭の泉水"
+    ]
+   ]
+  }
+ ],
+ "shared": [
+  "doryphoros.glb",
+  "roman_pictures.jpg"
+ ],
+ "licences": [
+  {
+   "files": [
+    "maps/plan.png"
+   ],
+   "licence": "Public domain",
+   "source": "P. Gauckler, « Le domaine des Laberii à Uthina », Monuments et mémoires de la Fondation Eugène Piot 3, 1896, p. 177–229, fig. 1 (p. 185). doi:10.3406/piot.1896.1756。HathiTrust（オハイオ州立大学所蔵本、Google によるデジタル化、パブリックドメイン）https://hdl.handle.net/2027/osu.32435058394818"
+  },
+  {
+   "files": [
+    "model/laberii_full.glb"
+   ],
+   "licence": "CC BY-SA 4.0",
+   "source": "asset.copyright in the file"
+  },
+  {
+   "files": [
+    "textures/ikarios.jpg"
+   ],
+   "licence": "CC BY-SA 4.0",
+   "source": "Pascal Radigue (CC BY-SA 4.0, Wikimedia Commons); A. Merlin, Guide du musée Alaoui, pl. III (public domain)"
+  },
+  {
+   "files": [
+    "textures/floors.jpg",
+    "textures/hunt.jpg",
+    "textures/rural.jpg"
+   ],
+   "licence": "CC BY-SA 4.0",
+   "source": "E. Sadoux's plan, Daremberg-Saglio III-2, 1904, fig. 5249 (public domain); photographs from Wikimedia Commons: Tracey Hind (CC BY-SA 2.0), Ahmed Ben Yaghlene (CC BY-SA 3.0), Carole Raddato (CC BY-SA 2.0)"
+  },
+  {
+   "files": [
+    "shared/doryphoros.glb"
+   ],
+   "licence": "CC0",
+   "source": "Scan of plaster cast KAS11, Statens Museum for Kunst (Wikimedia Commons)"
+  },
+  {
+   "files": [
+    "shared/roman_pictures.jpg"
+   ],
+   "licence": "Public domain",
+   "source": "Gary Todd (Wikimedia Commons)"
+  },
+  {
+   "files": [
+    "model/laberii.glb",
+    "photo/",
+    "scene.js"
+   ],
+   "licence": null,
+   "source": "Roman West 3D Atlas"
+  }
+ ],
+ "notes": {
+  "maps.place": "The plan's compass (in the court) puts west at the top. Scale from the text: the west side measures 40.50 m (p. 183), 654 px on this scan. Placed with the court on the open court seen on the site today. frame, page_png: the cut from the scan in raw/sites/uthina/scans (scripts/build_sites.py).",
+  "building.model": "The model's lasting name, by which the photos taken on site are tied to it (web/data/edits/site-uthina.json): not a file, not to be changed. Its files: files.",
+  "building.annotations": "Made on the model in the IIIF Semantic Editor (projects/three_sample): the manifests it writes, with the annotations in them.",
+  "model/laberii.glb": "Walls and columns from Gauckler's plan: scripts/laberii_plan.py, scripts/blender/laberii_house.py."
+ }
+}

@@ -524,7 +524,7 @@ function walk(dx, dz) {
 // Statues on the bases: Polykleitos' Doryphoros stands for them (scripts/blender/doryphoros.py)
 const statues = new THREE.Group(); scene.add(statues);
 if (!X.statues?.length) $("r-statues").hidden = true;
-else loader.loadAsync("data/sites/doryphoros.glb").then(g => {
+else loader.loadAsync("data/shared/doryphoros.glb").then(g => {
   const st = g.scene, box = new THREE.Box3().setFromObject(st), h = box.max.y - box.min.y, m = new THREE.MeshStandardMaterial({ color: 0x8a6a3c, metalness: 0.75, roughness: 0.42 });
   st.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = o.receiveShadow = true; } });
   for (let i = 0; i < X.statues.length; i += 4) {
