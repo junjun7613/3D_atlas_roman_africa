@@ -104,6 +104,7 @@ web/data/sites/<地点>/
 ## データとライセンス
 | データ | 出典 | ライセンス |
 |---|---|---|
+| 3Dモデル、写実版の画像、`scene.js`、碑文の試訳（`web/data/sites/<地点>/buildings/`） | Roman West 3D Atlas（このプロジェクト） | CC BY-SA 4.0。もとにした図・写真（ゴルヴァンの復元図など。リポジトリに入れていない）、碑文の本文、第三者の素材は対象外で、それぞれの条件による。ファイルごとの権利は `building.json` の `licences` |
 | 地点 | Pleiades (pleiades.stoa.org) | CC BY 3.0 |
 | ローマ道路 | Itiner-e static version 2024 — de Soto, P., Pažout, A., Brughmans, T. et al. (2025) *Itiner-e: a high-resolution dataset of roads of the Roman Empire*, Scientific Data, doi:10.1038/s41597-025-06140-z; データ doi:10.5281/zenodo.17122148 | CC BY 4.0 |
 | 古海岸（ウティカ湾、前4〜後6世紀） | Delile et al. 2015, *Geoarchaeology* 30: 291–306, doi:10.1002/gea.21514, Fig. 7B から作成（手順は `scripts/palaeo_utica/README.md`） | 派生データ（出典明記） |
