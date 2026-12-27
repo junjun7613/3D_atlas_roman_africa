@@ -16,8 +16,8 @@ the top of the plan, 16.16 px to the metre from the west side's 40.50 m).
 Doorways (gaps in the wall lines, see "Doorways" below) get walling above the door height in the model.
 Writes scripts/data/laberii_plan.json.
 Run: uv run --with numpy --with pillow --with scipy --with shapely python scripts/laberii_plan.py
-A proposal, to be looked at beside the model as it is: --open 7,17,30 --out FILE (the middle of those rooms open to the
-sky, see OPENABLE; laberii_house.py --plan FILE --out GLB makes the model of it).
+Rooms 7, 17 and 30 are open to the sky in their middle (OPEN, OPENABLE below). Another choice, to be looked at beside the
+model: --open 30 (or --open none) --out FILE; laberii_house.py --plan FILE --out GLB makes the model of it.
 """
 import argparse
 import json
@@ -32,12 +32,13 @@ from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
 _a = argparse.ArgumentParser()
-_a.add_argument("--open", default="", help="rooms of OPENABLE, as 7,17,30")
+OPEN = "7,17,30"   # taken into the model on 2026-12-28: 30 as recorded, 7 and 17 as inferred (knowledge.json, roof-…-open)
+_a.add_argument("--open", default=OPEN, help="rooms of OPENABLE, as 7,17,30, or none")
 _a.add_argument("--out", type=Path, default=ROOT / "scripts" / "data" / "laberii_plan.json")
 ARGS = _a.parse_args()
-OPENED = [k for k in ARGS.open.split(",") if k]
-if OPENED and ARGS.out.resolve() == (ROOT / "scripts" / "data" / "laberii_plan.json").resolve():
-    raise SystemExit("--open is a proposal: give it an --out of its own")
+OPENED = [k for k in ARGS.open.split(",") if k and k != "none"]
+if ARGS.open != OPEN and ARGS.out.resolve() == (ROOT / "scripts" / "data" / "laberii_plan.json").resolve():
+    raise SystemExit("another --open is a proposal: give it an --out of its own")
 PLACE = {"at_px": [776.4, 897.5], "lonlat": [10.1721111, 36.6089025], "up_bearing": 287.2, "px_per_m": 16.16}
 X0, Y0, X1, Y1 = 280, 470, 1045, 1145          # the plan on the page (its legend line below left out)
 
@@ -189,8 +190,8 @@ RINGS = {"21": ([452, 522, 573, 600], [470, 535, 575, 590]), "33": ([413, 870, 5
 POOL = {"21": [494, 527, 554, 574]}
 OPEN_TO = {"21": 524}   # the opening's far side: the wall's face
 ROWS = {"17": [625, 632, 715, 652], "30": [360, 710, 420, 842], "38": [470, 1080, 530, 1096]}
-# Not in the model yet (proposed): the catalogue of 1910 calls these rooms atria, a colonnade parting an impluvium from a
-# covered gallery; of 30 it says outright "cette cour à ciel ouvert" (no. 370), of 7 and 17 not (nos. 355, 359). The
+# Open to the sky: the catalogue of 1910 calls these rooms atria, a colonnade parting an impluvium from a
+# covered gallery; of 30 it says outright "cette cour à ciel ouvert" (no. 370), of 7 and 17 not (nos. 355, 359: inferred). The
 # room (its walls' faces) and the opening: to the columns' axes, and where the plan draws the picture of the impluvium up
 # to a wall, 5 px into that wall (the roof's edge comes back as much): 7 to the outer wall, its columns a horseshoe with
 # six gaps; 30 to the outer wall, the gallery round three sides; 17 the long half with the galleys, the birds' covered.
@@ -274,7 +275,7 @@ for k in range(1, nlab + 1):
         d = ((P_[ok] - c) ** 2).sum(1)
         x, y = P_[ok][np.argmin(d)]
         lamps.append(en(x + X0, y + Y0))
-# (of a proposal: a lamp under an opening goes to the nearest place under the gallery's roof)
+# (a lamp under an opening goes to the nearest place under the gallery's roof)
 for i, (e, n) in enumerate(lamps):
     x, y = min(((x, y) for y in range(Y0, Y1) for x in range(X0, X1)), key=lambda q: math.dist(en(*q), (e, n))) if opened_at else (0, 0)
     for h in opened_at.values():
@@ -333,6 +334,9 @@ size_ = np.bincount(rl.ravel())
 void = built | (doors2 & ~reveal) | ((rl > 0) & (room_map == 0) & (size_[rl] <= 2 * ppm ** 2))
 iy, ix = ndi.distance_transform_edt(void, return_distances=False, return_indices=True)
 room_map = room_map[iy, ix]
+if "17" in OPENED:   # the wall's edge under the false doorway stays as it was, or room 18 would grow by a sliver
+    for y, x in [(619, 654), (620, 650), (620, 651), (620, 652), (620, 656), (620, 657), (620, 658)]:
+        room_map[y - Y0, x - X0] = DOOR
 rle = []
 for r in room_map:
     e = np.flatnonzero(np.diff(np.r_[-1, r.astype(int)]))
@@ -413,6 +417,8 @@ out = {
     # rows of (index, run length); page px of its corner; page axes' and scale's inverse: en() above
     "room_map": {"rows": rle, "x0": X0, "y0": Y0, "at_px": PLACE["at_px"], "px_per_m": ppm, "up": UP, "right": RIGHT, "door": DOOR},
 }
+if ARGS.open != OPEN:
+    out["proposal"] = f"--open {ARGS.open}"
 p = ARGS.out
 p.write_text(json.dumps(out, separators=(",", ":")))
 print(f"{len(out['walls'])} wall pieces, {len(cols)} columns and piers, {len(conj)} conjectured; "

@@ -190,11 +190,122 @@
    ]
   },
   {
-   "id": "roof-7-33-covered",
-   "statement": "部屋7と33は、柱の上まで屋根で覆う（吹き抜けにしない）。",
+   "id": "roof-30-open",
+   "statement": "部屋30はアトリウムで、柱の列より外壁側の中央は空に開いた中庭、まわり三方は屋根のある回廊。",
+   "status": "recorded",
+   "rooms": [
+    "30"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "125",
+     "quote": "et galerie couverte entourant sur trois côtés cette cour à ciel ouvert."
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "OPEN",
+     "value": "7,17,30"
+    }
+   ],
+   "earlier": [
+    {
+     "until": "2026-12-28",
+     "id": "roof-17-30-38-covered",
+     "statement": "部屋17・30・38は柱の列の上に梁と壁を載せ、部屋全体を屋根で覆う（吹き抜けにしない）。",
+     "status": "assumed",
+     "because": "gauckler-1910_20261228-020938 の1番を採用"
+    }
+   ]
+  },
+  {
+   "id": "roof-7-open",
+   "statement": "部屋7は、馬蹄形の柱の列の内側を外壁まで空に開き、まわりを屋根のある回廊とする。推定：目録は「インプルウィウム」と「屋根のある回廊」に分かれると書くが、空に開いていたとは書かない。",
+   "status": "assumed",
+   "rooms": [
+    "7"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "120",
+     "quote": "vium rectangulaire central, et galerie couverte de pourtour.",
+     "inferred": true
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "OPEN",
+     "value": "7,17,30"
+    }
+   ],
+   "earlier": [
+    {
+     "until": "2026-12-28",
+     "id": "roof-7-33-covered",
+     "statement": "部屋7と33は、柱の上まで屋根で覆う（吹き抜けにしない）。",
+     "status": "assumed",
+     "because": "gauckler-1910_20261228-020938 の3番を採用"
+    }
+   ]
+  },
+  {
+   "id": "roof-17-open",
+   "statement": "部屋17は、柱の列より中庭側の細長い半分を空に開き、反対側を屋根のある回廊とする。推定：目録は「インプルウィウム」と「屋根のある回廊」に分かれると書くが、空に開いていたとは書かない。どちら側かは床の絵（船のある側を水盤とみた）からの判断。",
+   "status": "assumed",
+   "rooms": [
+    "17"
+   ],
+   "basis": [
+    {
+     "source": "gauckler-1910",
+     "pages": "121",
+     "quote": "tudinale en impluvium et galerie couverte.",
+     "inferred": true
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "OPEN",
+     "value": "7,17,30"
+    }
+   ],
+   "earlier": [
+    {
+     "until": "2026-12-28",
+     "id": "roof-17-30-38-covered",
+     "statement": "部屋17・30・38は柱の列の上に梁と壁を載せ、部屋全体を屋根で覆う（吹き抜けにしない）。",
+     "status": "assumed",
+     "because": "gauckler-1910_20261228-020938 の2番を採用"
+    }
+   ]
+  },
+  {
+   "id": "roof-openings-edges",
+   "statement": "部屋7・17・30の吹き抜けの縁は柱の中心線の少し内側、回廊の屋根は部屋21と同じ高さとする。床の水盤と排水は作っていない。",
    "status": "assumed",
    "rooms": [
     "7",
+    "17",
+    "30"
+   ],
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/laberii_plan.py",
+     "name": "OPENABLE"
+    }
+   ]
+  },
+  {
+   "id": "roof-33-covered",
+   "statement": "部屋33は、柱の上まで屋根で覆う（吹き抜けにしない）。",
+   "status": "assumed",
+   "rooms": [
     "33"
    ],
    "basis": [],
@@ -204,23 +315,21 @@
      "name": "RINGS"
     }
    ],
-   "against": [
+   "earlier": [
     {
-     "source": "gauckler-1910",
-     "pages": "120",
-     "quote": "vium rectangulaire central, et galerie couverte de pourtour.",
-     "inferred": true,
-     "statement": "部屋7はアトリウムで、馬蹄形の柱の列によって、中央の長方形のインプルウィウムと、まわりの屋根のある回廊に分かれる。"
+     "until": "2026-12-28",
+     "id": "roof-7-33-covered",
+     "statement": "部屋7と33は、柱の上まで屋根で覆う（吹き抜けにしない）。",
+     "status": "assumed",
+     "because": "部屋7を分けた"
     }
    ]
   },
   {
-   "id": "roof-17-30-38-covered",
-   "statement": "部屋17・30・38は柱の列の上に梁と壁を載せ、部屋全体を屋根で覆う（吹き抜けにしない）。",
+   "id": "roof-38-covered",
+   "statement": "部屋38は柱の列の上に梁と壁を載せ、部屋全体を屋根で覆う（吹き抜けにしない）。",
    "status": "assumed",
    "rooms": [
-    "17",
-    "30",
     "38"
    ],
    "basis": [],
@@ -230,19 +339,13 @@
      "name": "ROWS"
     }
    ],
-   "against": [
+   "earlier": [
     {
-     "source": "gauckler-1910",
-     "pages": "125",
-     "quote": "et galerie couverte entourant sur trois côtés cette cour à ciel ouvert.",
-     "statement": "部屋30はアトリウムで、柱の列によって中央のインプルウィウムと屋根のある回廊に分かれる。中央は「空に開いた中庭」と明記されている。"
-    },
-    {
-     "source": "gauckler-1910",
-     "pages": "121",
-     "quote": "tudinale en impluvium et galerie couverte.",
-     "inferred": true,
-     "statement": "部屋17はアトリウムで、縦方向の柱の列によってインプルウィウムと屋根のある回廊に分かれる。屋根があると書かれるのは回廊の側だけである。"
+     "until": "2026-12-28",
+     "id": "roof-17-30-38-covered",
+     "statement": "部屋17・30・38は柱の列の上に梁と壁を載せ、部屋全体を屋根で覆う（吹き抜けにしない）。",
+     "status": "assumed",
+     "because": "部屋17と30を分けた"
     }
    ]
   },
