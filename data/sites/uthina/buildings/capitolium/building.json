@@ -70,15 +70,15 @@
     "photo/",
     "scene.js"
    ],
-   "licence": null,
-   "source": "Roman West 3D Atlas, after drawings by J.-C. Golvin (not included; plans and elevation published at https://www.inp2020.tn/en/2020/03/10/oudhna/)"
+   "licence": "CC BY-SA 4.0",
+   "source": "Roman West 3D Atlas. After drawings by J.-C. Golvin, which are not included and not covered by this licence (plans and elevation published at https://www.inp2020.tn/en/2020/03/10/oudhna/)"
   },
   {
    "files": [
     "inscriptions.json"
    ],
-   "licence": null,
-   "source": "Texts: EDCS / EDH; translations and places: Roman West 3D Atlas"
+   "licence": "CC BY-SA 4.0",
+   "source": "Translations, titles, supposed places and lettering: Roman West 3D Atlas. The Latin texts are those of EDCS / EDH and are not covered by this licence"
   },
   {
    "files": [
