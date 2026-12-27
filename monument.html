@@ -111,12 +111,14 @@
     <div class="views"><button id="play">▶ 時間を進める</button><button data-t="9">朝</button><button data-t="12">正午</button><button data-t="dusk">日没</button></div>
     <h2>このモデルについて</h2>
     <div id="about"></div>
+    <div id="literature"></div>
   </div>
   <footer id="foot"></footer>
 </aside>
 <script>var esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);   // (for edit.js, photo.js)</script>
 <script src="edit.js?v=20261220d"></script>
-<script src="photo.js?v=20261220d"></script>
+<script src="photo.js?v=20261228b"></script>
+<script src="literature.js?v=20261228b"></script>
 <script src="sheet.js"></script>
 <script type="module">
 // A monument out of doors, walked round and into (web/model.html is for a house, with its rooms and floors).
@@ -126,7 +128,7 @@ import { masonry, limestonePicture } from "./stone.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { computeBoundsTree, acceleratedRaycast } from "three-mesh-bvh";
-import { photoLayer } from "./photos3d.js?v=20261220d";
+import { photoLayer } from "./photos3d.js?v=20261228b";
 import { sky, sm } from "./sky.js?v=20261228";
 import { walker, EYE } from "./walk.js?v=20261228";
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -198,7 +200,7 @@ function openYaw(x, y, z, yaw) {
 
 // The model: its groups, the materials' textures (drawn here, in metres on each face: the script's UVs)
 const S = await (await fetch(`data/sites/${key}/site.json`, { cache: "no-cache" })).json();
-const b = S.buildings.find(x => x.id === bid);
+const b = S.buildings.find(x => x.id === bid); document.getElementById("literature").innerHTML = LIT.html(b?.literature);
 if (!b?.model || !b.folder) { $("msg").textContent = "この建物の3Dモデルはありません"; throw new Error("no model"); }
 // The building's folder (data/sites/<site>/buildings/<id>/): building.json names its files; scene.js, what only it has.
 const DIR = `data/${b.folder}/`, BD = await (await fetch(DIR + "building.json", { cache: "no-cache" })).json();
@@ -467,7 +469,7 @@ function drawMarker() {
 }
 const toView = () => { if (SHEET.on) SHEET.aside.set("peek"); else if (SHEET.side && SHEET.small) SHEET.aside.fold(true); };
 // Photos taken on site (photos3d.js, photo.js): markers where they were taken; editors add them from the phone
-const photos = photoLayer({ scene, camera, renderer, el: $("photos"), key, model: b.model, origin: X.origin_lonlat, reach: 400,
+const photos = photoLayer({ scene, camera, renderer, el: $("photos"), key, model: b.model, kept: PHOTO.kept(S), origin: X.origin_lonlat, reach: 400,
   floorAt: (x, z) => placeAt(x, z), occluders: solid, toView, say,
   standAt: (x, z, yaw, y) => { const g = under(x, y + 0.4, z, 3) ?? placeAt(x, z) ?? y; stand(x, g, z, yaw ?? look.yaw, 0); },
   hitAt: (cx, cy) => { const r = cv.getBoundingClientRect(); ray.far = Infinity; ray.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, 1 - (cy - r.top) / r.height * 2), camera); return ray.intersectObjects(solid(), false)[0]?.point ?? null; } });

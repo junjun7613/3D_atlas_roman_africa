@@ -3,7 +3,7 @@
 // there facing the same way. Editors add one from the phone, and set where it was taken by a click on the model.
 // A photo placed on this model keeps the model's point (set.xyz, set.model) besides its lon/lat; one placed on the
 // map stands on the model's floor under its lon/lat.
-//   photoLayer({ scene, camera, renderer, el, key, model, origin, reach, floorAt(x, z), standAt(x, z, yaw, y),
+//   photoLayer({ scene, camera, renderer, el, key, model, origin, reach, kept (PHOTO.kept), floorAt(x, z), standAt(x, z, yaw, y),
 //                hitAt(clientX, clientY) → Vector3 | null, occluders(), toView(), say(text) })
 //   → { group, tick(), handle(clientX, clientY) → true if the click was the photos', refresh() }
 import * as THREE from "three";
@@ -18,7 +18,7 @@ function pinTexture(hot, pending) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function photoLayer({ scene, camera, renderer, el, key, model, origin, reach = 300, floorAt, standAt, hitAt, occluders, toView = () => {}, say = () => {} }) {
+export function photoLayer({ scene, camera, renderer, el, key, model, origin, reach = 300, kept = [], floorAt, standAt, hitAt, occluders, toView = () => {}, say = () => {} }) {
   const group = new THREE.Group(); group.name = "site_photos"; scene.add(group);
   const [lon0, lat0] = origin, kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110950;
   const toXZ = ([lon, lat]) => [(lon - lon0) * kx, -(lat - lat0) * ky], toLL = (x, z) => [lon0 + x / kx, lat0 - z / ky];
@@ -52,13 +52,13 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
       }
       items.push({ p, at, pin, line, pending });
     }
-    list.innerHTML = (items.length ? `<div class="photo-thumbs">${items.map((it, i) => `<button data-i="${i}" title="${esc(it.p.caption || "")}"><img src="${PHOTO.url(it.p.id, true)}" alt="" loading="lazy"></button>`).join("")}</div>`
+    list.innerHTML = (items.length ? `<div class="photo-thumbs">${items.map((it, i) => `<button data-i="${i}" title="${esc(it.p.caption || "")}"><img src="${PHOTO.url(it.p, true)}" alt="" loading="lazy"></button>`).join("")}</div>`
       : `<div class="note">${EDIT.api ? "この建物で撮られた写真はまだない。" : ""}</div>`)
       + (EDIT.editor ? `${PHOTO.button("data-add")}<div data-wait></div>` : "");
     PHOTO.waitHtml().then(h => { const s = list.querySelector("[data-wait]"); if (s) s.innerHTML = h; });
     el.querySelector("[data-marks]").innerHTML = items.length ? PHOTO.marksToggle(items.length) : "";
     if (current) select(items.find(it => it.p.id === current.p.id) || null, false, false);
-    el.hidden = !EDIT.api || (!items.length && !EDIT.me);   // (signed in on the detail map: the session is the same here)
+    el.hidden = !items.length && !(EDIT.api && EDIT.me);   // (signed in on the detail map: the session is the same here)
   }
   function select(it, turn = true, scroll = true) {
     current = it;
@@ -74,7 +74,7 @@ export function photoLayer({ scene, camera, renderer, el, key, model, origin, re
     standAt(it.at.x, it.at.z, yaw, it.at.y - EYE_H); toView();
   }
   async function refresh() {
-    photos = PHOTO.collect(await EDIT.ops(file)); build();
+    photos = PHOTO.collect(await EDIT.ops(file), kept); build();
   }
   // The next click on the model: where the photo was taken (the floor there), or the way it looks
   const where = {

@@ -91,7 +91,8 @@
   <footer id="foot"></footer>
 </aside>
 <script src="edit.js?v=20261220d"></script>
-<script src="photo.js?v=20261220d"></script>
+<script src="photo.js?v=20261228b"></script>
+<script src="literature.js?v=20261228b"></script>
 <script src="sheet.js"></script>
 <script>
 // City detail map: buildings (outline from OSM where one is mapped, else a point), each with its description,
@@ -153,6 +154,7 @@ function overview() {
     ${drcHtml()}
     ${rusHtml()}
     ${photosHtml(PHOTOS, "")}
+    ${LIT.html(S.literature)}
     <h2>建物と遺構</h2>
     ${EDIT.editor ? `<button class="edit-btn" data-add-building>＋ 建物を追加</button><button class="edit-btn" data-add-inscr="">＋ 碑文を追加</button><button class="edit-btn" data-add-find="">＋ 出土物を追加</button>` : ""}
     <ul class="blist">${S.buildings.map(b => `<li data-b="${b.id}"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.name)}${b.outline ? "" : `<span class="pill">位置のみ</span>`}<span class="n">${count(b)}</span></li>`).join("")}</ul>
@@ -244,7 +246,7 @@ function photosHtml(list, bid) {
   if (!list.length && !EDIT.editor) return "";
   return `<h2>現地の写真（${list.length}枚）</h2>
     ${PHOTOS.length ? PHOTO.marksToggle() : ""}
-    ${list.length ? `<div class="photo-thumbs">${list.map(p => `<button data-photo="${p.id}" title="${esc(p.caption || "")}"><img src="${PHOTO.url(p.id, true)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+    ${list.length ? `<div class="photo-thumbs">${list.map(p => `<button data-photo="${p.id}" title="${esc(p.caption || "")}"><img src="${PHOTO.url(p, true)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
     ${EDIT.editor ? `${PHOTO.button(`data-add-photo="${esc(bid)}"`)}<div data-photo-wait>${photoWait}</div>` : ""}`;
 }
 function showPhoto(id) {
@@ -264,7 +266,7 @@ function photoMarks(on) {
 }
 document.addEventListener("change", e => { if (e.target.matches?.("[data-photo-marks]")) photoMarks(e.target.checked); });
 async function refreshPhotos() {
-  PHOTOS = PHOTO.collect(await EDIT.ops(`site-${key}`)); photoWait = await PHOTO.waitHtml?.() ?? "";
+  PHOTOS = PHOTO.collect(await EDIT.ops(`site-${key}`), PHOTO.kept(S)); photoWait = await PHOTO.waitHtml?.() ?? "";
   map?.getSource("photos")?.setData(PHOTO_FC());
   document.querySelectorAll("[data-photo-wait]").forEach(d => { d.innerHTML = photoWait; });
 }
@@ -528,7 +530,8 @@ function showBuilding(id) {
     <h2>この建物で出た碑文（${b.inscriptions.length}件）</h2>
     ${b.inscriptions.length ? `<p class="note">EDH の出土場所の記録で、この建物と結び付けたもの。</p>` : ""}${inscrHtml(b.inscriptions)}
     <h2>出土物（${b.finds.length}件）</h2>
-    ${findsHtml(b.finds)}`;
+    ${findsHtml(b.finds)}
+    ${LIT.html(b.literature)}`;
   toPanel();
   document.getElementById("ov").onclick = overview;
   const bb = boundsOf(S.features.features.filter(f => f.properties.b === id));
@@ -558,7 +561,7 @@ async function main() {
   document.querySelector("aside").classList.add("foot-in"); SHEET.init({ label: "説明・一覧" });
   S = await (await fetch(`data/sites/${key}/site.json`, { cache: "no-cache" })).json();
   await EDIT.init();
-  { const ops = await EDIT.ops(`site-${key}`); applySiteOps(ops); PHOTOS = PHOTO.collect(ops); photoWait = await PHOTO.waitHtml?.() ?? ""; }
+  { const ops = await EDIT.ops(`site-${key}`); applySiteOps(ops); PHOTOS = PHOTO.collect(ops, PHOTO.kept(S)); photoWait = await PHOTO.waitHtml?.() ?? ""; }
   EDIT.widget(document.getElementById("edit-login"));
   document.title = `${S.title} · 詳細マップ`;
   document.getElementById("title").innerHTML = `${esc(S.title)}<small>${esc(S.title_ja)} · 建物・碑文・出土物</small>`;
