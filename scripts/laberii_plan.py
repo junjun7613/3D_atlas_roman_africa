@@ -187,7 +187,9 @@ RINGS = {"21": ([452, 522, 573, 600], [470, 535, 575, 590]), "33": ([413, 870, 5
          "7": ([899, 748, 996, 855], [918, 760, 972, 842])}
 # Room 21's mosaic panel: the near-square drawn between its columns, reaching back to the room's far (north-west)
 # wall. Sunk as a basin under the open roof (conjecture); the opening reaches that wall too, over the whole panel.
-POOL = {"21": [494, 527, 554, 574]}
+# Room 7's sea piece, with its braid (scripts/laberii_floors.py draws it to this measure), sunk in the same way under the
+# opening there (conjecture).
+POOL = {"21": [494, 527, 554, 574], "7": [935, 776, 997, 828]}
 OPEN_TO = {"21": 524}   # the opening's far side: the wall's face
 ROWS = {"17": [625, 632, 715, 652], "30": [360, 710, 420, 842], "38": [470, 1080, 530, 1096]}
 # Open to the sky: the catalogue of 1910 calls these rooms atria, a colonnade parting an impluvium from a

@@ -312,7 +312,7 @@ lintels["basis"] = "conjecture"
 # Floor, with the court cut out within the stylobate (0.9 m inside the colonnade's axis), and the court below.
 court = inset(P["colonnade"], 0.9)
 # Room 21: its mosaic panel (the near-square between the columns, back to the wall) sunk as a shallow basin under
-# the open roof, catching the rain (as an impluvium): POOL_D deep, its water POOL_W below the floor. Conjecture.
+# the open roof, catching the rain (as an impluvium), and room 7's sea piece in the same way: POOL_D deep, its water POOL_W below the floor. Conjecture.
 POOL_D, POOL_W = 0.035, 0.01   # 3.5 cm sunk, water 2.5 cm deep over the mosaic
 pools = [r["pool"] for r in P["rings"] if "pool" in r]
 floor = to_mesh([prism("floor", [P["floor"][0], court] + pools, -BASE, FLOOR, M["floor"])], "floor")
@@ -641,6 +641,7 @@ sc["origin_lonlat"] = P["origin_lonlat"]
 sc["source"] = P["source"]
 sc["colonnade"] = [c for xy in P["colonnade"] for c in xy]   # for the viewer's viewpoints (e, n flattened)
 sc["portico"] = [c for xy in P["portico"] for c in xy]
+sc["pool_rooms"] = [r["room"] for r in P["rings"] if "pool" in r]
 sc["pools"] = [[c for xy in r for c in xy] for r in pools]   # corners (e, n flattened), for the viewer's water
 sc["basin"] = [c for xy in bin_ for c in xy]   # the fountain's inside, corners (e, n flattened), for its water
 sc["lamps"] = [c for xy in P["lamps"] for c in xy]   # lampstands for the night view (e, n flattened; conjecture)

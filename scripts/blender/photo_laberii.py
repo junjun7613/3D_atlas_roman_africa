@@ -30,7 +30,7 @@ for k, mt in old.items():
     elif b in ("court",) or k in [s.name for o in bpy.data.objects if o.name == "gravel" for s in o.material_slots]: m = Mat("p_court"); c, ro, d = m.scan("gravel_floor_02", 1.3, None, (.27, .215, .145)); q, _, dq = m.scan("dry_ground_rocks", 1.6, None, (.36, .27, .17)); k2 = m.ramp(m.noise(.8, 8), .42, .62); new = m.done(m.mix(k2 * .7, c, q), .92, d * (1 - k2 * .5) + dq * k2, .012)
     elif b == "floor_mosaics": new = mosaic("p_floors", im)
     elif b == "floor_edge": new = plain("p_edge", (.40, .34, .26))
-    elif b in ("uthina_laberii_rural", "uthina_laberii_hunt", "uthina_ikarios", "rural", "hunt", "ikarios"): new = mosaic("p_" + k, im)
+    elif b in ("uthina_laberii_rural", "uthina_laberii_hunt", "uthina_ikarios", "rural", "sea", "hunt", "ikarios"): new = mosaic("p_" + k, im)
     elif b in ("signinum", "basin_mortar"): m = Mat("p_" + k); c, ro, d = m.scan("gravel_floor_02", .6, None, (.42, .25, .17)); new = m.done(m.weather(c, (), .7, .4, 0), .7, d, .004)
     elif b in ("water_deep", "water_clear"): new = water("p_" + k)
     elif any(s.material == mt for o in bpy.data.objects if o.name.startswith("curtain") and o.type == "MESH" for s in o.material_slots): new = CLOTH

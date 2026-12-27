@@ -419,6 +419,10 @@ def rows_(b, size, f, *a, **k):
     f(b, *fit(b, size), *a, **k)
 
 
+def sea_piece(s):
+    s = braid(s); sea(s, shoal(15, s[3], s[2], [(-1, .46, .5, 190, False, 0)], 4), True)
+
+
 def build():
     C.clear(skia.Color(*bytes.fromhex(CREAM[1:])))
     # the portico (no. 349): honeycomb in a braid; the east part repaved late, octagons and squares in a plain fillet
@@ -450,7 +454,7 @@ def build():
     q = px(639, 284, 720, 367); rect(*q, WHITE); band(q, 3, INK); s = px(655, 300, 718, 352); s = (s[0], s[1], x_end(BOX["7"]) - 8 - s[0], s[3])
     for i, p in enumerate([px(652, 287, 680, 297), px(692, 287, 714, 297), px(652, 355, 680, 365), px(692, 355, 714, 365), px(642, 298, 651, 321), px(642, 331, 651, 354)]):
         chase(p, i)
-    s = braid(s); sea(s, shoal(15, s[3], s[2], [(-1, .46, .5, 190, False, 0)], 4), True)
+    sea_piece(s)
     # 8 (356): panels under arches of laurel, in scales; 9 (357): two stars of eight lozenges
     b = braid(ins(BOX["8"], 14)); rect(*b, WHITE); x, y, w, h = b; a, c = w / 3, h / 5; clip(b)
     for j in range(5, -1, -1):
@@ -621,6 +625,12 @@ im = np.array(surf.makeImageSnapshot().convert(colorType=skia.kRGBA_8888_ColorTy
 im = im * (1 + .05 * g.normal(0, 1, (292, 372)))[yy, xx][..., None]; im[(np.mgrid[0:FH, 0:FW] % Q == 0).any(0)] *= .86
 im[BW * Q:BW * Q + IH, BW * Q:BW * Q + IW] = out
 cv2.imwrite(str(OUT / "rural.jpg"), cv2.cvtColor(np.uint8(np.clip(im, 0, 255)), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 86])
+
+# Room 7 (no. 355), the sea: the piece drawn in build(), alone, finer and only to the wall's face, for the bottom of the basin (laberii_plan.py: POOL)
+s = px(655, 300, 717, 352); FW, FH = round(s[2] * Q), round(s[3] * Q); surf = skia.Surface(FW, FH); C = surf.getCanvas(); C.scale(Q, Q); C.translate(-s[0], -s[1]); sea_piece(s)
+im = np.array(surf.makeImageSnapshot().convert(colorType=skia.kRGBA_8888_ColorType))[..., :3].copy(); yy, xx = np.mgrid[0:FH, 0:FW] // Q
+im = im * (1 + .05 * g.normal(0, 1, (FH // Q + 1, FW // Q + 1)))[yy, xx][..., None]; im[(np.mgrid[0:FH, 0:FW] % Q == 0).any(0)] *= .86
+cv2.imwrite(str(OUT / "sea.jpg"), cv2.cvtColor(np.uint8(np.clip(im, 0, 255)), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 86])
 
 # Room 33's great bay (no. 375): the hunt, 2.30 x 1.10 m, in its festoons
 SITE = photo("room33_site.jpg"); z = 2193 / 1800

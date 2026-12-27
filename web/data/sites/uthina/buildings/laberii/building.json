@@ -36,6 +36,7 @@
   "ikarios": "textures/ikarios.jpg",
   "hunt": "textures/hunt.jpg",
   "rural": "textures/rural.jpg",
+  "sea": "textures/sea.jpg",
   "photo": "photo/photo.json"
  },
  "maps": [
@@ -108,7 +109,8 @@
    "files": [
     "textures/floors.jpg",
     "textures/hunt.jpg",
-    "textures/rural.jpg"
+    "textures/rural.jpg",
+    "textures/sea.jpg"
    ],
    "licence": "CC BY-SA 4.0",
    "source": "E. Sadoux's plan, Daremberg-Saglio III-2, 1904, fig. 5249 (public domain); photographs from Wikimedia Commons: Tracey Hind (CC BY-SA 2.0), Ahmed Ben Yaghlene (CC BY-SA 3.0), Carole Raddato (CC BY-SA 2.0)"

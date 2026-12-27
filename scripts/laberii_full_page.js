@@ -180,12 +180,12 @@ for (const o of root.children) {
 if (doors === "open") for (const l of leaves) full.getObjectByName(l.o.name)?.quaternion.copy(l.q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), l.s * Math.PI / 2));
 if (parts.statue && !full.getObjectByName("statue")) full.add(copy(parts.statue, "statue"));
 const NAMES = { garden: ["gravel"], floor_mosaics: ["room33_border", "room33_ground", "room33_ikarios", "room33_hunt"] };
-for (const k of ["garden", "floor_mosaics", "room21_mosaic", "basin_floor"]) {
-  const c = copy(scene.getObjectByName(k)); c.userData.basis = k === "garden" || k === "basin_floor" ? "conjecture" : "find"; c.children.forEach((m, i) => { m.name ||= NAMES[k]?.[i] || `${k}_${i + 1}`; }); full.add(c);
+for (const k of ["garden", "floor_mosaics", "room21_mosaic", "room7_mosaic", "basin_floor"]) {
+  const c = copy(scene.getObjectByName(k)); c.userData.basis = k === "garden" || k === "basin_floor" || k === "room7_mosaic" ? "conjecture" : "find"; c.children.forEach((m, i) => { m.name ||= NAMES[k]?.[i] || `${k}_${i + 1}`; }); full.add(c);
 }
 {
   const clear = std({ color: 0x9fc0bf, transparent: true, opacity: 0.18, roughness: 0.05 }, "water_clear"), deep = std({ color: 0x6f9c98, transparent: true, opacity: 0.38, roughness: 0.04 }, "water_deep");
-  for (const [k, name, mat] of [["room21_water", "room21_water", clear], ["basin_water_live", "basin_water", deep]]) {
+  for (const [k, name, mat] of [["room21_water", "room21_water", clear], ["room7_water", "room7_water", clear], ["basin_water_live", "basin_water", deep]]) {
     const w = scene.getObjectByName(k), g = plainGeo(w.geometry).clone(), m = new THREE.Mesh(g, mat);
     g.deleteAttribute("uv"); g.applyMatrix4(w.matrixWorld); m.name = name; m.userData = { basis: "conjecture" }; full.add(m);
   }
