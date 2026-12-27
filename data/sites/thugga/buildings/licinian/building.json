@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "licinian",
+ "building": {
+  "id": "licinian",
+  "from": 200,
+  "name": "リキニウス浴場（アントニヌス浴場）",
+  "kind": "baths",
+  "plan_no": "15",
+  "wikidata": "Q9086160",
+  "osm": "way/204663410",
+  "date": "3世紀",
+  "desc": "3世紀の大浴場。長くガリエヌス帝の時代のリキニウス浴場と呼ばれてきたが、カラカッラの時代とする説もある。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

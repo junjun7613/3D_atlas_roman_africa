@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "venus",
+ "building": {
+  "id": "venus",
+  "name": "ウェヌスの家",
+  "kind": "house",
+  "osm": "way/204663419",
+  "desc": "「ウェヌスの家」と呼ばれる家で、モザイクの床がその場に残る。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

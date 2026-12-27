@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "quarters",
+ "building": {
+  "id": "quarters",
+  "name": "斜線の区域（住宅地区など）",
+  "kind": "quarter",
+  "plan_geom": "quarters",
+  "desc": "プワンソの図で斜線を引かれた区域。フォルムとリキニウス浴場の間、劇場の西、四季の家、アイン・ドゥーラなど。図に凡例がないため、何を表すかは推定（発掘された住宅地区などとみられる）。斜線の密度と向きから自動で抜き出した範囲。",
+  "src": [
+   "プワンソの図（Camps 1995）からの書き起こし"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "plan_geom": "Read off Poinssot's plan (Camps 1995), fitted to OSM: scripts/data/thugga_plan.json."
+ }
+}

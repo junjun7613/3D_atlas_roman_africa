@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "cyprien",
+ "building": {
+  "id": "cyprien",
+  "name": "聖キプリアヌスのバシリカ",
+  "kind": "church",
+  "wikidata": "Q2887144",
+  "osm": "way/26337237",
+  "desc": "ボルジュ・ジェディドの台地の海を見下ろす崖の上に建つ教会。258年に殉教したカルタゴ司教キプリアヌスに捧げられた教会とされる。全長81m、幅35.55m、7つの身廊の大きな建物で、4世紀末の前身の上に建ち、7世紀まで使われた。1915年にデラットル神父が発見した。",
+  "src": [
+   "fr.wikipedia « Basilique de Saint-Cyprien » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

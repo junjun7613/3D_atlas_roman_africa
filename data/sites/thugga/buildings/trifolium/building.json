@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "trifolium",
+ "building": {
+  "id": "trifolium",
+  "name": "トリフォリウムの家",
+  "kind": "house",
+  "plan_no": "18",
+  "wikidata": "Q9090018",
+  "osm": "way/204663418",
+  "desc": "これまでに発掘された中で最大の個人の邸宅。三葉形の部屋はおそらく食堂（トリクリニウム）。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

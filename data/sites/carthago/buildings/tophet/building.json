@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "tophet",
+ "building": {
+  "id": "tophet",
+  "name": "トフェト（タニトの聖域）",
+  "kind": "necropolis",
+  "wikidata": "Q3108571",
+  "osm": "way/131384754",
+  "desc": "港の近くの、女神タニトとバアル・ハモンの聖域で、同時に墓地でもあった場所。約6,000m²に2万の骨壺が層をなして埋められ、前8世紀から前146年まで約6世紀にわたって使われた。骨壺には3歳までの幼児の骨と小動物の骨が入っていた。子どもを生贄にしたのか、早く死んだ子を葬ったのかは、いまも議論が続いている。",
+  "src": [
+   "fr.wikipedia « Tophet de Carthage » (2026)"
+  ],
+  "findspot": "Tanitheiligtum"
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

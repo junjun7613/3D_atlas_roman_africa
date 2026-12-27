@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "neptune",
+ "building": {
+  "id": "neptune",
+  "name": "ネプトゥヌスの神殿と地下室",
+  "kind": "temple",
+  "plan_no": "27",
+  "osm": "way/204663429",
+  "desc": "OpenStreetMap の名前による（fr.wikipedia の記事にはネプトゥヌスの神殿の項目がない）。",
+  "src": [
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "seasons",
+ "building": {
+  "id": "seasons",
+  "name": "四季の家",
+  "kind": "house",
+  "plan_no": "24",
+  "wikidata": "Q34825998",
+  "osm": "way/204663420",
+  "desc": "セプティミウス・セウェルスの凱旋門の北西の家と、その隣の聖域（Wikidata）。",
+  "src": [
+   "Wikidata",
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

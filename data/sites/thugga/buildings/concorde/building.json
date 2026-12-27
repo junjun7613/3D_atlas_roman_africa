@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "concorde",
+ "building": {
+  "id": "concorde",
+  "name": "コンコルディアの神殿",
+  "kind": "temple",
+  "osm": "way/204663424",
+  "desc": "OpenStreetMap の名前による。",
+  "src": [
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

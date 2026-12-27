@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "bordj-djedid",
+ "building": {
+  "id": "bordj-djedid",
+  "name": "ボルジュ・ジェディドの貯水槽",
+  "kind": "water",
+  "osm": "way/131384752",
+  "desc": "アントニヌス浴場の上の丘にある貯水槽。長さ約150m、幅39mで、2万5千〜3万m³を蓄えた。ザグアンの水道が注ぐラ・マルガの貯水槽から地下の管で水を引き、急な斜面を利用して浴場に送った。",
+  "src": [
+   "fr.wikipedia « Thermes d'Antonin » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "necropolis",
+ "building": {
+  "id": "necropolis",
+  "name": "ポエニの墓地（デルメシュ）",
+  "kind": "necropolis",
+  "osm": "way/131384747",
+  "desc": "アントニヌス浴場の遺跡公園の中のポエニ時代の墓地。前5世紀まで使われ、のちにデルメシュの教会が上に建てられた。（輪郭は OpenStreetMap の « Punic Necropolises »）",
+  "src": [
+   "fr.wikipedia « Basilique de Dermech I » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "caelestis",
+ "building": {
+  "id": "caelestis",
+  "from": 222,
+  "name": "ユノ・カエレスティスの神殿",
+  "la": "Templum Caelestis",
+  "kind": "temple",
+  "plan_no": "10",
+  "wikidata": "Q5397577",
+  "osm": "way/96369380",
+  "date": "222–235年",
+  "desc": "セウェルス・アレクサンデル帝の時代（222–235年）に、クィントゥス・ガビニウス・ルフス・フェリクスが費用を出して建てた（銀像2体とあわせて3万5千セステルティウス）。図では半円形の囲いの中に立つ。神室は失われている。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ],
+  "findspot": "Caelestis"
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

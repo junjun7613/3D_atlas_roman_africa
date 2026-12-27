@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "pluto",
+ "building": {
+  "id": "pluto",
+  "name": "プルトンの神殿（とされる）",
+  "kind": "temple",
+  "plan_no": "23",
+  "wikidata": "Q9085753",
+  "osm": "way/96369434",
+  "desc": "セプティミウス・セウェルスの凱旋門の近く。中庭で見つかった胸像1体によるだけで、帰属は「とても不確か」とされる。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

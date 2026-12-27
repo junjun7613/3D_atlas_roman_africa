@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "ports",
+ "building": {
+  "id": "ports",
+  "name": "ポエニの港（円形港の中島）",
+  "kind": "port",
+  "wikidata": "Q2743152",
+  "osm": "way/131384794",
+  "date": "前2世紀（最後の姿）",
+  "desc": "サランボ地区の二つの潟（円形と長方形）が、ポエニ時代の港の跡。ユネスコの国際調査で、前2世紀のものと確かめられた。円形の港（約8ha）は軍港で、中島（アミラウテの島）に提督の館があったと考えられる。中島に約30、周りに135〜140の船台が見つかり、160〜170隻の軍船を収めることができた。長方形の港は商港。中島の小さな博物館に復元模型がある。",
+  "src": [
+   "fr.wikipedia « Ports puniques de Carthage » (2026)"
+  ],
+  "findspot": "Îlot de l'Amirauté"
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

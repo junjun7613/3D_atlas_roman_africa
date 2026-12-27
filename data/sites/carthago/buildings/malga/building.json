@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "malga",
+ "building": {
+  "id": "malga",
+  "name": "ラ・マルガの貯水槽",
+  "kind": "water",
+  "wikidata": "Q2974432",
+  "osm": "way/89090415",
+  "desc": "ローマ時代の貯水槽でも最大級で、最もよく残るものの一つ。127×102mの範囲に、長さ102m・幅7.4m・高さ7mのヴォールト天井の槽が15本並び、5万〜6万m³を蓄えた。はじめは雨水をためたが、131年からザグアンの水道の支線の水を受け、アントニヌス浴場などに送った。中世から20世紀まで住まいや家畜小屋に使われた。",
+  "src": [
+   "fr.wikipedia « Citernes de La Malga » (2026)"
+  ],
+  "findspot": "Großen? Zisternen"
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

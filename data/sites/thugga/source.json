@@ -1,0 +1,95 @@
+{
+ "format": 1,
+ "pleiades": "315223",
+ "title": "Thugga",
+ "title_ja": "トゥッガ（ドゥッガ）",
+ "center": [
+  9.2188,
+  36.4232
+ ],
+ "zoom": 15.6,
+ "box": [
+  36.415,
+  9.208,
+  36.43,
+  9.229
+ ],
+ "radius_km": 1.0,
+ "wikidata": [
+  "Q32378"
+ ],
+ "lire_place": "Thugga",
+ "osm_match": false,
+ "osm_skip": [
+  "way/204663468",
+  "way/204663411",
+  "way/204663413",
+  "way/96369500",
+  "way/204663407",
+  "way/204663477",
+  "way/204663434"
+ ],
+ "plan": "thugga_plan.json",
+ "survey": {
+  "file": "thugga_survey.geojson",
+  "near_m": 1500,
+  "cite": "Rus Africum – Thugga Survey（トレント大学・チュニジア国立遺産研究所、監修 M. de Vos Raaijmakers・R. Attoui）, https://rusafricum.org/en/thuggasurvey/, CC BY-SA 4.0"
+ },
+ "plan_cite": "Plan de Dougga à l'époque romaine, d'après Cl. Poinssot (G. Camps, « Dougga », Encyclopédie berbère 16, 1995, doi:10.4000/encyclopedieberbere.2210)",
+ "intro": "テブルスク（チュニジア北西部、ベジャ県）の近く、ハレド川の平野を見下ろす台地の斜面の町。ヌミディア名 TBGG で、前6世紀にさかのぼるとされ、ユネスコは「おそらく」ヌミディア王国の最初の都としている。前2世紀のアタバンの霊廟や、マシニッサの聖域が残る。205年にセプティミウス・セウェルスのもとで自治市（ムニキピウム）、261年にガリエヌスのもとで植民市になった。人口は多くて5,000人ほど。フォルムのまわりに神殿が集まり、劇場（3,500席）・浴場・貯水槽・凱旋門が残る。ビザンツ時代にフォルムの上に小さな砦が築かれた。保存の良さから1997年に世界遺産（75ha）。",
+ "intro_src": [
+  "fr.wikipedia « Dougga » (2026)",
+  "G. Camps « Dougga », Encyclopédie berbère 16 (1995)"
+ ],
+ "unlocated": [],
+ "buildings": [
+  "capitol",
+  "forum",
+  "rose",
+  "mercury",
+  "macellum",
+  "tellus",
+  "lacheb",
+  "piete",
+  "caelestis",
+  "saturn",
+  "minerva",
+  "pluto",
+  "neptune",
+  "victoires",
+  "liber",
+  "concorde",
+  "fortune",
+  "theatre",
+  "licinian",
+  "cyclops",
+  "aindoura",
+  "mizeb",
+  "hammam",
+  "doura-cisterns",
+  "arch-sept",
+  "arch-alex",
+  "mausoleum",
+  "victoria",
+  "circus",
+  "trifolium",
+  "ulysses",
+  "omnia",
+  "venus",
+  "seasons",
+  "gorgon",
+  "latrines",
+  "enceinte",
+  "quarters"
+ ],
+ "maps": [],
+ "notes": {
+  "box": "South, west, north, east (Overpass).",
+  "unlocated": "Known from the sources but without a recorded position: listed, not mapped.",
+  "osm_match": "False where the OSM ruins carry names: outlines are given explicitly (osm in building.json).",
+  "osm_skip": "OSM outlines of parks or enclosures that duplicate a monument, and modern buildings: not drawn as remains.",
+  "buildings.from": "In a building.json: the year it is shown from in look mode (its date, a reign's first year, a century's first quarter); buildings without stand with the Roman town.",
+  "plan": "Camps 1995's plan after Poinssot, read off in scripts/data/thugga_plan.json and fitted to OSM (plan_fit).",
+  "survey": "The Thugga Survey's sites round the town: web/data/thugga_survey.geojson, scripts/build_thugga_survey.py."
+ }
+}

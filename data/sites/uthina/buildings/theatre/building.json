@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "theatre",
+ "building": {
+  "id": "theatre",
+  "name": "劇場",
+  "la": "Theatrum",
+  "kind": "spectacle",
+  "wikidata": "Q42600765",
+  "desc": "町の東の劇場。輪郭の記録がないため、Wikidata に登録された位置を点で示す。",
+  "src": [
+   "Wikidata Q42600765"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

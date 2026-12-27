@@ -1,0 +1,25 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "enceinte",
+ "building": {
+  "id": "enceinte",
+  "name": "後期の市壁",
+  "kind": "defense",
+  "plan_no": "17・29",
+  "plan_geom": "wall",
+  "desc": "フォルムの北西の角から北へ登り、北の崖に沿って東へ回り、サトゥルヌスの神殿の脇から劇場へ下る市壁（図の17、塔29）。Camps によれば一部でヌミディアの城壁の線をなぞる。fr.wikipedia では、かつて「ヌミディアの城壁」とされたものも後期古代の防備とみなされている。",
+  "src": [
+   "Camps 1995",
+   "fr.wikipedia « Dougga » (2026)",
+   "プワンソの図（Camps 1995）からの書き起こし"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "plan_geom": "Read off Poinssot's plan (Camps 1995), fitted to OSM: scripts/data/thugga_plan.json."
+ }
+}

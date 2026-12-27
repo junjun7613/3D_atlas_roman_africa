@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "bridge",
+ "building": {
+  "id": "bridge",
+  "name": "三連アーチの橋",
+  "kind": "bridge",
+  "wikidata": "Q42600694",
+  "desc": "ミリアーヌ川の支流に架かる3つのアーチの橋（Wikidata の登録名による）。",
+  "src": [
+   "Wikidata Q42600694"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

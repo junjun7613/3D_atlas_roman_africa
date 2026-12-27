@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "saturn",
+ "building": {
+  "id": "saturn",
+  "from": 195,
+  "name": "サトゥルヌスの神殿",
+  "kind": "temple",
+  "plan_no": "26",
+  "wikidata": "Q11951246",
+  "osm": "way/96369519",
+  "date": "セプティミウス・セウェルス帝の時代",
+  "desc": "町の北東の端、崖の上の神殿。ルキウス・オクタウィウス・ウィクトル・ロスキアヌスの遺贈（少なくとも15万セステルティウス）で建てられ、より古いバアル・ハモンの聖域の上にある。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

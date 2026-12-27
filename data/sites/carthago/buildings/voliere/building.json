@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "voliere",
+ "building": {
+  "id": "voliere",
+  "name": "鳥小屋のヴィッラ",
+  "la": "Villa de la Volière",
+  "kind": "house",
+  "wikidata": "Q67195010",
+  "desc": "カルタゴで最もよく残るローマの邸宅で、1960年代に修復された。バラ色の大理石の柱の柱廊に囲まれた中庭の庭園に、木の葉の間に鳥を描いた「鳥小屋」のモザイクがあり、名の由来となった。北側に応接の間や家の祭壇、上の斜面に浴室と倉庫があった。",
+  "src": [
+   "fr.wikipedia « Colline de l'odéon et parc des villas romaines de Carthage » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

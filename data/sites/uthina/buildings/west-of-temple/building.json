@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "west-of-temple",
+ "building": {
+  "id": "west-of-temple",
+  "name": "神殿の西の遺構",
+  "kind": "ruin",
+  "wikidata": "Q42600851",
+  "desc": "カピトリウムの南西にある遺構。チュニジアの登録文化財の名称（Site situé à l'ouest du temple）のみが知られる。",
+  "src": [
+   "Wikidata Q42600851"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

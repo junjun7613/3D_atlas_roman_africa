@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "aindoura",
+ "building": {
+  "id": "aindoura",
+  "from": 180,
+  "name": "アイン・ドゥーラの浴場",
+  "kind": "baths",
+  "plan_no": "39",
+  "wikidata": "Q9086155",
+  "osm": [
+   "way/96369554",
+   "way/1083793327"
+  ],
+  "date": "2世紀末〜3世紀初め",
+  "desc": "モザイクの様式から2世紀末か3世紀初めのもので、4世紀にモザイクが改修された。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

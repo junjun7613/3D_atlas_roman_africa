@@ -1,0 +1,240 @@
+{
+ "format": 1,
+ "pleiades": "315247",
+ "title": "Uthina",
+ "title_ja": "ウティナ（オウドナ）",
+ "center": [
+  10.1735,
+  36.606
+ ],
+ "zoom": 16.2,
+ "box": [
+  36.598,
+  10.162,
+  36.613,
+  10.182
+ ],
+ "radius_km": 1.2,
+ "wikidata": [
+  "Q269424"
+ ],
+ "lire_place": "Uthina",
+ "intro": "チュニスの南約30km、ミリアーヌ川の左岸の丘の上に広がるローマ都市。アウグストゥスの時代に第13軍団ゲミナの退役兵の植民市（Colonia Iulia Pietas Tertiadecimanorum Uthina）となり、アントニヌス朝・セウェルス朝に最盛期を迎えた。238年、ゴルディアヌス1世の反乱の後にカペリアヌスの兵に荒らされた。19世紀末に一部が発掘され（ラベリイ家の邸宅のモザイクなど）、1993年に発掘が再開、1999年から遺跡公園として公開されている。",
+ "intro_src": [
+  "fr.wikipedia « Oudna » (2025)",
+  "en.wikipedia “Uthina”"
+ ],
+ "unlocated": [
+  {
+   "name": "広場（フォルム）",
+   "desc": "カピトリウムの正面に開いていた。広場の大貯水槽が広場と大浴場に水を送っていた。",
+   "src": [
+    "fr.wikipedia « Oudna » (2025)"
+   ],
+   "findspot": "Forum"
+  },
+  {
+   "name": "インドゥストリウスの家",
+   "desc": "約700m²。「インドゥストリウス」の銘のある、二人のニンフに挟まれたウェヌス・アナデュオメネのモザイク（バルド博物館）が出た。",
+   "src": [
+    "fr.wikipedia « Oudna » (2025)"
+   ]
+  },
+  {
+   "name": "漁をするクピドたちの浴場",
+   "desc": "発掘中。冷浴室の中央の浴槽に、小舟と網で漁をするクピドたちを描いたナイル風景のモザイクがある。",
+   "src": [
+    "fr.wikipedia « Oudna » (2025)"
+   ]
+  },
+  {
+   "name": "凱旋門・教会・貯水槽・円形闘技場の北の家",
+   "desc": "チュニジアの登録文化財（Wikidata）にあるが、座標の記録がない。",
+   "src": [
+    "Wikidata Q42600240, Q42600738, Q42600655, Q42600209"
+   ]
+  }
+ ],
+ "buildings": [
+  "capitolium",
+  "amphitheatre",
+  "thermae",
+  "laberii",
+  "laberii-baths",
+  "theatre",
+  "aqueduct",
+  "bridge",
+  "west-of-temple"
+ ],
+ "maps": [
+  {
+   "id": "driant",
+   "file": "maps/driant.png",
+   "title": "ウドナ遺跡平面図（大尉ドリアン実測）",
+   "cite": "Plan des ruines d'Oudna, relevé de M. le capitaine Driant. Atlas archéologique de la Tunisie au 1/50 000, feuille XXVIII « Oudna », planche annexe (E. Babelon, R. Cagnat, S. Reinach éd., Paris, 1892–1913)",
+   "scan": "Wikimedia Commons « Atlas archéologique de la Tunisie (v1).pdf » p. 84（パブリックドメイン）。テキストの巻は Digimom – Maison de l'Orient et de la Méditerranée, Lyon のスキャン",
+   "page_png": "atlas_v1_p084.png",
+   "frame": [
+    512,
+    540,
+    3720,
+    2608
+   ],
+   "how": "図の A（カピトリウム）・B（円形闘技場）・C（劇場）・O（橋）を Wikidata の位置に合わせた（回転・拡大縮小・平行移動の最小二乗）。19世紀末の略測図なので、建物の位置は数十m ずれることがある。",
+   "control": [
+    [
+     "A カピトリウム（図では「城塞」）",
+     [
+      2181,
+      1459
+     ],
+     [
+      10.172482,
+      36.604672
+     ]
+    ],
+    [
+     "B 円形闘技場",
+     [
+      2736,
+      1374
+     ],
+     [
+      10.169219,
+      36.608603
+     ]
+    ],
+    [
+     "C 劇場",
+     [
+      2319,
+      2143
+     ],
+     [
+      10.177304,
+      36.608496
+     ]
+    ],
+    [
+     "O 橋",
+     [
+      2629,
+      1129
+     ],
+     [
+      10.167823,
+      36.606379
+     ]
+    ]
+   ],
+   "scale_bar_m_per_px": 0.8658008658008658,
+   "legend": [
+    [
+     "A",
+     "城塞（52×27m、台の下に大広間が2層）。いまのカピトリウムの基壇"
+    ],
+    [
+     "B",
+     "円形闘技場（96×81m）"
+    ],
+    [
+     "C",
+     "劇場（直径40m）"
+    ],
+    [
+     "D",
+     "公共貯水槽（細長い槽が7つ並ぶ。サドゥー実測）"
+    ],
+    [
+     "E",
+     "大貯水槽の付属施設"
+    ],
+    [
+     "E'",
+     "貯水槽"
+    ],
+    [
+     "F",
+     "ローマの井戸"
+    ],
+    [
+     "G",
+     "水道の橋脚"
+    ],
+    [
+     "H",
+     "小貯水槽（65×23m）"
+    ],
+    [
+     "I",
+     "3つのアプスのある建物（バシリカ）"
+    ],
+    [
+     "J",
+     "用途不明の建物（門とアプス）"
+    ],
+    [
+     "K",
+     "円形の地下室のあるバシリカ"
+    ],
+    [
+     "L",
+     "凱旋門の脚柱"
+    ],
+    [
+     "M",
+     "モザイクのあるヴィッラ"
+    ],
+    [
+     "M'",
+     "別のヴィッラ（ラベリイ家の邸宅の位置に当たる）"
+    ],
+    [
+     "M''",
+     "別のヴィッラ"
+    ],
+    [
+     "N",
+     "バシリカ？"
+    ],
+    [
+     "O",
+     "橋"
+    ],
+    [
+     "P",
+     "ドルメン？"
+    ],
+    [
+     "Q",
+     "バシリカ"
+    ],
+    [
+     "R",
+     "よく残る小さな建物"
+    ],
+    [
+     "S",
+     "浴場？"
+    ],
+    [
+     "T",
+     "個人の貯水槽"
+    ],
+    [
+     "V",
+     "個人の浴場？"
+    ],
+    [
+     "X",
+     "井戸と貯水槽"
+    ]
+   ]
+  }
+ ],
+ "notes": {
+  "box": "South, west, north, east (Overpass).",
+  "unlocated": "Known from the sources but without a recorded position: listed, not mapped.",
+  "maps": "Old plans of the whole site; those of a building are in its building.json. The picture is cut from the scanned page kept in raw/sites/<site>/scans/<page_png> (frame, in page pixels), its paper made transparent. Its corners come from control points (page px → lon, lat: shift, turn, scale, to monuments whose places are known) or from place: a point of the plan put on a known spot, with the plan's up direction and its scale."
+ }
+}

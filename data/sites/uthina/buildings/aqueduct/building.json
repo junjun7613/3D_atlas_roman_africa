@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "aqueduct",
+ "building": {
+  "id": "aqueduct",
+  "name": "水道",
+  "la": "Aquaeductus",
+  "kind": "water",
+  "wikidata": "Q42600271",
+  "desc": "周辺の泉の水を集める、2本に分かれた数kmの水道。町の南の大貯水槽や、広場とこの大浴場に水を送る広場の大貯水槽に注いでいた。ここに示すのは Wikidata に登録された水道の遺構の位置。",
+  "src": [
+   "fr.wikipedia « Oudna » (2025)",
+   "Wikidata Q42600271"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

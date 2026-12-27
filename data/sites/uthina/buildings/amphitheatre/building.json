@@ -1,0 +1,55 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "amphitheatre",
+ "origin_lonlat": [
+  10.1692278,
+  36.6086147
+ ],
+ "axes": "glTF: metres; x east, y up, z south; the origin at origin_lonlat",
+ "building": {
+  "id": "amphitheatre",
+  "name": "円形闘技場",
+  "la": "Amphitheatrum",
+  "kind": "spectacle",
+  "wikidata": "Q13429354",
+  "osm": "relation/1399868",
+  "date": "ハドリアヌス帝の時代（117–138年）",
+  "desc": "町の北にある楕円形の闘技場。外形110（または113）×90m、闘技場の床（アレナ）は58×35m。観客席の下半分は地面を掘り込み、隣の丘の斜面にもたせかけて造られ、地上に出ているのはアーチのある上部だけ。長軸に沿う地下通路がアレナの下の部屋に通じる。収容は約1万5千〜1万6千人で、チュニジアではエル・ジェム、カルタゴに次ぐ規模。1993年からの発掘で修復された。最前列の欄干（ポディウム）には、座席の持ち主と思われる町の有力者の名が刻まれている（下の碑文）。",
+  "src": [
+   "fr.wikipedia « Oudna » (2025)",
+   "en.wikipedia “Uthina”"
+  ],
+  "findspot": "Amphitheater"
+ },
+ "files": {
+  "model": "model/amphitheatre.glb",
+  "scene": "scene.js",
+  "inscriptions": "inscriptions.json",
+  "map_view": "maps/view.jpg"
+ },
+ "maps": [],
+ "shared": [],
+ "licences": [
+  {
+   "files": [
+    "model/amphitheatre.glb",
+    "maps/",
+    "scene.js"
+   ],
+   "licence": null,
+   "source": "Roman West 3D Atlas, after photographs of the remains (listed in scene.js; not included) and the measures at https://www.inp2020.tn/en/2020/03/10/oudhna/"
+  },
+  {
+   "files": [
+    "inscriptions.json"
+   ],
+   "licence": null,
+   "source": "Texts: EDH, by way of LIRE v3.0 (CC BY 4.0, doi:10.5281/zenodo.8431452); translations and places: Roman West 3D Atlas"
+  }
+ ],
+ "notes": {
+  "building.model": "Hidden for now (the model is not good enough yet): not in building, so no page opens it. To show it again, add to building: \"model\": \"uthina_amphitheatre\", \"model_page\": \"monument.html\".",
+  "model/amphitheatre.glb": "After photographs of the remains: scripts/blender/uthina_amphitheatre.py."
+ }
+}

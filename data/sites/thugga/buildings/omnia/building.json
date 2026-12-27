@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "omnia",
+ "building": {
+  "id": "omnia",
+  "name": "「オムニア・ティビ・フェリキア」の家",
+  "kind": "house",
+  "osm": "way/204663415",
+  "desc": "家の名は「すべてがあなたに幸いあれ」の銘のモザイクのメダリオン（バルド博物館）による（fr.wikipedia はメダリオンの出土場所を記していない）。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "odeon",
+ "building": {
+  "id": "odeon",
+  "name": "オデオン（音楽堂）",
+  "la": "Odeum",
+  "kind": "spectacle",
+  "wikidata": "Q20101358",
+  "osm": "way/131384748",
+  "date": "3世紀",
+  "desc": "劇場の向かいに建つ屋根付きの音楽堂。斜面に頼らず全体を地上に組み、半円形の通路で客を通した。バラ色と緑の大理石とコリント式の柱頭で飾られていた。残るのは土台だけで、1900–1901年と1994–1999年に発掘された。テルトゥリアヌスは、建設のときに墓が見つかったことを伝えている。",
+  "src": [
+   "fr.wikipedia « Colline de l'odéon et parc des villas romaines de Carthage » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

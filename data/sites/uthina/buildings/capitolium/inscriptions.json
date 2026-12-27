@@ -1,0 +1,183 @@
+{
+ "about": "The inscriptions found on the Capitol, cut on statue bases set up at places supposed for them (scripts/blender/uthina_capitol.py builds the bases, web/monument.html cuts the letters). base: u, v (the model's axes), breadth, depth, height in m. lines: height of the letters (m) and text; [ ] is restored, — a gap. slab: breadth, height, thickness of a slab of its real size let into the base's front, its middle slab_at above the ground; without it the text fills the base's own field.",
+ "panels": [
+  {
+   "edh": "HD052461",
+   "title": "アエクイタス像の奉納",
+   "lines": [
+    [
+     0.03,
+     "C MARIVS C [F]"
+    ],
+    [
+     0.022,
+     "AEDILIS SIGNVM"
+    ],
+    [
+     0.018,
+     "AEQVITATIS SACRVM"
+    ],
+    [
+     0.014,
+     "DE SVA PEQVNIA EX D D"
+    ],
+    [
+     0.01,
+     "FACIVNDVM CVRAVIT"
+    ]
+   ],
+   "tr": "ガイウスの子ガイウス・マリウスが、造営官として、アエクイタス（公正の女神）の聖なる像を、都市参事会の決議により、自費で作らせた。",
+   "place": "大階段の左手前。出土したのは基壇。神殿より古い時代の銘なので、もとは別の場所にあったとも考えられる。上の像（アエクイタス）は残っていない。",
+   "made": "幅19×高さ22cm、厚さ3cm、文字3〜1cmの石板（EDH）。石板は実寸で、台座の正面にはめ込んだ。行ごとの文字の高さは、記録の範囲で割り振った推定。台座の大きさも推定。",
+   "base": [
+    -14.9,
+    -22.6,
+    0.7,
+    0.62,
+    1.62
+   ],
+   "slab": [
+    0.19,
+    0.22,
+    0.03
+   ],
+   "slab_at": 1.12
+  },
+  {
+   "edh": "HD052487",
+   "title": "セウェルス帝とカラカラ帝のための奉納",
+   "lines": [
+    [
+     0.065,
+     "[—] AVGVSTO [SAC]RV[M]"
+    ],
+    [
+     0.06,
+     "[PRO SAL IMP CAES L]"
+    ],
+    [
+     0.06,
+     "[SEPTIMI SEVER]I PII PERTINAC[IS AVG] A[RAB]"
+    ],
+    [
+     0.055,
+     "[ADIAB PARTH MAX PONT MAX TRIB P]OT VI"
+    ],
+    [
+     0.055,
+     "IMP XI COS [II P P PROCOS ET IMP CAES AVG F]"
+    ],
+    [
+     0.055,
+     "[M AVRELI ANTONINI PII AVG] PARTH"
+    ],
+    [
+     0.055,
+     "IMP II P[ROCOS —] C I F V [—]"
+    ],
+    [
+     0.05,
+     "[— I]NSTRVMENTA [—]"
+    ],
+    [
+     0.05,
+     "N CLIENTELL[—]CO[—]"
+    ],
+    [
+     0.05,
+     "DOMVS TVTOS [—]"
+    ],
+    [
+     0.05,
+     "COLONIA I[VLIA —]"
+    ],
+    [
+     0.05,
+     "CONSTAN[—]"
+    ],
+    [
+     0.05,
+     "[—]"
+    ],
+    [
+     0.05,
+     "FELIX [—]CI MEM[—]"
+    ],
+    [
+     0.05,
+     "D[E]DIT"
+    ]
+   ],
+   "tr": "……アウグストゥスに捧げる。皇帝ルキウス・セプティミウス・セウェルス（護民官職権6回目、最高司令官の歓呼11回）と、その子の皇帝マルクス・アウレリウス・アントニヌス（カラカラ）の安泰のために。植民市ウティナが……（後半は断片。「保護関係」「植民市ユリア……」「……が贈った」などの語が残る）",
+   "place": "大階段の右手前。出土したのはカピトリウム（場所の詳しい記録なし）。二人の皇帝のための銘なので、像を二つ載せられる幅の台座とした。",
+   "made": "残っているのは断片（62×30cm、厚さ5cm、文字6.5〜5cm。EDH）。文字の高さは記録どおり、幅は推定。台座と碑面の大きさは、文字の大きさと補った本文から推定。行の分け方は EDCS に従い、EDH とは違う。後半の断片が続く位置は不明。",
+   "base": [
+    16.1,
+    -22.8,
+    2.2,
+    1.0,
+    2.25
+   ]
+  },
+  {
+   "edh": "HD052462",
+   "title": "セウェルス帝の安泰を願う奉納",
+   "lines": [
+    [
+     0.065,
+     "[P]RO S[AL]VTE [IMP CAES L SEPTIMI SEVERI PERTINACIS AVG] ARAB"
+    ],
+    [
+     0.065,
+     "ADIAB PART MAX [—] P P [—]"
+    ],
+    [
+     0.065,
+     "[— — —]"
+    ]
+   ],
+   "tr": "皇帝ルキウス・セプティミウス・セウェルス・ペルティナクス・アウグストゥス、アラビア・アディアベネ・パルティアの大征服者、……国父の安泰のために……",
+   "place": "大階段の左手前、アエクイタスの台座の隣。出土したのはカピトリウム（場所の詳しい記録なし）。",
+   "made": "残っているのは断片（30×21cm、厚さ2cm、文字6.5cm。EDH）。文字の高さと行の分け方は記録どおり、文字の幅は推定（断片の幅30cmとの関係は不明）。台座と碑面の大きさは推定。3行目以下は失われている。読めない小さな断片2つの文字は省いた。",
+   "base": [
+    -18.4,
+    -22.8,
+    2.4,
+    1.0,
+    1.5
+   ]
+  }
+ ],
+ "models": [
+  [
+   "トゥッガ（ドゥッガ）",
+   "Bernard Gagnon",
+   "CC BY-SA 3.0",
+   "https://commons.wikimedia.org/wiki/File:Dougga_04.jpg"
+  ],
+  [
+   "トゥッガ（ドゥッガ）",
+   "Davide Mauro",
+   "CC BY-SA 4.0",
+   "https://commons.wikimedia.org/wiki/File:Divus_Vespasianus.jpg"
+  ],
+  [
+   "トゥブルボ・マユス",
+   "Ghabara",
+   "CC BY-SA 4.0",
+   "https://commons.wikimedia.org/wiki/File:Theburbo_majus_69.jpg"
+  ],
+  [
+   "ギグティス",
+   "TatooineTN",
+   "CC0",
+   "https://commons.wikimedia.org/wiki/File:La_ville_antique_de_Gigthis,_en_Tunisie_27.jpg"
+  ],
+  [
+   "マクタル",
+   "Pradigue",
+   "CC BY 3.0",
+   "https://commons.wikimedia.org/wiki/File:Makthar_mus%C3%A9e_bases_statues,_cippe_de_Beccut_au_milieu.jpg"
+  ]
+ ]
+}

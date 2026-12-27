@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "bir-messaouda",
+ "building": {
+  "id": "bir-messaouda",
+  "name": "ビル・メスウダ",
+  "kind": "quarter",
+  "wikidata": "Q65944715",
+  "osm": "way/93164404",
+  "desc": "ビュルサの丘の東の発掘地（輪郭は OpenStreetMap の « Bir Massouda »）。",
+  "src": [
+   "OpenStreetMap",
+   "Wikidata"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

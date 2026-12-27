@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "arch-sept",
+ "building": {
+  "id": "arch-sept",
+  "from": 205,
+  "name": "セプティミウス・セウェルスの凱旋門",
+  "kind": "public",
+  "plan_no": "22",
+  "wikidata": "Q2091585",
+  "osm": "way/96369415",
+  "date": "205年",
+  "desc": "町が自治市になった205年に建てられた。傷みが激しい。町の南東、リビア・ポエニの霊廟の近く。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "theatre",
+ "building": {
+  "id": "theatre",
+  "name": "劇場",
+  "la": "Theatrum",
+  "kind": "spectacle",
+  "wikidata": "Q18008299",
+  "osm": "way/93164511",
+  "date": "2世紀",
+  "desc": "オデオンの丘の斜面を利用し、ヴォールトの上に客席を載せた劇場。テルトゥリアヌスやアプレイウスが大理石の客席や舞台の列柱の豪華さを書き残す。4世紀の修理を記す碑文の断片が出た。1904年に掘り出され、いまの客席はほとんどが1967年からのカルタゴ国際フェスティバルのための復元。神々や人物の像が多く出て（「劇場のアポロン」など）、バルド博物館にある。",
+  "src": [
+   "fr.wikipedia « Colline de l'odéon et parc des villas romaines de Carthage » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

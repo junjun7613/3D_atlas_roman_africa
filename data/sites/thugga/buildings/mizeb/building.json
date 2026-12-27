@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "mizeb",
+ "building": {
+  "id": "mizeb",
+  "name": "アイン・ミゼブの貯水槽",
+  "kind": "water",
+  "plan_no": "33",
+  "wikidata": "Q33996682",
+  "osm": "way/96369481",
+  "desc": "8つのヴォールトの貯水室、約9,000m³。ミネルウァの神殿の近く。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)",
+   "Camps 1995"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

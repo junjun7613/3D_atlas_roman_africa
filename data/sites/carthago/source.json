@@ -1,0 +1,120 @@
+{
+ "format": 1,
+ "pleiades": "314921",
+ "title": "Carthago",
+ "title_ja": "カルタゴ",
+ "center": [
+  10.326,
+  36.853
+ ],
+ "zoom": 14.6,
+ "box": [
+  36.834,
+  10.298,
+  36.868,
+  10.342
+ ],
+ "radius_km": 2.6,
+ "wikidata": [
+  "Q6343",
+  "Q52284968"
+ ],
+ "lire_place": "Carthago",
+ "drc": "drc",
+ "drc_match": {
+  "byrsa": "^(Foundation pillars|Foundational apses|Byrsa platform edge|Apses, |Portico|Porticos|Porticoes|Temple$|Antonine basilica|Building, possible basilica|Staircase areas|Arch$|Large building|\\\"Vandal Palace\\\"|Byzantine Complex)",
+  "antonine-baths": "^(Baths of Antoninus|Byzantine Baths)",
+  "dermech": "^Dermech (I |Basilica|IV)",
+  "asterius": "^Chapel of Asterius",
+  "bordj-djedid": "^Bordj Djedid Cisterns",
+  "theatre": "^theatre - ",
+  "odeon": "^Odeon",
+  "villas": "^House of the (Rotonda|Basilica|Cryptoporticus)",
+  "voliere": "^House of the Aviary",
+  "monument-circulaire": "^Circular Monument",
+  "colonnes": "^Monument of Columns",
+  "damous": "^Damous-el-Karita",
+  "cyprien": "^Basilica of \\\"Saint Cyprian\\\"",
+  "majorum": "^Basilica Maiorum",
+  "malga": "^La Malga cisterns, large",
+  "aqueduct": "^(Zaghouan Aqueduct|aqueduct branch|castellum aquae)",
+  "amphitheatre": "^amphitheater - ",
+  "magon": "^(insula homes and workshops|insulae - late Roman additions)",
+  "didon": "Rue Ibn Chabaat",
+  "bir-messaouda": "^(insula house I|Bir Messaouda Basilica)",
+  "ports": "(Amirauté|Ilot d'Amirauté|Circular Harbor)",
+  "tophet": "(Temple of Saturn\\?|temple of Venus\\?|temple of Caelestis\\?)"
+ },
+ "intro": "チュニス湾に突き出た岬の上の都市。前9世紀末（伝承では前814年）にテュロスのフェニキア人が建てたカルト・ハダシュト（「新しい町」）が起源で、地中海西部の海上交易を握ったが、前146年にローマに滅ぼされた。ユリウス・カエサルが廃墟の上に植民市（Colonia Iulia Carthago）を建て、アウグストゥスの時代からアフリカ・プロコンスラリス州の州都として、ローマ領アフリカで最大の都市になった。439年にヴァンダル人の王国の都となり、ビザンツ帝国の支配を経て698年にアラブ軍に占領された。遺跡は1979年から世界遺産。いまは高級住宅地と大統領官邸の間に、ローマ時代の遺構を中心に、ポエニ時代の遺構が点在する。",
+ "intro_src": [
+  "fr.wikipedia « Carthage » (2026)",
+  "fr.wikipedia « Byrsa » (2026)"
+ ],
+ "osm_match": false,
+ "osm_skip": [
+  "way/26335647",
+  "way/93164193",
+  "way/131384749",
+  "way/131384756",
+  "way/131384746",
+  "way/26336926",
+  "way/26319180",
+  "way/1234356995",
+  "way/537502711"
+ ],
+ "unlocated": [
+  {
+   "name": "スコルピアヌスの浴場",
+   "desc": "EDH の出土地の記録にある浴場（Thermen des Scorpianus）。位置は分からない。",
+   "src": [
+    "EDH"
+   ],
+   "findspot": "Scorpianus"
+  },
+  {
+   "name": "クッバ・ベント・エル・レイ",
+   "desc": "EDH の出土地の記録にある遺構（Koubba bent-el-Rey）。4世紀の層から転用材として出た。",
+   "src": [
+    "EDH"
+   ],
+   "findspot": "Koubba"
+  }
+ ],
+ "buildings": [
+  "byrsa",
+  "hannibal",
+  "antonine-baths",
+  "dermech",
+  "asterius",
+  "necropolis",
+  "bordj-djedid",
+  "theatre",
+  "odeon",
+  "villas",
+  "voliere",
+  "monument-circulaire",
+  "colonnes",
+  "damous",
+  "cyprien",
+  "majorum",
+  "bir-ftouha",
+  "malga",
+  "aqueduct",
+  "amphitheatre",
+  "circus",
+  "magon",
+  "didon",
+  "bir-messaouda",
+  "ports",
+  "tophet"
+ ],
+ "maps": [],
+ "notes": {
+  "box": "South, west, north, east (Overpass).",
+  "unlocated": "Known from the sources but without a recorded position: listed, not mapped.",
+  "osm_match": "False where the OSM ruins carry names: outlines are given explicitly (osm in building.json).",
+  "osm_skip": "OSM outlines of parks or enclosures that duplicate a monument, and modern buildings: not drawn as remains.",
+  "drc": "raw/sites/carthago/drc: the Digital Roman Carthage layers (build_sites.py, DRC).",
+  "drc_match": "The structures of Digital Roman Carthage that are (parts or phases of) a building of the list: building, name regex."
+ }
+}

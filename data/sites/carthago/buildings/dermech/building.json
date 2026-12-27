@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "dermech",
+ "building": {
+  "id": "dermech",
+  "name": "デルメシュ第1バシリカ",
+  "kind": "church",
+  "wikidata": "Q141285001",
+  "desc": "アントニヌス浴場の遺跡公園の中の教会で、カルタゴで最もよく残る教会の一つ。前5世紀まで使われたポエニの墓地の上に建つ。北と西にキリスト教徒の墓地があり、ゴークレールが100以上の墓を掘った。",
+  "src": [
+   "fr.wikipedia « Basilique de Dermech I » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

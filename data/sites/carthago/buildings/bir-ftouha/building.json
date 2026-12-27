@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "bir-ftouha",
+ "building": {
+  "id": "bir-ftouha",
+  "name": "ビル・フトゥーハのバシリカ",
+  "kind": "church",
+  "osm": "way/131384744",
+  "desc": "町の北西の外れの教会の遺跡（輪郭は OpenStreetMap の « Basilique Bir Ftouha »）。円の組紐に鳥を描いたモザイクがここから出ている（下の出土物）。",
+  "src": [
+   "OpenStreetMap",
+   "Wikidata Q138496150"
+  ],
+  "finds": {
+   "Q138496150": "遺跡（Wikidata の名称による）"
+  }
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

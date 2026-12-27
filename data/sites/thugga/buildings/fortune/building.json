@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "fortune",
+ "building": {
+  "id": "fortune",
+  "name": "フォルトゥナの神殿",
+  "kind": "temple",
+  "osm": "way/204663425",
+  "desc": "OpenStreetMap の名前による。",
+  "src": [
+   "OpenStreetMap"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

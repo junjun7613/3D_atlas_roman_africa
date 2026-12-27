@@ -1,0 +1,25 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "villas",
+ "building": {
+  "id": "villas",
+  "name": "ローマのヴィッラ（住宅街）",
+  "kind": "house",
+  "wikidata": "Q2983443",
+  "osm": [
+   "way/131384755",
+   "way/131384757",
+   "way/131384758"
+  ],
+  "date": "2世紀",
+  "desc": "2世紀の大火の後に整備された高級住宅街。35×141mの街区が直交する道で区切られ、斜面に段をつけて家が並ぶ。道に面した下の階に店、上の階に住まいがあった。いまは遺跡公園として公開され、近くで見つかった「馬のモザイク」もここに移されている。",
+  "src": [
+   "fr.wikipedia « Colline de l'odéon et parc des villas romaines de Carthage » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

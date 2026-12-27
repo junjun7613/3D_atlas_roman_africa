@@ -1546,7 +1546,7 @@ function inscrNearHtml(id) {
 }
 
 let selected = null;
-// Places with a city detail map (site.html, data/sites/<key>.json from scripts/build_sites.py), by Pleiades id.
+// Places with a city detail map (site.html, data/sites/<key>/site.json from scripts/build_sites.py), by Pleiades id.
 const SITE_PAGES = { "315247": "uthina", "314921": "carthago", "315223": "thugga" };
 function select(id, zoom) {
   highlightRegion(null);
@@ -4325,7 +4325,7 @@ function clearCarthage(o, ex, ez) {
   }
   o.cleared = now; H.instanceMatrix.needsUpdate = R.instanceMatrix.needsUpdate = true;
 }
-// Roman Thugga (Dougga), from its city detail map (data/sites/thugga.json): each building on its OpenStreetMap
+// Roman Thugga (Dougga), from its city detail map (data/sites/thugga/site.json): each building on its OpenStreetMap
 // outline, built up by kind — temples a podium on the whole outline, a cella and a gable roof within it; baths,
 // cisterns and arches solid; the market and the church walled, the forum and squares paved; the mausoleum a
 // tower under a pyramid — and shown from its year ("from") when a year is chosen. Houses on lots within the
@@ -4333,7 +4333,7 @@ function clearCarthage(o, ex, ez) {
 // the late wall along the plan's line, with towers, from WALL_FROM (late antique: the year is an assumption).
 // The theatre keeps its own model. Shown with the site models from 46 BCE (the province of Africa Nova); then
 // the generic models of the town and of the monuments drawn here are left out.
-const THUGGA = { url: "data/sites/thugga.json", c: [9.2188, 36.4232], from: -46, WALL_FROM: 400, LOT: 15,
+const THUGGA = { url: "data/sites/thugga/site.json", c: [9.2188, 36.4232], from: -46, WALL_FROM: 400, LOT: 15,
   hide: ["315223", "975871574", "72453468", "119729285", "763712748", "288984567", "178030496"], keep: ["theatre"] };
 const thuggaData = () => (thuggaData.p ??= fetch(THUGGA.url).then(r => r.json()));
 const thuggaWanted = () => { const y = tripYear(); return y == null || y >= THUGGA.from; };
@@ -4635,7 +4635,7 @@ function siteTop(id) {
 // The walls of the excavated buildings, cisterns and harbour works (not the aqueduct's line, not the structures
 // placed on limited evidence) also stand as low courses of stone (WALL_H high, WALL_T thick) within WALL_R of the
 // eye: only their plans are known, not how high they stood.
-const CITY = { url: "data/sites/carthago_drc.json", c: [10.326, 36.853], NEAR: 7000, MPP: 1.2, STREET: 9, WALL: 1.2,
+const CITY = { url: "data/sites/carthago/maps/drc.json", c: [10.326, 36.853], NEAR: 7000, MPP: 1.2, STREET: 9, WALL: 1.2,
   WALL_H: 0.7, WALL_T: 0.6, WALL_R: 350, WALL_MOVE: 40, WALL_MAX: 40000 };
 const NEAR = { R: 2100, FADE: 700, HN: 401, HSTEP: 13, MASK: 1536, P: 2048, EYE_MAX: 80, LIFT: 0.25,
   RECENTRE: [150, 350], LEAD: 250, SEA_R: 30000, SEA_SPAN: 32000, SEA_MASK: 2048, SEA_HN: 257, SEA_RECENTRE: 4000, DETAIL_IN: [6, 25], SHRUB_R: 320, STONE_R: 90, REPLANT: 30, SLICE: 4000 };

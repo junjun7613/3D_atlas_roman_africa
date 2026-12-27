@@ -1,0 +1,61 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "laberii-baths",
+ "building": {
+  "id": "laberii-baths",
+  "name": "ラベリイ家の浴場",
+  "la": "Thermae Laberiorum",
+  "kind": "baths",
+  "wikidata": "Q42600313",
+  "desc": "ラベリイ家の邸宅の南にある浴場（Wikidata の登録名による）。",
+  "src": [
+   "Wikidata Q42600313"
+  ]
+ },
+ "files": {},
+ "maps": [
+  {
+   "id": "laberii-baths",
+   "file": "maps/plan.png",
+   "building": "laberii-baths",
+   "title": "ラベリイ家の浴場の平面図（サドゥー作図、ゴークレール 1896）",
+   "cite": "Thermes des Laberii à Uthina, dessin de M. E. Sadoux. P. Gauckler, « Le domaine des Laberii à Uthina », Monuments et mémoires de la Fondation Eugène Piot 3, 1896, fig. 11 (p. 216). doi:10.3406/piot.1896.1756",
+   "scan": "HathiTrust（ヴァージニア大学所蔵本、Google によるデジタル化、パブリックドメイン）https://hdl.handle.net/2027/uva.x002130217",
+   "page_png": "hathi_p216.png",
+   "frame": [
+    344,
+    213,
+    1047,
+    1381
+   ],
+   "place": {
+    "at_px": [
+     733.3,
+     803.8
+    ],
+    "lonlat": [
+     10.1726942,
+     36.6076689
+    ],
+    "up_bearing": 312.9,
+    "px_per_m": 27.92
+   },
+   "how": "図の縮尺（10m の目盛り）と方位記号（当時の磁北。偏角約12°西として補正）で、建物の中心を OpenStreetMap の浴場の輪郭の中心に合わせた。補正した向きは輪郭の長辺の向き（313°）と一致する。",
+   "legend": []
+  }
+ ],
+ "shared": [],
+ "licences": [
+  {
+   "files": [
+    "maps/plan.png"
+   ],
+   "licence": "Public domain",
+   "source": "Thermes des Laberii à Uthina, dessin de M. E. Sadoux. P. Gauckler, « Le domaine des Laberii à Uthina », Monuments et mémoires de la Fondation Eugène Piot 3, 1896, fig. 11 (p. 216). doi:10.3406/piot.1896.1756。HathiTrust（ヴァージニア大学所蔵本、Google によるデジタル化、パブリックドメイン）https://hdl.handle.net/2027/uva.x002130217"
+  }
+ ],
+ "notes": {
+  "maps.place": "Scale bar: 10 m = 279 px. The plan's north arrow points 36.6° right of the page's top; with the magnetic declination of about 12° W in 1896 the top points to 313°, the long walls of the OSM outline."
+ }
+}

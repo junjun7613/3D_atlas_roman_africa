@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "asterius",
+ "building": {
+  "id": "asterius",
+  "name": "アステリウスの礼拝堂",
+  "kind": "church",
+  "wikidata": "Q89482378",
+  "date": "5–6世紀",
+  "desc": "モザイクで飾られた小さな地下の礼拝堂。典礼と埋葬の両方に使われたと考えられる。もとはサント・モニクの丘（サイダ）にあったが、1950年代の発掘の後、モザイクを守るためにアントニヌス浴場の遺跡公園に移された。",
+  "src": [
+   "fr.wikipedia « Chapelle d'Astérius » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

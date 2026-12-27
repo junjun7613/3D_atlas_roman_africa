@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "site": "carthago",
+ "id": "didon",
+ "building": {
+  "id": "didon",
+  "name": "ディドン地区",
+  "kind": "quarter",
+  "wikidata": "Q56304411",
+  "desc": "1980年代から発掘されたポエニ時代の町の一角。遺跡公園として公開され、小さな展示室がある。",
+  "src": [
+   "fr.wikipedia « Quartier Didon » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}

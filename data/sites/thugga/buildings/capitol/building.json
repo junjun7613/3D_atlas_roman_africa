@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "site": "thugga",
+ "id": "capitol",
+ "building": {
+  "id": "capitol",
+  "from": 166,
+  "name": "カピトリウム",
+  "la": "Capitolium",
+  "kind": "temple",
+  "plan_no": "7",
+  "wikidata": "Q11680511",
+  "osm": "way/96369465",
+  "date": "166–167年ごろ",
+  "desc": "ユピテル・ユノ・ミネルウァのカピトリウムの三神の神殿。マルクス・アウレリウスとルキウス・ウェルスの安泰を祈る奉献があり、166–167年ごろに完成したとみられる。",
+  "src": [
+   "fr.wikipedia « Dougga » (2026)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": []
+}
