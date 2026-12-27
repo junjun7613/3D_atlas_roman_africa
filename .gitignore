@@ -2,6 +2,9 @@
 # Papers (copyrighted; cited in README) and downloaded source data (scripts/fetch_data.sh fetches it again)
 refs/
 raw/
+# Literature beside the sites' data: only the list goes in by itself; a file that may be published, by git add -f
+web/data/sites/**/literature/*
+!web/data/sites/**/literature/literature.json
 # Film: dependencies, caches, rendered videos and synthesized narration (all made again by the scripts)
 film/node_modules/
 film/out/

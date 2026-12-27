@@ -14,6 +14,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import site_records
+
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 DATA = WEB / "data/sites"
@@ -36,6 +38,7 @@ def main():
     if not (DATA / site / "site.json").exists():
         raise SystemExit(f"no site {site}: {', '.join(sorted(p.parent.name for p in DATA.glob('*/site.json')))}")
     S = json.loads((DATA / site / "site.json").read_text())
+    site_records.fill(site, S)   # (stops where a file has no right to be given away)
     if bid and bid not in [b["id"] for b in S["buildings"]]:
         raise SystemExit(f"no building {bid} in {site}: {', '.join(b['id'] for b in S['buildings'])}")
     if bid:
@@ -82,6 +85,13 @@ def main():
             lines.append(f"- {'' if bid else bd['building']['name'] + '：'}{files}：{l['licence'] or '利用条件は未指定（作成者に確認）'} — {l['source']}")
             if not l["licence"]:
                 unstated.append(f"{i}: {files}")
+    held = [*([] if bid else [S]), *S["buildings"]]
+    for p in (p for x in held for p in x.get("site_photos", [])):
+        lines.append(f"- {Path(p['file']).relative_to('sites/' + site)}：{p['license']} — 現地の写真、撮影 {p.get('credit') or p['by']}")
+    for i in (i for x in held for i in x.get("literature", []) if i.get("file")):
+        lines.append(f"- {Path(i['file']).relative_to('sites/' + site)}：{i['rights']}（{i['rights_note']}） — {i['cite']}")
+    lit = list(dict.fromkeys(i["cite"] + (f". doi:{i['doi']}" if i.get("doi") else "") for x in held for i in x.get("literature", [])))
+    lines += ["", "関連文献"] + [f"- {c}" for c in lit] if lit else []
     lines += ["", "データの出典"] + [f"- {s}" for s in dict.fromkeys([*(one["src"] if bid else []), *S["sources"]])]
 
     out = ROOT / "exports" / f"{site}{'_' + bid if bid else ''}.zip"

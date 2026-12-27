@@ -12,12 +12,15 @@
 //   PHOTO.compassNow()           from another tap: the compass (iOS asks for it) → the heading now
 //   PHOTO.prepare(file)          → { full, thumb (Blobs), url, w, h, exif: { at, heading, taken } }
 //   PHOTO.send(file, op, prep)   upload, then propose; offline → queued. → "sent" | "queued"
-//   PHOTO.collect(ops)           the photos the operations describe, corrections applied
+//   PHOTO.collect(ops, kept)     the photos the operations describe and those in the folders (PHOTO.kept), corrections applied
 //   PHOTO.card(p), PHOTO.form(el, …)
 const PHOTO = {
   pos: null, heading: null, _watch: null,
   LICENSES: ["CC BY 4.0", "CC BY-SA 4.0", "CC0 1.0"],
-  url(id, thumb = false) { return `${EDIT.api}/photo/${id}${thumb ? "_t" : ""}.jpg`; },
+  // (from the folder where it has been taken over there — p.file — else from the edit service)
+  url(p, thumb = false) { return p.file ? `data/${thumb ? p.file.replace(/\.jpg$/, "_t.jpg") : p.file}` : `${EDIT.api}/photo/${p.id}${thumb ? "_t" : ""}.jpg`; },
+  // the photos in the folders of the site and its buildings (site-photos/, by way of site.json)
+  kept(S) { return [...(S.site_photos || []), ...S.buildings.flatMap(b => b.site_photos || [])]; },
 
   button(attrs = "") {
     return `<label class="edit-btn photo-pick" ${attrs}>＋ 現地の写真を加える<input type="file" accept="image/*" class="photo-file"></label>`;
@@ -149,7 +152,7 @@ const PHOTO = {
 
   // --- taking a photo away (any editor; its files deleted by the service at once)
   async remove(file, p) {
-    if (!confirm(`この写真を消します。写真のファイルもすぐに消え、元に戻せません。よいですか？\n\n${p.caption || ""}`)) return false;
+    if (!confirm(`この写真を消します。${p.file ? "サイトのデータに入った写しは、承認のあとの更新で消えます（変更の履歴には残ります）" : "写真のファイルもすぐに消え、元に戻せません"}。よいですか？\n\n${p.caption || ""}`)) return false;
     const why = prompt("消す理由（任意。記録に残ります）", "") ?? null; if (why === null) return false;
     await EDIT.propose(file, { kind: "photo.set", photo: p.id, set: { removed: true }, src: `写真の削除（${EDIT.me?.login || ""}）`, ...(why.trim() ? { note: why.trim() } : {}) });
     return true;
@@ -160,10 +163,10 @@ const PHOTO = {
   marksToggle(n) { return `<label class="row photo-marks"><input type="checkbox" data-photo-marks ${this.marks ? "checked" : ""}> カメラの印を表示${n != null ? `（${n}枚）` : ""}</label>`; },
 
   // --- the photos the operations describe
-  collect(ops) {
-    const by = new Map();
+  collect(ops, kept = []) {
+    const by = new Map(kept.map(p => [p.id, { ...p, edits: [] }]));
     for (const op of ops || []) {
-      if (op.kind === "photo.add") by.set(op.photo, { id: op.photo, by: op.by, on: op.at, src: op.src, ...op.set, edits: [op] });
+      if (op.kind === "photo.add") by.set(op.photo, { ...by.get(op.photo), id: op.photo, by: op.by, on: op.at, src: op.src, ...op.set, edits: [op] });
       else if (op.kind === "photo.set" && by.has(op.photo)) { const p = by.get(op.photo); Object.assign(p, op.set); p.edits.push(op); }
     }
     return [...by.values()].filter(p => !p.removed && p.at);
@@ -171,7 +174,7 @@ const PHOTO = {
   dir(h) { return h == null ? "" : `${["北", "北東", "東", "南東", "南", "南西", "西", "北西"][Math.round(h / 45) % 8]}（${Math.round(h)}°）`; },
   card(p, { actions = "" } = {}) {
     const lic = { "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/deed.ja", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/deed.ja", "CC0 1.0": "https://creativecommons.org/publicdomain/zero/1.0/deed.ja" }[p.license];
-    return `<figure class="photo-card"><a href="${this.url(p.id)}" target="_blank" rel="noopener"><img src="${this.url(p.id, true)}" alt="${esc(p.caption || "現地の写真")}" loading="lazy" onerror="this.replaceWith('（写真のファイルは消されています）')"></a>
+    return `<figure class="photo-card"><a href="${this.url(p)}" target="_blank" rel="noopener"><img src="${this.url(p, true)}" alt="${esc(p.caption || "現地の写真")}" loading="lazy" onerror="this.replaceWith('（写真のファイルは消されています）')"></a>
       <figcaption>${p.caption ? `<b>${esc(p.caption)}</b><br>` : ""}撮影：${esc(p.credit || p.by)}${p.taken ? `（${esc(p.taken.slice(0, 10))}）` : ""} · ${lic ? `<a href="${lic}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license || "")}<br>
       <span class="photo-meta">位置：${p.at.map(n => (+n).toFixed(6)).reverse().join(", ")}${p.place === "gps" && p.acc ? `（GPS、誤差 約${Math.round(p.acc)}m）` : p.place === "exif" ? "（写真の位置情報）" : "（地図かモデルで指定）"}${p.heading != null ? ` · 向き：${this.dir(p.heading)}` : ""}</span>
       ${EDIT.credit(p.edits)}${actions}</figcaption></figure>`;
@@ -187,7 +190,7 @@ const PHOTO = {
     }
     const heading0 = p.heading ?? (prep ? prep.exif.heading ?? (prep.fresh ? this.heading : null) : null);
     el.innerHTML = `<form class="edit-form photo-form"><h3>${prep ? "現地の写真を加える" : "写真の位置・説明を直す"}</h3>
-      ${prep ? `<img class="photo-prev" src="${prep.url}" alt="">` : `<img class="photo-prev" src="${this.url(p.id, true)}" alt="">`}
+      ${prep ? `<img class="photo-prev" src="${prep.url}" alt="">` : `<img class="photo-prev" src="${this.url(p, true)}" alt="">`}
       <label><span>説明（何を、どこから写したか）</span><textarea name="caption" rows="2">${esc(p.caption || "")}</textarea></label>
       ${buildings.length ? `<label><span>建物</span><select name="b"><option value="">（建物なし）</option>${buildings.map(([v, l]) => `<option value="${esc(v)}"${(p.b || "") === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>` : ""}
       <label><span>撮った位置 *</span><span class="edit-point"><input name="at" readonly placeholder="位置を指定してください"><button type="button" data-where>${esc(where.label)}</button></span><small data-place></small></label>

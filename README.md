@@ -94,6 +94,9 @@ web/data/sites/<地点>/
 ```
 
 - 3Dビューアの共通部分：`web/sky.js`（日付と時刻から太陽の位置、照明、空、星、ローマの時刻）と `web/walk.js`（俯瞰と歩行の切り替え、見回し、キー・指・スティックの操作）を `model.html`（邸宅）と `monument.html`（屋外の建物）で共用する。壁や階段との当たり判定は、それぞれのページの `walk`
+- 現地写真：`site-photos/`（`photos.json` と `<ID>.jpg`・`<ID>_t.jpg`）。地点のフォルダにも建物のフォルダにも置ける（`photo/` は写実版の CG で別のもの）。ページから送られ承認された写真は、`main` を pull してから `python3 scripts/site_photos.py sync` で編集サービスから取り込む（位置・説明の直しも反映し、消された写真はフォルダからも消す。Git の履歴には残る）。自分で撮った写真は `python3 scripts/site_photos.py add uthina/laberii 写真.jpg --credit 名前 --license "CC BY 4.0" --caption 説明`（位置・向き・日付は写真の記録から。なければ `--at 緯度,経度`。縮小し、カメラの記録は除く）
+- 関連文献：`literature/literature.json`（`id`・`cite`、あれば `pages`・`about`・`doi`・`url`・`rights`）。詳細マップと3Dモデルのパネルに一覧で出る。**`web/` の中はすべて公開されるので、著作権のある PDF は置かず `refs/`（Git の対象外）に置く。** 公開できるファイルだけ、同じフォルダに置いて `file`・`rights`（Public domain、CC0 1.0、CC BY 4.0、CC BY-SA 4.0、Permission）・`rights_note`（そう言える根拠）を書き、`git add -f` で加える
+- この2つを変えたら `python3 scripts/site_records.py`（`site.json` に反映。元データは要らない）。一覧にないファイルや権利の書かれていないファイルがあると、これも、サイトの生成も、ZIP の書き出しも止まる
 - 手で書いた JSON を変えたら `scripts/build_sites.py [地点 …]` を実行する。平面図の画像と、GIS 用の位置ファイル `.pgw`（EPSG:4326）も書く。`files` にあるファイルがない、並び順に入っていない建物がある、などの食い違いは止まって知らせる
 - 建物を足す：フォルダと `building.json` を作り、`source.json` の `buildings` に id を加える（id に `_` は使わない。写実版の別案の区切りに使う）
 - 古い平面図を足す：`building.json`（町全体なら `source.json`）の `maps` に1件加え、スキャンを `raw/sites/<地点>/scans/` に置く

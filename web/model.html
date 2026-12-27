@@ -137,12 +137,14 @@
     <div class="views"><button id="play">▶ 時間を進める</button><button data-t="12">正午</button><button data-t="dusk">日没</button><button data-t="21.5">夜</button></div>
     <h2>このモデルについて</h2>
     <div id="about"></div>
+    <div id="literature"></div>
   </div>
   <footer id="foot"></footer>
 </aside>
 <script>var esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);   // (for edit.js, photo.js)</script>
 <script src="edit.js?v=20261220d"></script>
-<script src="photo.js?v=20261220d"></script>
+<script src="photo.js?v=20261228b"></script>
+<script src="literature.js?v=20261228b"></script>
 <script src="sheet.js"></script>
 <script type="module">
 import * as THREE from "three";
@@ -150,7 +152,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { readManifest, annotationLayer, clean } from "./iiif_annotations.js";
-import { photoLayer } from "./photos3d.js?v=20261220d";
+import { photoLayer } from "./photos3d.js?v=20261228b";
 import { sky } from "./sky.js?v=20261228";
 import { walker, EYE } from "./walk.js?v=20261228";
 
@@ -232,7 +234,7 @@ renderer.setAnimationLoop(now => {
 });
 
 const S = await (await fetch(`data/sites/${key}/site.json`, { cache: "no-cache" })).json();
-const b = S.buildings.find(x => x.id === bid);
+const b = S.buildings.find(x => x.id === bid); document.getElementById("literature").innerHTML = LIT.html(b?.literature);
 if (!b?.model || !b.folder) { document.getElementById("msg").textContent = "この建物の3Dモデルはありません"; throw new Error("no model"); }
 // The building's folder (data/sites/<site>/buildings/<id>/): building.json names its files; scene.js, what only it has.
 const DIR = `data/${b.folder}/`, BD = await (await fetch(DIR + "building.json", { cache: "no-cache" })).json();
@@ -456,7 +458,7 @@ ticks.push(() => ann.tick());
 let annShow = () => {};
 // Photos taken on site (photos3d.js, photo.js): markers where they were taken; editors add them from the phone
 const photoPick = new THREE.Raycaster();
-const photos = X.origin_lonlat ? photoLayer({ scene, camera, renderer, el: document.getElementById("photos"), key, model: b.model, origin: X.origin_lonlat, reach: 90,
+const photos = X.origin_lonlat ? photoLayer({ scene, camera, renderer, el: document.getElementById("photos"), key, model: b.model, kept: PHOTO.kept(S), origin: X.origin_lonlat, reach: 90,
   floorAt: (x, z) => floorAt(x, z), standAt: (x, z, yaw) => stand(x, z, yaw ?? look.yaw, -0.05), occluders: () => meshes.filter(m => visibleMesh(m) && !m.material.transparent), toView: () => toView(), say,
   hitAt: (cx, cy) => { const r = renderer.domElement.getBoundingClientRect(); photoPick.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1), camera);
     return photoPick.intersectObjects(meshes.filter(visibleMesh), false)[0]?.point ?? null; } }) : null;

@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "id": "gauckler-1896",
+   "cite": "P. Gauckler, « Le domaine des Laberii à Uthina », Monuments et mémoires de la Fondation Eugène Piot 3, 1896, p. 177–229",
+   "doi": "10.3406/piot.1896.1756",
+   "pages": "fig. 1（p. 185）",
+   "about": "発掘の報告と邸宅の平面図。3Dモデルの壁・柱と、部屋の番号のもと。",
+   "url": "https://hdl.handle.net/2027/osu.32435058394818",
+   "url_label": "HathiTrust のスキャン",
+   "rights": "Public domain"
+  },
+  {
+   "id": "sadoux-1904",
+   "cite": "E. Sadoux の平面図、C. Daremberg・E. Saglio 編『Dictionnaire des antiquités grecques et romaines』III-2, 1904",
+   "pages": "p. 2113, fig. 5249",
+   "about": "全室のモザイクを描き込んだ平面図。3Dモデルの床の割り付けと文様のもと。",
+   "rights": "Public domain"
+  },
+  {
+   "id": "gauckler-1910",
+   "cite": "P. Gauckler, Inventaire des mosaïques de la Gaule et de l'Afrique II, 1910",
+   "pages": "348〜380番",
+   "about": "モザイクの目録。3Dモデルの床の文様のもと。"
+  },
+  {
+   "id": "merlin-alaoui",
+   "cite": "A. Merlin, Guide du musée Alaoui",
+   "pages": "pl. III",
+   "about": "「ブドウの木をイカリオスに授けるディオニュソス」のモザイクの全景写真。応接間の床の画像のもと。",
+   "rights": "Public domain"
+  }
+ ]
+}

@@ -21,6 +21,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import site_records
+
 ROOT = Path(__file__).resolve().parent.parent
 OSM_MATCH_M = 40
 
@@ -482,6 +484,7 @@ def build(key, site):
         out["drc"] = {"file": f"{key}/maps/drc.json", "cite": DRC_CITE, "centuries": DRC_C,
                       "layers": [{"id": l[0], "title": l[3], "n": counts[l[0]]} for l in DRC_LAYERS]}
         print(f"{key}: Digital Roman Carthage {counts}")
+    site_records.fill(key, out)   # the photos taken on site, the literature
     (dst / "site.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     n_in = sum(len(b["inscriptions"]) for b in buildings) + sum(len(u["inscriptions"]) for u in unloc)
     print(f"{key}: {len(buildings)} buildings ({sum(1 for b in buildings if b['outline'])} with OSM outlines), "
