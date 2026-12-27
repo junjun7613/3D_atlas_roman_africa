@@ -82,6 +82,7 @@ function pinTexture(n, hot, count = 1) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+// (only its outline until it is chosen, then a faint fill: a fill veils what it marks, as the mosaic under room 21's water)
 // A polygon filled on the plane that best fits it (its points are clicked on the surface, nearly in one plane),
 // lifted a little off it, with its outline.
 function polygonMesh(points) {
@@ -96,7 +97,7 @@ function polygonMesh(points) {
   const on = flat.map(f => c.clone().addScaledVector(u, f.x).addScaledVector(v, f.y).add(lift));
   const tris = THREE.ShapeUtils.triangulateShape(flat, []);
   const g = new THREE.BufferGeometry().setFromPoints(on); g.setIndex(tris.flat());
-  const fill = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xd9a441, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+  const fill = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xd9a441, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(on), new THREE.LineBasicMaterial({ color: 0xd9a441, transparent: true, opacity: 0.95 }));
   const grp = new THREE.Group(); grp.add(fill, line); grp.renderOrder = 3; fill.renderOrder = line.renderOrder = 3;
   return { grp, fill, line, centre: c.clone().add(lift), radius: Math.max(...on.map(p => p.distanceTo(c))) };
@@ -125,7 +126,7 @@ export function annotationLayer({ scene, camera, renderer, occluders }) {
     if (it) it.pin.material.map = it.tex[1];
     for (const x of items) {
       x.pin.material.needsUpdate = true;
-      if (x.poly) { x.poly.fill.material.opacity = x === it ? 0.45 : 0.28; x.poly.line.material.color.set(x === it ? 0xffe2a0 : 0xd9a441); }
+      if (x.poly) { x.poly.fill.material.opacity = x === it ? 0.16 : 0; x.poly.line.material.color.set(x === it ? 0xffe2a0 : 0xd9a441); }
     }
   }
   // (a marker behind a wall is shown faint: one ray a frame, in turn)
