@@ -6,12 +6,35 @@
  "items": [
   {
    "id": "branches",
-   "statement": "水道は2本に分かれ、それぞれ数kmの長さがあった。",
+   "statement": "確認された水道は3本（A・B・C）。Aは受水槽の南3.8kmの谷から始まり、Bは東から来て長さ1.5km、CはBの北側を平行に走り約4km。",
    "status": "recorded",
    "basis": [
     {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Trois aqueducs ont été reconnus à Uthina."
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "L’aqueduc B, venant de l’Est, s’étend sur 1,5 km"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "L’aqueduc A, prend naissance dans le vallon d’Aïn Tagtaga située à 3,8 km au sud du bassin de réception."
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "L’aqueduc C, évoluait au Nord parallèlement à l’aqueduc B et s’étendait sur environ 4 km."
+    }
+   ],
+   "against": [
+    {
      "cite": "Wikipedia fr « Oudna »（版 208847318）",
-     "quote": "un aqueduc s'étendant sur deux branches de plusieurs kilomètres"
+     "quote": "un aqueduc s'étendant sur deux branches de plusieurs kilomètres",
+     "statement": "水道は2本に分かれ、それぞれ数kmの長さがあった。"
     }
    ]
   },
@@ -23,6 +46,16 @@
     {
      "cite": "Wikipedia fr « Oudna »（版 208847318）",
      "quote": "il collectait les eaux des sources environnantes"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "semble avoir été alimenté par trois sources dont celle d’Aïn Ezzaouia."
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Ce dernier était alimenté aussi par une source située en contrebas par rapport au point de jonction des aqueducs A et C."
     }
    ]
   },
@@ -34,13 +67,256 @@
     {
      "cite": "Wikipedia fr « Oudna »（版 208847318）",
      "quote": "aboutissait à des citernes de captage dont les grandes citernes situées au sud de la ville et la grande citerne du forum"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "il nous révèle que ces citernes étaient bel et bien alimentées directement par l’aqueduc"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Une branche de l’aqueduc devait donc aboutir à cet endroit."
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "Nous pensons que son extrémité sud se raccordait en réalité au castellum."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282",
+   "statement": "水道Cは、切石積み（大型の石材）の橋脚約10基をアーチでつなぎ、その上に割石コンクリート造の水路を載せていた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Il était formé par une dizaine de piles en grand appareil reliées par des arches et soutenant le canal en blocage."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-2",
+   "statement": "水道Aは、水道Cと同じ高さで1本の集水路につながる。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "L’aqueduc A se branche à la même hauteur que l’aqueduc C sur un collecteur."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-3",
+   "statement": "水道Aの水路の幅は、平均40～45cmである。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "La largeur moyenne de son canal (specus) est de 40 à 45 cm."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-4",
+   "statement": "集水路の水路は、1本の支線の水路よりも小さかった。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "le specus du collecteur unique était plus petit que celui d’une simple branche de l’aqueduc."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-5",
+   "statement": "水道の到着部で、最後の10基の橋脚が43mにわたり、アーチの起点までよく残っている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Les 10 dernières piles sont bien conservées sur 43 m jusqu’au départ des arches en blocage qu’elles soutenaient."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-6",
+   "statement": "到着部の橋脚の断面は、1.50～1.55m×1.55～2mである。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Elles ont une section de 1,50 à 1,55 m sur 1,55 m à 2 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-7",
+   "statement": "最も高い橋脚は6mに達する。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "La plus élevée atteint 6 m de hauteur."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-8",
+   "statement": "橋脚は大型の切石積みで、外に張り出した基礎の段の上に立つ。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Celles-ci sont bâties en grand appareil et posées sur une assise de fondation débordante."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-9",
+   "statement": "地形の傾きのため、橋脚は分水槽に近づくほど低くなり、石積みは11段から4段に減る。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Leur hauteur diminuait (de 11 à quatre assises) au fur et à mesure que l’aqueduc se rapprochait du castellum en raison de la pente du terrain."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-10",
+   "statement": "末端から4番目の橋脚が最も大きく、断面は3×2mの長方形である。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "La quatrième pile en partant de l’extrémité de l’aqueduc est la plus importante. Sa section rectangulaire est de 3 x 2 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-11",
+   "statement": "4番目の橋脚は、町に入る水道の長い直線区間が終わる地点にある。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Elle marque très exactement la fin de la longue partie rectiligne de l’aqueduc à son arrivée en ville."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-12",
+   "statement": "アーチは厚さ0.85mで、横方向では橋脚の上端から0.20m内側に引っ込んでいた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Ces arcs étaient épais de 0,85 m et en retrait du sommet des piles de 0,20 m dans le sens transversal."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-13",
+   "statement": "アーチは、水道の進む方向では橋脚の上端から15cm引っ込んだ位置から立ち上がっていた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "sommet de ces arcs s’amorçait à 15 cm en retrait du sommet des piles dans le sens longitudinal."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-14",
+   "statement": "アーチは小型の石材を積んで造られていた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Ils étaient construits en petit appareil"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-15",
+   "statement": "水道は、「大貯水槽」の近くでは壊れて残っていない。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "celui-ci est détruit à leur proximité et que le canal d’arrivée de l’eau aux citernes n’a jamais été dégagé."
+    }
+   ]
+  },
+  {
+   "id": "place",
+   "statement": "地図の輪郭（OSM way/97379924）のうち、南東へ延びる細長い部分が、町に着く手前の橋脚の列（長さ43m）に当たる。",
+   "status": "read",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "286（図5）"
+    },
+    {
+     "cite": "OpenStreetMap way/97379924（2026-12-09 の版）"
     }
    ]
   }
  ],
- "read": [],
+ "read": [
+  {
+   "source": "salem-hamani-2007",
+   "pages": "281-292",
+   "on": "2026-12-28",
+   "proposal": "salem-hamani-2007_20261228-232934",
+   "accepted": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    15,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    27,
+    28,
+    29,
+    47
+   ]
+  }
+ ],
  "open": {
-  "place": "水道の道筋と、町に入ってからの水路は分かっていない。地図の輪郭（OSM way/97379924）が水道のどの部分に当たるかも確かめていない。",
-  "size": "水路の幅、橋脚の数と高さは分かっていない。"
+  "place": "3本の水道の道筋は、地図の上では分かっていない（Ben Hassen・Maurin 1998, p. 175, 179 に図がある）。",
+  "size": "集水路の幅と高さは、この論文にはない（Ben Hassen・Maurin 1998, p. 198）。",
+  "note": "到着部の橋脚は、本文では10基、図5では11基。"
  }
 }

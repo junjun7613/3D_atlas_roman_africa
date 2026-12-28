@@ -8,11 +8,32 @@
   "la": "Aquaeductus",
   "kind": "water",
   "wikidata": "Q42600271",
-  "desc": "周辺の泉の水を集める、2本に分かれた数kmの水道。町の南の大貯水槽や、広場とこの大浴場に水を送る広場の大貯水槽に注いでいた。ここに示すのは Wikidata に登録された水道の遺構の位置。",
+  "desc": "周辺の泉の水を町へ運んだ水道。3本（A・B・C）が確認され、1本の集水路にまとまっていた。Aは南3.8kmの谷から、Bは東から1.5km、CはBの北側を平行に約4km続いた。町の南の大貯水槽へ水を分けたあと、終点の分水施設に着いたと考えられている。地図に示すのは、町に着く手前に残る橋脚の列（約43m、最も高いもので6m）。",
   "src": [
-   "fr.wikipedia « Oudna » (2025)",
+   "Sana Ben Salem-Hamani, Jean-Claude Golvin, « Restitution et modélisation des monuments hydrauliques d'Uthina (Oudhna) », 2007",
    "Wikidata Q42600271"
-  ]
+  ],
+  "outline": {
+   "ring": [
+    [
+     10.174324,
+     36.6037081
+    ],
+    [
+     10.1746661,
+     36.6034873
+    ],
+    [
+     10.1747054,
+     36.6035281
+    ],
+    [
+     10.1743171,
+     36.6037786
+    ]
+   ],
+   "by": "地図の遺構の図形（OSM way/97379924）を、Ben Salem-Hamani・Golvin 2007 の平面図（図5）と重ねて分けたもの（ずれは最大約3m）"
+  }
  },
  "files": {},
  "maps": [],

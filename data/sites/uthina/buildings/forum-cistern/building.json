@@ -6,8 +6,9 @@
   "id": "forum-cistern",
   "name": "広場の大貯水槽",
   "kind": "water",
-  "desc": "広場の東に接する大きな貯水槽。今の地図の輪郭では長さ約61m、幅約23m。水道の水をため、広場と大浴場に送っていた。写真では、切石積みの高い壁に囲まれた細長い槽で、天井は落ち、壁の上部にヴォールト（アーチ形の天井）の跡が残る。",
+  "desc": "広場の東に接する大きな貯水槽。内部は長さ51.5m、幅14.5m、深さ7.5mで、1.5m角の石の柱が交差ヴォールトの天井を支えていた。約4,500m³の水をため、低い側にある泉や浴場へ送っていたとみられる。上部には点検用の廊下が一周し、南の端に水を受け入れる部屋がある。いまは天井が落ち、壁の上部にヴォールトの跡が残る。",
   "src": [
+   "Sana Ben Salem-Hamani, Jean-Claude Golvin, « Restitution et modélisation des monuments hydrauliques d'Uthina (Oudhna) », 2007",
    "fr.wikipedia « Oudna » (2025)",
    "OpenStreetMap way/97379923",
    "Wikimedia Commons « Citerne du Forum Oudhna.jpg »（M.Rais, CC BY-SA 3.0）"

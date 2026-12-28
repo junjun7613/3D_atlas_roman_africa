@@ -27,13 +27,230 @@
      "quote": "the arrival of the aqueduct and the “castellum divisorum”"
     }
    ]
+  },
+  {
+   "id": "salem-hamani-2007-283",
+   "statement": "分水施設の内径は4.70 mだった。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "Le diamètre intérieur du castellum était de 4,70 m et son"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-2",
+   "statement": "分水施設の周壁の厚さは0.80 mだった。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "mur périphérique, construit en petit appareil, avait 0,80 m d’épaisseur."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-3",
+   "statement": "分水施設の周壁は小型の石材を積む工法(petit appareil)で造られていた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "mur périphérique, construit en petit appareil"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-4",
+   "statement": "分水施設の基部には、幅0.20 m、高さ0.30 mの一段目の段があった。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "Son soubassement comprenait une première marche de 0,20 m de largeur et 0,30 m de hauteur"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-5",
+   "statement": "基部の段の垂直面には、厚い塗り(enduit)の層が残っている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "la partie verticale conserve une épaisse couche d’enduit."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-6",
+   "statement": "分水施設の底は、基部と同じ高さの標高約134.6 mにあったと著者らは推定している。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "niveau de ce soubassement correspond probablement à celui du fond du castellum qui devait donc se situer à la côte ± 134.6 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-7",
+   "statement": "分水施設の底の厚さは0.65 mである。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "rapport à son fond dont l’épaisseur est de 0,65 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-8",
+   "statement": "水は分水施設の底から2.72 mの高さで入った。この値は水路の高さと復元した柱から計算したものである。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "la hauteur du specus et les piliers restitués et elle est de 2,72 m par"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-9",
+   "statement": "水が分水施設に届く標高は約138 m(計算値137.97 m)と復元されている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "à l’altitude : 134,6 + 2,72 + 0,65= 137,97 donc environ 138 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-10",
+   "statement": "分水施設は円筒形で、高さは約4.50 mに達したと推定されている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "C’est à partir de ce castellum cylindrique dont la hauteur devait atteindre environ 4,50 m"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-11",
+   "statement": "この分水施設から町の各所へ水が配られたと著者らは考え、保存のよい例としてニームを挙げている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "distribution de l’eau aux différentes parties de la ville, comme ceci est visible dans d’autres exemples mieux conservés et notamment à Nîmes."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-12",
+   "statement": "隣の貯水槽(1番)は分水施設からではなく、その手前にある水道の受水・沈殿槽から直接水を受けたと著者らは考えている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "au castellum et donc, que la citerne voisine était alimentée directement depuis le bassin de réception et de décantation de l’aqueduc."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282",
+   "statement": "分水施設に近づくほど地面が高くなるため、水道の柱は11段から4段へと低くなる。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "Leur hauteur diminuait (de 11 à quatre assises) au fur et à mesure que l’aqueduc se rapprochait du castellum en raison de la pente du terrain."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282-2",
+   "statement": "水道の終端から4番目の柱は断面3 x 2 mで最も大きく、町に入る水道の長い直線部分の終わりに当たる。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "plus importante. Sa section rectangulaire est de 3 x 2 m. Elle marque très exactement la fin de la longue partie rectiligne de l’aqueduc à son arrivée en ville."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285",
+   "statement": "フォルムの貯水槽(2番)へ水を送る直線の水路は、南の端で分水施設につながっていたと著者らは考えている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "Nous pensons que son extrémité sud se raccordait en réalité au castellum."
+    }
+   ]
+  },
+  {
+   "id": "place",
+   "statement": "水道の終点の貯水槽の北東側に接する位置にある（位置のずれは約3m）。",
+   "status": "read",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "286（図5）"
+    },
+    {
+     "cite": "OpenStreetMap way/97379924（2026-12-09 の版）"
+    }
+   ]
   }
  ],
- "read": [],
+ "read": [
+  {
+   "source": "salem-hamani-2007",
+   "pages": "281-292",
+   "on": "2026-12-28",
+   "proposal": "salem-hamani-2007_20261228-232847",
+   "accepted": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    18,
+    20,
+    21,
+    26
+   ]
+  }
+ ],
  "open": {
-  "place": "「分水施設（カステッルム・ディウィソルム）」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
-  "plan": "「分水施設（カステッルム・ディウィソルム）」の平面図は見ていない。",
-  "size": "「分水施設（カステッルム・ディウィソルム）」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
-  "note": "場所と形は要旨に書かれていない。Salem-Hamani 2007 と Salem-Hamani 2006 の本文を見るとよい。"
+  "plan": "水の出口の数・位置・大きさは分かっていない。",
+  "size": "底の標高134.6mが底の上面か下面かは、はっきりしない。",
+  "note": "図5には、すぐ隣にほぼ同じ大きさの円形の構造物がもう一つあるが、本文に説明がない。"
  }
 }

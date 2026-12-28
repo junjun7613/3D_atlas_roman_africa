@@ -1,0 +1,48 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "aqueduct-cistern",
+ "building": {
+  "id": "aqueduct-cistern",
+  "name": "水道の終点の貯水槽",
+  "kind": "water",
+  "desc": "水道が町に着く所にある大きな貯水槽。内部は27×16mで、8本の太い柱が交差ヴォールトの天井を支えていたと復元されている。水深を最大5mとすると約2,078m³の水をためられた。底はまだ掘られておらず、深さは推定。水は、分水施設の手前にある沈殿槽から直接入ったと考えられている。",
+  "src": [
+   "Sana Ben Salem-Hamani, Jean-Claude Golvin, « Restitution et modélisation des monuments hydrauliques d'Uthina (Oudhna) », 2007",
+   "OpenStreetMap way/97379924"
+  ],
+  "outline": {
+   "ring": [
+    [
+     10.1738894,
+     36.6036914
+    ],
+    [
+     10.174257,
+     36.6035541
+    ],
+    [
+     10.174324,
+     36.6037081
+    ],
+    [
+     10.1743171,
+     36.6037786
+    ],
+    [
+     10.173968,
+     36.6038825
+    ]
+   ],
+   "by": "地図の遺構の図形（OSM way/97379924）を、Ben Salem-Hamani・Golvin 2007 の平面図（図5）と重ねて分けたもの（ずれは最大約3m）"
+  }
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "found": "Named as cistern n° 1 in Ben Salem-Hamani & Golvin 2007; from the findings on the aqueduct, accepted by a person on 2026-12-28.",
+  "building.outline": "OSM draws the cistern and the row of piers as one; divided where the row meets the cistern, after fig. 5 of the paper."
+ }
+}

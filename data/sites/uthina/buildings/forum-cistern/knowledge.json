@@ -12,6 +12,11 @@
     {
      "cite": "Wikipedia fr « Oudna »（版 208847318）",
      "quote": "la grande citerne du forum alimentant ce dernier ainsi que les grands thermes publics"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "celle-ci alimentait à son tour des fontaines et des thermes"
     }
    ]
   },
@@ -25,6 +30,11 @@
     },
     {
      "cite": "J.-C. ゴルヴァンによるウティナの俯瞰の再現図（図そのものは載せていない）"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "La grande citerne “à piliers“ située à l’Est du forum,"
     }
    ],
    "model": [
@@ -60,12 +70,252 @@
      "file": "scripts/blender/uthina_capitol.py"
     }
    ]
+  },
+  {
+   "id": "salem-hamani-2007-285",
+   "statement": "内法は長さ51.50m、幅14.50mである。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "espace de 51,50 m de long et de 14,50 m de large (dimensions"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-2",
+   "statement": "南東の隅で行った試掘により、貯水槽の高さは7.50mと分かった。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "a permis de connaître sa hauteur (7,50 m) et d’estimer la"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-3",
+   "statement": "内部は柱で支える型の貯水槽で、縦方向に平行する3列、横方向に10列の柱間に分かれる。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "comprenait trois travées parallèles dans le sens longitudinal et 10 travées dans le sens transversal."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-4",
+   "statement": "天井は交差ヴォールトで、一辺1.50mの正方形断面の柱が支えていた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "Les voûtes d’arête qui la couvraient reposaient sur des piles de section carrée de 1,50 m de côté"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-5",
+   "statement": "内部の柱は大きな切石積み（グラン・タパレイユ）で造られていた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "section carrée de 1,50 m de côté construites en grand appareil."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-6",
+   "statement": "丸天井の起点の高さに、幅1.60m、高さ1.90mのヴォールト天井の点検廊が一周していた。",
+   "status": "recorded",
+   "rooms": [
+    "点検廊"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "Une galerie de service voûtée de 1,60 m de largeur et 1,90 m de hauteur, implantée au départ des voûtes d’arête,"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-7",
+   "statement": "点検廊は床からおよそ7.5mの高さにあった。",
+   "status": "recorded",
+   "rooms": [
+    "点検廊"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "7,5 m du niveau du sol en faisait le tour."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-8",
+   "statement": "点検廊は、柱間ごとに幅2mの開口で内側に開いていた。",
+   "status": "recorded",
+   "rooms": [
+    "点検廊"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "l’intérieur et dans chaque travée par des ouvertures de deux mètres de large."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-9",
+   "statement": "点検廊の開口には平面が半円形の手すり壁があり、厚さは中央で0.40mだった。",
+   "status": "recorded",
+   "rooms": [
+    "点検廊"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "plan semi-circulaire de 0,40 m d’épaisseur en son milieu qui"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-10",
+   "statement": "貯水量は約4500立方メートルと見積もられている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "capacité de stockage de celle-ci : environ 4500 m3."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-11",
+   "statement": "建物の南に、ヴォールト天井の横長の細長い部屋があり、その奥に水の流入口が今も見える。",
+   "status": "recorded",
+   "rooms": [
+    "南の導水室"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "correspond au compartiment transversal voûté situé au sud du monument on peut encore voir l’ouverture d’arrivée de l’eau."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-12",
+   "statement": "導水室の流入口は長方形で、幅は0.55mである。",
+   "status": "recorded",
+   "rooms": [
+    "南の導水室"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "Son orifice rectangulaire a 0,55 m de large et le niveau"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-13",
+   "statement": "水は導水室の北壁にある0.80m×1mの長方形の開口から出て、主室へ向かった。",
+   "status": "recorded",
+   "rooms": [
+    "南の導水室"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "observer dans le mur nord : elle mesure 0,80 m x 1 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-14",
+   "statement": "この貯水槽に水を送った管路がたどられており、点検口がいくつか残っている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "cette citerne. Plusieurs regards de visite de celle-ci sont"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-15",
+   "statement": "導水管はまっすぐで、水道橋脇の貯水槽（1号）から来るように見えるが、著者は南端が実際には分水槽（カステルム）につながっていたと考えている。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "Nous pensons que son extrémité sud se raccordait en réalité au castellum."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-288",
+   "statement": "平面図では北端の壁がまっすぐでなく、斜めに折れている。",
+   "status": "read",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "288",
+     "quote": "図9の平面図：左（北）の短辺の外壁が途中で折れ、北東の角が斜めに切り落とされた形。内側の柱列も斜めに並ぶ。",
+     "inferred": true
+    }
+   ]
   }
  ],
- "read": [],
+ "read": [
+  {
+   "source": "salem-hamani-2007",
+   "pages": "281-292",
+   "on": "2026-12-28",
+   "proposal": "salem-hamani-2007_20261228-232907",
+   "accepted": [
+    1,
+    2,
+    6,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24
+   ]
+  }
+ ],
  "open": {
-  "plan": "内部の平面図（槽の数、柱、天井の形）は見ていない。",
-  "size": "深さ、高さ、貯水量は分かっていない。",
-  "note": "東の遺構をこの貯水槽とする同定は、文献で確かめるとよい。写真「Oudna Tunisia-13579181855」は「丘の下の浴場に水を送る貯水槽」という説明が合うので入れた。同じ貯水槽か確かめるとよい。"
+  "size": "外形の幅：地図の輪郭は約23m、論文の平面図では約19〜21m。広場からの高さ：断面図の標高と縮尺が合わず、決められない。",
+  "note": "深さ7.50mが、底からヴォールトの起点までか頂部までかは書かれていない。"
  }
 }

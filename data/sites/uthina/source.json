@@ -42,9 +42,6 @@
    "id": "south-cisterns"
   },
   {
-   "id": "castellum-divisorum"
-  },
-  {
    "id": "fructus"
   },
   {
@@ -61,6 +58,8 @@
   "laberii-baths",
   "theatre",
   "aqueduct",
+  "aqueduct-cistern",
+  "castellum-divisorum",
   "bridge",
   "west-of-temple"
  ],
@@ -234,5 +233,8 @@
   "box": "South, west, north, east (Overpass).",
   "unlocated": "Known from the sources but without a recorded position: listed, not mapped.",
   "maps": "Old plans of the whole site; those of a building are in its building.json. The picture is cut from the scanned page kept in raw/sites/<site>/scans/<page_png> (frame, in page pixels), its paper made transparent. Its corners come from control points (page px → lon, lat: shift, turn, scale, to monuments whose places are known) or from place: a point of the plan put on a known spot, with the plan's up direction and its scale."
- }
+ },
+ "osm_skip": [
+  "way/97379924"
+ ]
 }

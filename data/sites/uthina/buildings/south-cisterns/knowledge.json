@@ -12,6 +12,11 @@
     {
      "cite": "Wikipedia fr « Oudna »（版 208847318）",
      "quote": "des citernes de captage dont les grandes citernes situées au sud de la ville"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "La grande citerne sud (n° 3)"
     }
    ]
   },
@@ -47,15 +52,386 @@
     {
      "cite": "Wikipedia fr « Oudna »（版 208847318）",
      "quote": "il collectait les eaux des sources environnantes et aboutissait à des citernes de captage"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "ces citernes étaient bel et bien alimentées directement par l’aqueduc"
+    },
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Une branche de l’aqueduc devait donc aboutir à cet endroit."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-282",
+   "statement": "大貯水槽の近くでは水道が壊れており、貯水槽へ水を入れる水路は一度も掘り出されていない。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "282",
+     "quote": "celui-ci est détruit à leur proximité et que le canal d’arrivée de l’eau aux citernes n’a jamais été dégagé."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290",
+   "statement": "貯水槽は「平行ヴォールト型」で、平行に並ぶ7室と、それに直交する8つ目の1室からなる。",
+   "status": "recorded",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Cette citerne du type “à voûtes parallèles“, est formée de sept compartiments de 32,5 m de longueur sur 4,50 m de largeur et un huitième placé perpendiculairement."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-2",
+   "statement": "著者の実測では、平行な第1〜7室はそれぞれ幅4.50 m、長さ32.61 mである。",
+   "status": "recorded",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "les compartiments parallèles (1 à 7) ont 4,50 m de largeur et 32,61 m de longueur"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-3",
+   "statement": "平行な室を仕切る壁の厚さは1.40 mである。",
+   "status": "recorded",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "séparés par des murs de 1,40 m d’épaisseur"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-4",
+   "statement": "仕切り壁にはアーチ形の連絡口があり、幅は北側で0.85 m、南側で1.45 mである。",
+   "status": "recorded",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "sont percées des ouvertures de communication en forme d’arcs de 0,85 m de largeur du côté nord et 1,45 m du côté sud."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-5",
+   "statement": "直交する第8室は幅4.10 m、長さ40.00 mである。",
+   "status": "recorded",
+   "rooms": [
+    "8"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Le compartiment transversal (8) mesure 4,10 m de largeur et 40,00 m de longueur."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-6",
+   "statement": "すべての室の内側の隅は丸くなっている。",
+   "status": "recorded",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Les angles intérieurs de tous ces compartiments sont arrondis"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-7",
+   "statement": "室の壁は厚い防水の塗りで覆われ、今もとてもよく残っている。",
+   "status": "recorded",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "leurs parois sont recouvertes d’une épaisse couche d’enduit étanche encore très bien conservée."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-8",
+   "statement": "各室の天井は、なめらかな塗りで仕上げた半円筒形(トンネル形)のヴォールトで、よく残っている。",
+   "status": "recorded",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Les voûtes des compartiments recouverts d’un enduit lisse étaient en berceau. Elles sont bien conservées"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-9",
+   "statement": "ヴォールトには等間隔に並ぶ四角い開口が三つあり、中へ空気と光を入れていた。",
+   "status": "recorded",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "trois ouvertures carrées régulièrement réparties qui dispensaient l’air et la lumière à l’intérieur."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-291",
+   "statement": "平面図では、第1〜7室のそれぞれに四角い開口が三つずつ(計21)描かれ、第8室には描かれていない。",
+   "status": "read",
+   "rooms": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "291",
+     "quote": "図12の平面図。第1〜7室の中軸上に小さな四角が三つずつ並ぶ。第8室には四角がない。",
+     "inferred": true
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-10",
+   "statement": "屋根は平らなテラスで、おそらく雨水を集める面(impluvium)としても使われた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "La couverture, en forme de terrasse, servait sans doute d’impluvium."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-11",
+   "statement": "床は標高130 m、屋上テラスは標高139 mにある。",
+   "status": "recorded",
+   "rooms": [
+    "3"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Le sol se situe à la cote 130 m et la terrasse à la cote 139 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-12",
+   "statement": "床からヴォールトの下面までの高さは8.65 mである。",
+   "status": "recorded",
+   "rooms": [
+    "3"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "La hauteur totale exacte sous voûte est de 8,65 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-13",
+   "statement": "中央の第4室には、水が入る設備の階段が今も見える。",
+   "status": "recorded",
+   "rooms": [
+    "4"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Au centre du compartiment central (n° 4) peuvent encore être observés les emmarchements du système d’arrivée de l’eau."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-14",
+   "statement": "この階段は、入ってくる水の勢いを弱め、空気を含ませるための設備である。",
+   "status": "recorded",
+   "rooms": [
+    "4"
+   ],
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "Ils correspondent à un système de ralentissement et d’aération de l’eau"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-15",
+   "statement": "貯水量は約7720.37 m³である。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "La capacité de cette citerne était d’environ 7720,37 m3"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-16",
+   "statement": "水の深さは最大で6.50 mだった。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "la hauteur d’eau de 6,50 m au maximum."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-290-17",
+   "statement": "この貯水槽は、町の西部にある一つまたは複数の非常に大きな水の施設へ水を送るためのものだったらしい。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "290",
+     "quote": "cette citerne de très grandes dimensions ait été destinée à alimenter un ou plusieurs édifices hydrauliques très importants situés dans la partie ouest de la ville."
     }
    ]
   }
  ],
- "read": [],
+ "read": [
+  {
+   "source": "salem-hamani-2007",
+   "pages": "281-292",
+   "on": "2026-12-28",
+   "proposal": "salem-hamani-2007_20261228-232912",
+   "accepted": [
+    1,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    24,
+    27,
+    28,
+    29
+   ]
+  }
+ ],
  "open": {
-  "place": "「町の南の大貯水槽」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
-  "plan": "「町の南の大貯水槽」の平面図は見ていない。",
-  "size": "「町の南の大貯水槽」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
-  "note": "写真「Great cistern at Uthina」「Oudna-Uthina Citerne 21」「اوذنة」は大きな貯水槽を写すが、南のものか広場のものか書かれていない。Salem-Hamani 2007・Salem-Hamani 2006・Wikidata の貯水槽が南のものを指すかも確かめるとよい。"
+  "place": "地図での位置は決まっていない。候補は OSM way/97379854（約41×40mの名前のない遺構）で、大きさが論文の平面図に近い。ドリアンの図の D（槽が7つ並ぶ公共貯水槽）とみられるが、図の位置とは合わない。",
+  "plan": "平面図（図12）には方位がない。",
+  "size": "外壁の厚さと控え壁の寸法は書かれていない。",
+  "note": "入水の段の奥行き2.40mと勾配60°は両立しない。写真「Great cistern at Uthina」「Oudna-Uthina Citerne 21」「اوذنة」がどの貯水槽を写すかも確かめる。"
  }
 }

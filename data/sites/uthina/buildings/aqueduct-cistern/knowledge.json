@@ -1,0 +1,127 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "aqueduct-cistern",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "salem-hamani-2007-283-40",
+   "statement": "水道の到着部のすぐ隣に、柱で支える形式の貯水槽（1号）があり、内法は27×16mである。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "Cette citerne, du type “à piliers“ jouxte l’arrivée de l’aqueduc et mesure intérieurement 27 x 16 m."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-41",
+   "statement": "水道脇の貯水槽は、壁に残る交差ヴォールトの跡から、8本の太い柱で3×5の区画に分かれていたと復元される。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "on peut restituer huit piliers massifs définissant trois travées dans le sens longitudinal et cinq dans le sens transversal."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-43",
+   "statement": "底は標高130.24mと推定される（原文の式「134,6 – 3,36」を計算すると131.24mになり、どちらが正しいかは確かめていない）。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "Le fond de la citerne devait se situer à la cote 130,24 m"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-44",
+   "statement": "水道脇の貯水槽の上は平らな屋上で、低い手すり壁か、やや高い壁で囲まれていたと推定される。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "la terrasse était entourée d’un petit parapet ou d’un mur relativement élevé"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-45",
+   "statement": "水道脇の貯水槽では、交差ヴォールト1つごとに、その中央に空気と光を入れる小さな穴があったと推定される。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "Il est probable qu’il existait une petite ouverture laissant pénétrer l’air et la lumière au milieu de chaque voûte d’arête"
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-285-46",
+   "statement": "水道脇の貯水槽は、水深を最大5mと復元すると、最大2078立方メートルの水をためられた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "285",
+     "quote": "La hauteur d’eau maximale que nous avons restituée étant 5 m, la citerne devait contenir au maximum 2078 m3 d’eau."
+    }
+   ]
+  },
+  {
+   "id": "salem-hamani-2007-283-32",
+   "statement": "著者は、水道脇の貯水槽が、水道の受水・沈殿槽から直接水を受けていたと考える。",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "283",
+     "quote": "la citerne voisine était alimentée directement depuis le bassin de réception et de décantation de l’aqueduc."
+    }
+   ]
+  },
+  {
+   "id": "place",
+   "statement": "地図の輪郭（OSM way/97379924）のうち、北西側の四角い部分がこの貯水槽に当たる。",
+   "status": "read",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "286（図5）"
+    },
+    {
+     "cite": "OpenStreetMap way/97379924（2026-12-09 の版）"
+    }
+   ]
+  }
+ ],
+ "read": [
+  {
+   "source": "salem-hamani-2007",
+   "pages": "281-292",
+   "on": "2026-12-28",
+   "proposal": "aqueduct/salem-hamani-2007_20261228-232934",
+   "accepted": [
+    32,
+    40,
+    41,
+    43,
+    44,
+    45,
+    46
+   ]
+  }
+ ],
+ "open": {
+  "size": "底は掘られておらず、深さは復元値。",
+  "note": "側壁の控え壁：本文は「直径3.50mの半円形の控え壁」とするが、図5では壁の外側に半円形のくぼみが並ぶように見える。どちらかを確かめる。"
+ }
+}

@@ -6,18 +6,119 @@
   "id": "castellum-divisorum",
   "name": "分水施設",
   "kind": "water",
-  "desc": "水道で町に着いた水を、行き先ごとに分ける施設。2006〜2007年の研究で、大貯水槽や水道の到着点とともに3Dの復元模型が作られた。位置と形は、参照できた要旨には書かれていない。",
+  "desc": "水道で町に着いた水を、町の各所へ分ける円筒形の施設。内径4.70m、壁の厚さ0.80mの小型石積みで、高さは約4.5mと推定されている。水は標高約138mで入り、広場の大貯水槽へもここから水路が延びていたと考えられている。",
   "src": [
-   "Sana Ben Salem-Hamani, Jean-Claude Golvin, « Restitution et modélisation des monuments hydrauliques d'Uthina (Oudhna) », 2007",
-   "Sana Ben Salem-Hamani, « L'eau dans la ville en Afrique romaine à travers le cas d'Uthina », 2006"
+   "Sana Ben Salem-Hamani, Jean-Claude Golvin, « Restitution et modélisation des monuments hydrauliques d'Uthina (Oudhna) », 2007"
   ],
-  "la": "Castellum divisorum"
+  "la": "Castellum divisorum",
+  "outline": {
+   "ring": [
+    [
+     10.1742312,
+     36.603856
+    ],
+    [
+     10.17423,
+     36.6038633
+    ],
+    [
+     10.1742265,
+     36.6038702
+    ],
+    [
+     10.1742209,
+     36.6038761
+    ],
+    [
+     10.1742136,
+     36.6038806
+    ],
+    [
+     10.1742051,
+     36.6038834
+    ],
+    [
+     10.174196,
+     36.6038844
+    ],
+    [
+     10.1741869,
+     36.6038834
+    ],
+    [
+     10.1741784,
+     36.6038806
+    ],
+    [
+     10.1741711,
+     36.6038761
+    ],
+    [
+     10.1741655,
+     36.6038702
+    ],
+    [
+     10.174162,
+     36.6038633
+    ],
+    [
+     10.1741608,
+     36.603856
+    ],
+    [
+     10.174162,
+     36.6038487
+    ],
+    [
+     10.1741655,
+     36.6038418
+    ],
+    [
+     10.1741711,
+     36.6038359
+    ],
+    [
+     10.1741784,
+     36.6038314
+    ],
+    [
+     10.1741869,
+     36.6038286
+    ],
+    [
+     10.174196,
+     36.6038276
+    ],
+    [
+     10.1742051,
+     36.6038286
+    ],
+    [
+     10.1742136,
+     36.6038314
+    ],
+    [
+     10.1742209,
+     36.6038359
+    ],
+    [
+     10.1742265,
+     36.6038418
+    ],
+    [
+     10.17423,
+     36.6038487
+    ]
+   ],
+   "by": "Ben Salem-Hamani・Golvin 2007 の平面図（図5）を OSM way/97379924 の遺構の図形に重ねて置いた円（外径6.3m。位置のずれは約3m）"
+  }
  },
  "files": {},
  "maps": [],
  "shared": [],
  "licences": [],
  "notes": {
-  "found": "Found by scripts/collect.py (collect_20261228-120332, F14: castellum divisorum), accepted by a person on 2026-12-28."
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F14: castellum divisorum), accepted by a person on 2026-12-28.",
+  "building.outline": "Fig. 5 laid on the OSM outline by six corners (rotation and shift, scale from the figure's bar; residuals 1.6-2.9 m)."
  }
 }
