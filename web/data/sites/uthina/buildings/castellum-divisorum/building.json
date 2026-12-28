@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "castellum-divisorum",
+ "building": {
+  "id": "castellum-divisorum",
+  "name": "分水施設",
+  "kind": "water",
+  "desc": "水道で町に着いた水を、行き先ごとに分ける施設。2006〜2007年の研究で、大貯水槽や水道の到着点とともに3Dの復元模型が作られた。位置と形は、参照できた要旨には書かれていない。",
+  "src": [
+   "Sana Ben Salem-Hamani, Jean-Claude Golvin, « Restitution et modélisation des monuments hydrauliques d'Uthina (Oudhna) », 2007",
+   "Sana Ben Salem-Hamani, « L'eau dans la ville en Afrique romaine à travers le cas d'Uthina », 2006"
+  ],
+  "la": "Castellum divisorum"
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F14: castellum divisorum), accepted by a person on 2026-12-28."
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "saloninus",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "found-1",
+   "statement": "「掃いていない床」のモザイクはこの家の食堂の床にあった",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "bustamante-2014",
+     "pages": "PDF 4頁",
+     "quote": "da Casa de Salonino"
+    }
+   ]
+  },
+  {
+   "id": "found-2",
+   "statement": "町の有力者の家から出たモザイク",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "bustamante-2014",
+     "pages": "題名・要旨",
+     "quote": "um mosaico oriundo de uma residência da elite da cidade de Uthina"
+    }
+   ]
+  },
+  {
+   "id": "found-3",
+   "statement": "食堂（トリクリニウム）の床がモザイクで飾られていた",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "bustamante-2014",
+     "pages": "PDF 4頁",
+     "quote": "enfeitava o pavimento da sala de jantar"
+    }
+   ]
+  },
+  {
+   "id": "found-4",
+   "statement": "食べ残しを描いたモザイクは52×60cm",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "bustamante-2014",
+     "pages": "PDF 4頁",
+     "quote": "mede 52 cm x 60 cm"
+    }
+   ]
+  },
+  {
+   "id": "found-5",
+   "statement": "モザイクはより新しい床にはめ込まれていた",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "bustamante-2014",
+     "pages": "PDF 3頁",
+     "quote": "o mosaico foi encontrado num pavimento mais recente"
+    }
+   ]
+  }
+ ],
+ "read": [],
+ "open": {
+  "place": "「サロニヌスの家」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
+  "plan": "「サロニヌスの家」の平面図は見ていない。",
+  "size": "「サロニヌスの家」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
+  "note": "場所は書かれていない。モザイクの写真はカテゴリ「Xenia mosaic in the Bardo National Museum」にある。"
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "industrius",
+ "building": {
+  "id": "industrius",
+  "name": "インドゥストリウスの家",
+  "kind": "house",
+  "desc": "約700m²。「インドゥストリウス」の銘のある、二人のニンフに挟まれたウェヌス・アナデュオメネのモザイク（バルド博物館）が出た。",
+  "src": [
+   "fr.wikipedia « Oudna » (2025)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F16: La maison d'Industrius), accepted by a person on 2026-12-28."
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "castellum-divisorum",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "found-1",
+   "statement": "水道の到着点とともに分水施設を模型にした",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "題名・要旨",
+     "quote": "de l’arrivée de l’aqueduc et du castellum divisorum"
+    }
+   ]
+  },
+  {
+   "id": "found-2",
+   "statement": "博士論文でも分水施設を模型にした",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2006",
+     "pages": "題名・要旨",
+     "quote": "the arrival of the aqueduct and the “castellum divisorum”"
+    }
+   ]
+  }
+ ],
+ "read": [],
+ "open": {
+  "place": "「分水施設（カステッルム・ディウィソルム）」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
+  "plan": "「分水施設（カステッルム・ディウィソルム）」の平面図は見ていない。",
+  "size": "「分水施設（カステッルム・ディウィソルム）」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
+  "note": "場所と形は要旨に書かれていない。Salem-Hamani 2007 と Salem-Hamani 2006 の本文を見るとよい。"
+ }
+}

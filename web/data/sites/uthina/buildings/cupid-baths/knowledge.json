@@ -1,0 +1,47 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "cupid-baths",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "found-1",
+   "statement": "発掘中の浴場として挙げる",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "thermes des amours pêcheurs"
+    }
+   ]
+  },
+  {
+   "id": "found-2",
+   "statement": "冷浴室に浴槽がいくつかあり、いちばん大きいものは中心軸上にある",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "comporte un frigidarium abritant avec plusieurs bassins dont le plus important est situé dans l'axe"
+    }
+   ]
+  },
+  {
+   "id": "found-3",
+   "statement": "小舟と網で漁をするクピドたちのナイル風景のモザイクがある",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "mosaïques dont l'une à thème nilotique représentant des amours en train de pêcher au moyen d'une petite barque et de filets"
+    }
+   ]
+  }
+ ],
+ "read": [],
+ "open": {
+  "place": "「漁をするクピドたちの浴場」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
+  "plan": "「漁をするクピドたちの浴場」の平面図は見ていない。",
+  "size": "「漁をするクピドたちの浴場」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。"
+ }
+}

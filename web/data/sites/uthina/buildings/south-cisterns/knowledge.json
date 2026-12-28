@@ -1,0 +1,61 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "south-cisterns",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "found-1",
+   "statement": "町の南に大貯水槽がある",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "des citernes de captage dont les grandes citernes situées au sud de la ville"
+    }
+   ]
+  },
+  {
+   "id": "found-2",
+   "statement": "大貯水槽を立体の模型にした",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2007",
+     "pages": "題名・要旨",
+     "quote": "nous avons effectué une modélisation des grandes citernes"
+    }
+   ]
+  },
+  {
+   "id": "found-3",
+   "statement": "貯水槽を模型にした",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "salem-hamani-2006",
+     "pages": "題名・要旨",
+     "quote": "we made a model of the cisterns"
+    }
+   ]
+  },
+  {
+   "id": "found-4",
+   "statement": "水道の水を受ける貯水槽だった",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "il collectait les eaux des sources environnantes et aboutissait à des citernes de captage"
+    }
+   ]
+  }
+ ],
+ "read": [],
+ "open": {
+  "place": "「町の南の大貯水槽」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
+  "plan": "「町の南の大貯水槽」の平面図は見ていない。",
+  "size": "「町の南の大貯水槽」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
+  "note": "写真「Great cistern at Uthina」「Oudna-Uthina Citerne 21」「اوذنة」は大きな貯水槽を写すが、南のものか広場のものか書かれていない。Salem-Hamani 2007・Salem-Hamani 2006・Wikidata の貯水槽が南のものを指すかも確かめるとよい。"
+ }
+}
