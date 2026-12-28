@@ -5,10 +5,17 @@ person to judge. The first of two stages: what is accepted here is read by knowl
   python3 scripts/collect.py judge SITE    fetches the papers that may be fetched, has Claude judge what each source is about
                                            and which buildings the sources name, checks that by rule, writes the list
   python3 scripts/collect.py run SITE      both
+  python3 scripts/collect.py accept LIST F14 F17=cupid-baths L33 …   (LIST: the .json)
+      What a person chose goes into the atlas. A building: a folder of its own, buildings/<id>/, with building.json,
+      knowledge.json (what the sources say of it, each with its quotation, and what is still asked: its place, a plan, its
+      measures) and literature.json; it stands in the site's list of buildings of unknown place until someone knows it. A
+      paper: into the literature of the buildings it is about, else of the site. No model is made. The site is then built again
+      with build_sites.py, and knowledge.py propose reads the papers.
+  python3 scripts/collect.py reject LIST F29 L16 …   not wanted: said so in the lists to come
 
 Asked: OpenAlex and HAL (papers), Wikimedia Commons (photos), Wikipedia, Wikidata. They are sent the site's names and nothing
 else. Kept in raw/sites/<site>/inbox/ (not in git); the list goes to web/data/sites/<site>/proposals/collect_<time>.json and
-.md (not in git, nor in the zips). No entry, knowledge or model of the atlas is changed.
+.md (not in git, nor in the zips). Search and judge change no entry, knowledge or model of the atlas.
 
 Rules kept by this script, not by the AI: robots.txt is obeyed; Persée is never fetched (it asks machines not to); a site that
 refuses is not asked again, its papers go to the list of those a person must get; a file is fetched only from https and
@@ -27,6 +34,7 @@ import statistics
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -334,14 +342,18 @@ Judge by what is seen, not by the file's name. An information board, a scale mod
 def known_of(site):
     src = json.loads((R.DATA / site / "source.json").read_text())
     out = {i: json.loads((R.DATA / site / "buildings" / i / "building.json").read_text())["building"] for i in src["buildings"]}
-    return src, {**{i: f"{b['name']} {b.get('la', '')}: {b.get('desc', '')[:160]}" for i, b in out.items()}, **{f"unlocated-{n}": f"{u['name']}: {u['desc'][:160]}（場所不明の一覧）" for n, u in enumerate(src.get("unlocated", []), 1)}}
+    lost = {u["id"]: json.loads((R.DATA / site / "buildings" / u["id"] / "building.json").read_text())["building"] for u in src.get("unlocated", []) if "id" in u}
+    out |= lost
+    return src, {**{i: f"{b['name']} {b.get('la', '')}: {b.get('desc', '')[:160]}" for i, b in out.items()}, **{f"unlocated-{n}": f"{u['name']}: {u['desc'][:160]}（場所不明の一覧）" for n, u in enumerate(src.get("unlocated", []), 1) if "id" not in u}}
 
 
 def needs_of(site):
     """The open questions: what the buildings' knowledge.json assumes."""
     out = {}
     for f in sorted((R.DATA / site / "buildings").glob("*/knowledge.json")):
-        out |= {f"{f.parent.name}/{i['id']}": i["statement"] for i in json.loads(f.read_text())["items"] if i["status"] in ("assumed", "illustrative")}
+        k = json.loads(f.read_text())
+        out |= {f"{f.parent.name}/{i['id']}": i["statement"] for i in k["items"] if i["status"] in ("assumed", "illustrative")}
+        out |= {f"{f.parent.name}/{q}": t for q, t in k.get("open", {}).items()}
     return out
 
 
@@ -488,13 +500,21 @@ def look(fs, F, d, a):
 
 # ---- the rules ----------------------------------------------------------------------------------------------------
 
-def sort_work(w, have):
+def decided(site):
+    """What a person has said no to: {the work's reference, or the building's name as written: when}."""
+    p = inbox(site) / "decisions.json"
+    return {k: d["on"][:10] for d in (json.loads(p.read_text()) if p.exists() else []) if d["decision"] == "reject" for k in d["keys"]}
+
+
+def sort_work(w, have, no={}):
     """(pass | get | ask | no, why): pass: in hand, to be read; get: a person must obtain it."""
     g = w.get("ai")
     if not g:
         return "ask", "AI の答えがない"
     if norm(w["title"]) in have or w["doi"].lower() in have:
         return "have", "文献の一覧にもうある"
+    if when := next((no[r] for r in w.get("refs", []) if r in no), None):
+        return "no", f"人が採らないと決めた（{when}）"
     if g["about"] == "other":
         return ("no", "この遺跡のことではない") if g["quote_found"] or not g["quote"] else ("ask", "この遺跡のことでないとされたが、根拠の語が題名・要旨にない")
     if not g["quote_found"]:
@@ -508,9 +528,11 @@ def sort_work(w, have):
     return "get", w.get("why") or "公開の PDF が目録にない"
 
 
-def sort_facility(f):
+def sort_facility(f, no={}):
     if f["known"] and not f["known"].startswith("unlocated"):
         return "have", "アトラスにもうある"
+    if norm(f.get("name_source", "")) in no:
+        return "no", f"人が採らないと決めた（{no[norm(f['name_source'])]}）"
     if not f["evidence"]:
         return "no", "資料で確かめられる記述がない"
     if not f["certain"]:
@@ -541,15 +563,15 @@ def judge(a):
     D = documents(F, d)
     fs = find_facilities(F, D, known, a)
     look(fs, F, d, a)
-    have = set()
+    have, no = set(), decided(a.site)
     for _, folder in R.folders(a.site):
         for i in R.read(folder, "literature"):
             have |= {i.get("doi", "").lower(), *(norm(t) for t in re.findall(r"«\s*(.+?)\s*»", i["cite"]))} - {""}
     for w in F["works"]:
         w["rights"] = rights(w)
-        w["verdict"], w["reason"] = sort_work(w, have)
+        w["verdict"], w["reason"] = sort_work(w, have, no)
     for f in fs:
-        f["verdict"], f["reason"] = sort_facility(f)
+        f["verdict"], f["reason"] = sort_facility(f, no)
     now = datetime.datetime.now()
     P = {"site": a.site, "on": now.isoformat(timespec="seconds"), "searched": F["on"], "names": F["names"], "model": a.model, "cost_usd": round(sum(COST), 3), "failed": F["failed"],
          "facilities": fs, "works": [{**w, "abstract": w["abstract"][:600]} for w in F["works"]], "photos": len(F["commons"]["files"]), "documents": {i: c for i, (c, _, _) in D.items()}}
@@ -604,13 +626,188 @@ def report(P, known, needs):
     return "\n".join(out + [f"## 3. 写真", "", f"Wikimedia Commons の{P['photos']}枚。施設ごとの枚数は上に示した。"]) + "\n"
 
 
+# ---- into the atlas ------------------------------------------------------------------------------------------------
+
+KINDS = {"forum": "public", "arch": "public", "tomb": "necropolis", "fort": "defense", "workshop": "ruin", "road": "ruin", "other": "ruin"}   # as KIND_JA of build_sites.py
+OPEN_Q = {"place": "「{}」の位置（地図のどこか、方位、隣の建物）は分かっていない。", "plan": "「{}」の平面図は見ていない。", "size": "「{}」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。"}
+
+
+def slug(s, n=40):
+    s = "".join(c for c in unicodedata.normalize("NFKD", s.replace("’", "'")) if not unicodedata.combining(c)).lower()
+    words = [w for w in re.findall(r"[a-z0-9]+", s) if w not in ("la", "le", "les", "l", "d", "de", "des", "du", "the", "a", "an", "di", "da", "del", "della", "dite", "of")]
+    out = ""
+    for w in words:
+        if len(out) + len(w) >= n:
+            break
+        out += ("-" if out else "") + w
+    return out
+
+
+def cite(w):
+    a = w["authors"]
+    where = "" if re.match(r"(HAL|Zenodo)\b", w["in"]) else w["in"]   # (where the file lies, not where it came out)
+    return f"{', '.join(a[:3])}{' ほか' if len(a) > 3 else ''}{', ' if a else ''}« {w['title']} »" + "".join(f", {x}" for x in (where, w["year"]) if x)
+
+
+short = lambda w: f"{w['authors'][0].split()[-1] if w['authors'] else w['title'][:30]} {w['year'] or ''}".strip()
+
+
+def is_in(w, i):
+    """Whether the entry i of a literature.json is the work w: the DOI, or the very title."""
+    return bool(w["doi"]) and i.get("doi", "").lower() == w["doi"].lower() or norm(w["title"]) in {norm(t) for t in re.findall(r"«\s*(.+?)\s*»", i["cite"])} and str(w["year"] or "") in i["cite"]
+
+
+def choose(a):
+    """The list, and what was chosen of it: [(facility, id wished)], [work]."""
+    p = Path(a.list)
+    P = json.loads(p.read_text())
+    F, W, fs, ws = {f["id"]: f for f in P["facilities"]}, {w["id"]: w for w in P["works"]}, [], []
+    for x in dict.fromkeys(a.chosen):
+        n, _, name = x.partition("=")
+        if n in F:
+            fs.append((F[n], name))
+        elif n in W and not name:
+            ws.append(W[n])
+        else:
+            raise SystemExit(f"{x}: not in {p.name}. Nothing changed")
+    return p, P, W, fs, ws
+
+
+def note_decision(site, name, what, entries):
+    p = inbox(site) / "decisions.json"
+    old = json.loads(p.read_text()) if p.exists() else []
+    on = datetime.datetime.now().isoformat(timespec="seconds")
+    p.write_text(json.dumps(old + [{"on": on, "list": name, "decision": what, "verdict": x["verdict"], "id": x["id"], "name": x.get("name") or x["title"],
+                                    "keys": x["refs"] if "refs" in x else [norm(x["name_source"])]} for x in entries], ensure_ascii=False, indent=1) + "\n")
+
+
+def reject(a):
+    p, P, _, fs, ws = choose(a)
+    note_decision(P["site"], p.name, "reject", [f for f, _ in fs] + ws)
+    print(f"{len(fs) + len(ws)} will be listed as not wanted from now on")
+
+
+def accept(a):
+    p, P, W, fs, ws = choose(a)
+    site = P["site"]
+    base = R.DATA / site
+    src = json.loads((base / "source.json").read_text())
+    shared = [f["known"] for f in P["facilities"] if f["known"].startswith("unlocated-")]
+    lit = {b: R.read(d, "literature") for b, d in R.folders(site)}   # every list as it is to be
+    write, new, said, todo = {}, [], [], []
+
+    def cited(w, b):
+        """The work in the list of the building b (None: of the site), under the id it has elsewhere if any."""
+        old = next((i for l in lit.values() for i in l if is_in(w, i)), None)
+        if here := next((i for i in lit.setdefault(b, []) if is_in(w, i)), None):
+            return here["id"]
+        taken = {i["id"] for l in lit.values() for i in l}
+        i = n = f"{slug((w['authors'] or ['anon'])[0].split()[-1]) or 'anon'}-{w['year'] or 'sd'}"
+        k = 1
+        while not old and i in taken:
+            k += 1
+            i = f"{n}{chr(96 + k)}"
+        url = next((u for u in w["pages"] if u.startswith("https://") and "doi.org" not in u), "")
+        lit[b].append({"id": old["id"] if old else i, "cite": old["cite"] if old else cite(w), **({"doi": w["doi"]} if w["doi"] else {}), **({"url": url} if url and not w["doi"] else {})})
+        return lit[b][-1]["id"]
+
+    for x in [f for f, _ in fs] + ws:
+        if x["verdict"] in ("no", "have"):
+            raise SystemExit(f"{x['id']} {x.get('name') or x['title']}: {x['reason']}. Nothing changed")
+    for f, name in fs:
+        b = name or (slug(f["name_source"]) if len(f["name_source"]) <= 32 else "")
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", b) or b.startswith("unlocated"):
+            raise SystemExit(f"{f['id']}: no usable id from « {f['name_source']} »; give one, as {f['id']}=cupid-baths. Nothing changed")
+        if b in lit or (base / "buildings" / b).exists():
+            raise SystemExit(f"{f['id']}: there is a folder {b} already. Nothing changed")
+        # what the texts say of it; that a photo or an entry exists says nothing of the building
+        items, says, from_ = [], set(), []
+        lit[b] = []
+        for e in f["evidence"] + f["form"]:
+            w, _, page = e["doc"].partition("-p")
+            what = P["documents"][e["doc"]]
+            if w in W:
+                basis = {"source": cited(W[w], b), "pages": f"PDF {page}頁" if page else "題名・要旨"}
+            else:
+                basis = {"cite": what}
+            from_.append(cite(W[w]) if w in W else re.sub(r"（版 .*?）| の.*$", "", what))
+            if norm(e["says"]) in says or e["doc"].startswith(("C-", "D-")):
+                continue
+            says.add(norm(e["says"]))
+            items.append({"id": f"found-{len(items) + 1}", "statement": e["says"], "status": "recorded", "basis": [{**basis, "quote": " ".join(e["quote"].split())}]})
+        old = re.fullmatch(r"unlocated-(\d+)", f["known"])
+        old = old and src["unlocated"][int(old[1]) - 1]
+        if old and "id" in old:
+            raise SystemExit(f"{f['id']}: {p.name} is older than the site's list of buildings; judge again. Nothing changed")
+        whole = old and shared.count(f["known"]) == 1   # (else the entry lumps several buildings: it stays)
+        desc = old["desc"] if whole else "".join(i["statement"].rstrip("。") + "。" for i in items) or f["name"] + "。"
+        building = {"id": b, "name": old["name"] if whole else f["name"], "kind": KINDS.get(f["kind"], f["kind"]), "desc": desc,
+                    "src": list(dict.fromkeys((old["src"] if whole else []) + [x for x in from_ if not (whole and x.startswith("Wikipedia"))])), **({"findspot": old["findspot"]} if whole and "findspot" in old else {})}
+        write[f"buildings/{b}/building.json"] = {"format": 1, "site": site, "id": b, "building": building, "files": {}, "maps": [], "shared": [], "licences": [],
+                                               "notes": {"found": f"Found by scripts/collect.py ({p.stem}, {f['id']}: {f['name_source']}), accepted by a person on {datetime.date.today()}."}}
+        ask = {q: t.format(building["name"]) for q, t in OPEN_Q.items()}
+        if f["note"]:   # (the list's numbers mean nothing outside it)
+            ask["note"] = re.sub(r"\bL\d+\b(-p\d+)?", lambda m: short(W[m[0].split("-")[0]]) if m[0].split("-")[0] in W else m[0], f["note"], flags=re.A)
+        write[f"buildings/{b}/knowledge.json"] = {"format": 1, "site": site, "building": b, "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+                                                "items": items, "read": [], "open": ask}
+        new.append((b, f))
+        if not whole:
+            said.append(f"{b}: its description (desc in building.json) is only what the sources say, strung together: to be written by hand before it is published")
+        if whole:
+            src["unlocated"][int(f["known"].split("-")[1]) - 1] = {"id": b}
+        else:
+            src["unlocated"].append({"id": b})
+            if old:
+                said.append(f"{b}: also in the entry « {old['name']} » of source.json, which lumps several buildings: take its name out there by hand")
+    known = {i for i, _ in R.folders(site) if i}
+    for w in ws:
+        g = w["ai"] or {}
+        to = [b for b, f in new if w["id"] in {e["doc"].split("-p")[0] for e in f["evidence"] + f["form"]}] + [b for b in g.get("buildings", []) if b in known]
+        for b in to or [None]:
+            cited(w, b)
+    # what may now be read, and what a person must get first
+    for b, l in lit.items():
+        for i in l:
+            w = next((w for w in W.values() if is_in(w, i)), None)
+            if b and w and (w in ws or b in dict(new)):
+                file = inbox(site) / "papers" / w["file"] if w.get("file") else None
+                todo.append(f"python3 scripts/knowledge.py propose {site}/{b} {file.relative_to(R.ROOT) if file else 'refs/….pdf'} --source {i['id']}" + ("" if file else f"   # {w['id']}: get the PDF first: {'https://doi.org/' + w['doi'] if w['doi'] else (w['pages'] or [''])[0]}"))
+    for b, l in lit.items():
+        f = f"buildings/{b}/literature/literature.json" if b else "literature/literature.json"
+        if l and (not (base / f).exists() or json.loads((base / f).read_text())["items"] != l):
+            write[f] = {"items": l}
+    if new:
+        write["source.json"] = src   # last: nothing names a folder before it is there
+    before = {f: (base / f).read_text() if (base / f).exists() else None for f in write}
+    for f, j in write.items():
+        (base / f).parent.mkdir(parents=True, exist_ok=True)
+        (base / f).write_text(json.dumps(j, ensure_ascii=False, indent=1) + "\n")
+    bad = [x for _, d in R.folders(site) for x in R.problems(d)] + [f"{b}: knowledge.json" for b, _ in new if not K.check(f"{site}/{b}")]
+    if bad:
+        for f, t in before.items():
+            (base / f).unlink() if t is None else (base / f).write_text(t)
+        for b, _ in new:
+            for d in (base / "buildings" / b / "literature", base / "buildings" / b):
+                d.rmdir() if d.exists() else None
+        raise SystemExit("\n".join(bad) + "\nNothing changed")
+    note_decision(site, p.name, "accept", [f for f, _ in fs] + ws)
+    print("\n".join([f"{len(new)} buildings, {len(ws)} papers; written:"] + [f"  {f}" for f in write] + [f"! {x}" for x in said]))
+    print("Next:\n  python3 scripts/build_sites.py " + site + "".join(f"\n  {t}" for t in dict.fromkeys(todo)))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("search", "judge", "run"))
-    p.add_argument("site")
+    p.add_argument("cmd", choices=("search", "judge", "run", "accept", "reject"))
+    p.add_argument("site", help="the site; for accept and reject the list (.json)")
+    p.add_argument("chosen", nargs="*", help="accept, reject: F14 F17=id L33 …")
     p.add_argument("--model", default=K.MODEL)
     p.add_argument("--budget", type=float, default=3, help="US dollars at most for each question to the AI, as the API would bill")
     a = p.parse_args()
+    if (a.cmd in ("accept", "reject")) != bool(a.chosen):
+        p.error("accept and reject take numbers of the list, the others only a site")
+    if a.chosen:
+        a.list = a.site
+        return {"accept": accept, "reject": reject}[a.cmd](a)
     if a.cmd != "judge":
         search(a.site)
     if a.cmd != "search":

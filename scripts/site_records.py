@@ -23,8 +23,9 @@ PHOTO_ID = re.compile(r"[a-z0-9]{6,12}-[0-9a-f]{8}")   # as worker/src/index.js
 
 
 def folders(site):
-    """(building id or None, folder) of the site and its buildings."""
-    ids = json.loads((DATA / site / "source.json").read_text())["buildings"]
+    """(building id or None, folder) of the site and its buildings, those of unknown place that have a folder too."""
+    s = json.loads((DATA / site / "source.json").read_text())
+    ids = s["buildings"] + [u["id"] for u in s.get("unlocated", []) if "id" in u]
     return [(None, DATA / site)] + [(i, DATA / site / "buildings" / i) for i in ids]
 
 
@@ -86,7 +87,7 @@ def check(site):
 def fill(site, out):
     """Puts the records into the site's data (site.json's), each with the path of its files under web/data/."""
     check(site)
-    by = {b["id"]: b for b in out["buildings"]}
+    by = {b["id"]: b for b in [*out["buildings"], *out.get("unlocated", [])] if "id" in b}
     for bid, folder in folders(site):
         to, base = by[bid] if bid else out, f"sites/{folder.relative_to(DATA)}"
         photos = [{**p, **({"b": bid} if bid else {}), "file": f"{base}/site-photos/{p['id']}.jpg"} for p in read(folder, "photos")]
@@ -106,7 +107,7 @@ def refresh(site):
     out = json.loads(p.read_text())
     fill(site, out)
     p.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    n = lambda k: sum(len(x.get(k, [])) for x in [out, *out["buildings"]])
+    n = lambda k: sum(len(x.get(k, [])) for x in [out, *out["buildings"], *out.get("unlocated", [])])
     print(f"{site}: {n('site_photos')} photos taken on site, {n('literature')} entries of literature")
 
 

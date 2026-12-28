@@ -44,7 +44,14 @@ def load_site(key):
         for f in e["files"].values():
             if not (DATA / key / "buildings" / i / f).exists():
                 raise SystemExit(f"{key}/buildings/{i}: no {f} (in the files of building.json)")
-    stray = {p.parent.name for p in (DATA / key / "buildings").glob("*/building.json")} - set(site["buildings"])
+    # a building whose place is not known: only {"id"} in the list of source.json, the rest in its folder (collect.py accept)
+    for n, u in enumerate(site["unlocated"]):
+        if "id" in u:
+            b = json.loads((DATA / key / "buildings" / u["id"] / "building.json").read_text())["building"]
+            if b["id"] != u["id"] or u["id"] in site["buildings"]:
+                raise SystemExit(f"{key}/buildings/{u['id']}: its id is another's, or it is in both lists of source.json")
+            site["unlocated"][n] = {k: b[k] for k in ("id", "name", "desc", "src", "findspot") if k in b}
+    stray = {p.parent.name for p in (DATA / key / "buildings").glob("*/building.json")} - set(site["buildings"]) - {u.get("id") for u in site["unlocated"]}
     if stray:
         raise SystemExit(f"{key}/source.json: buildings not in its list: {sorted(stray)}")
     maps = [(key, o) for o in site.pop("maps")] + [(f, o) for f, e in zip(folders, entries) for o in e["maps"]]

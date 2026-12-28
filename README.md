@@ -104,6 +104,9 @@ web/data/sites/<地点>/
 - 資料と施設の自動収集（試作。Uthina で確認）：地点ごとに、公開の目録（OpenAlex・HAL・Wikimedia Commons・Wikipedia・Wikidata）から文献と写真を探し、アトラスにまだない建物・施設も見つけて、人が確かめるための一覧を作る。外に送るのは地点の名前だけ。アトラスの項目・知識・モデルは変えない
   - `uv run --with pymupdf python scripts/collect.py run uthina`（`search` 探すだけ、`judge` 判定だけ）。集めたものは `raw/sites/uthina/inbox/`、一覧は `web/data/sites/uthina/proposals/collect_….md`（どちらも git にも ZIP にも入らない）
   - 判定は「合格・要確認・入手をお願いしたいもの・不合格・登録済み」。AI は何についての資料かを答え、引用が資料に本当にあるか、権利、何種類の資料が一致するかはスクリプトが調べる。robots.txt に従い、Persée などからは取得しない。AI の答えは保存し、同じ問いは聞き直さない。論文の本文と写真の一部は Anthropic に送られる
+  - `python3 scripts/collect.py accept 一覧.json F14 F17=cupid-baths L33`：人が選んだものだけを取り込む（`=` の後はフォルダ名）。施設には `buildings/<id>/`（`building.json`・`knowledge.json`・`literature/`）を作り、`source.json` の `unlocated` に `{"id": …}` として加える（位置のない建物の一覧に出る）。`knowledge.json` の `open` は、まだ分からないこと（位置・平面図・寸法）で、次の収集で探す。文献は関係する建物、なければ地点の `literature.json` に加える。モデルは作らない。続けて打つコマンド（`build_sites.py`、`knowledge.py propose`）が表示される
+  - `python3 scripts/collect.py reject 一覧.json F29 L16`：採らないと決めたもの。次の一覧からは不合格になる
+  - 位置が分かったら、`building.json` に `wikidata` か `osm` を書き、`source.json` の `unlocated` から `buildings` に移す
 - 手で書いた JSON を変えたら `scripts/build_sites.py [地点 …]` を実行する。平面図の画像と、GIS 用の位置ファイル `.pgw`（EPSG:4326）も書く。`files` にあるファイルがない、並び順に入っていない建物がある、などの食い違いは止まって知らせる
 - 建物を足す：フォルダと `building.json` を作り、`source.json` の `buildings` に id を加える（id に `_` は使わない。写実版の別案の区切りに使う）
 - 古い平面図を足す：`building.json`（町全体なら `source.json`）の `maps` に1件加え、スキャンを `raw/sites/<地点>/scans/` に置く

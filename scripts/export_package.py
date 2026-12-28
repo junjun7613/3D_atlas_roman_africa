@@ -85,7 +85,7 @@ def main():
             lines.append(f"- {'' if bid else bd['building']['name'] + '：'}{files}：{l['licence'] or '利用条件は未指定（作成者に確認）'} — {l['source']}")
             if not l["licence"]:
                 unstated.append(f"{i}: {files}")
-    held = [*([] if bid else [S]), *S["buildings"]]
+    held = [*([] if bid else [S]), *S["buildings"], *([] if bid else S["unlocated"])]
     for p in (p for x in held for p in x.get("site_photos", [])):
         lines.append(f"- {Path(p['file']).relative_to('sites/' + site)}：{p['license']} — 現地の写真、撮影 {p.get('credit') or p['by']}")
     for i in (i for x in held for i in x.get("literature", []) if i.get("file")):
