@@ -101,6 +101,9 @@ web/data/sites/<地点>/
   - `python3 scripts/knowledge.py check`：根拠の資料が一覧にあるか、スクリプトの値（壁の高さなど）が記録と合うか、まだ読んでいない資料
   - `python3 scripts/knowledge.py propose uthina/laberii 論文.pdf --source gauckler-1910 --pages 125-137 --printed 117`：新しい資料（PDF・画像・.txt）を AI（手元の Claude Code。`claude` でログインしておく）に読ませ、裏付け・食い違い・新しい情報に分けた更新案を建物のフォルダの `proposals/` に書く（確認前のものなので、git にも `export_package.py` の ZIP にも入らない。フォルダを直接コピーして渡すと付いていくので注意）。知識もモデルも変えない。AI は資料のページだけの入ったフォルダしか読めず、引用がそのページに本当にあるかはスクリプトが照合する（画像は照合できないので、その旨を書く）。資料の内容は Anthropic に送られる。PDF には `pip install pymupdf`
   - `python3 scripts/knowledge.py accept web/data/sites/uthina/buildings/laberii/proposals/….json 1 3 5`（または `none`）：人が選んだものだけを `knowledge.json` に加える。食い違いは元の項目を消さず `against` に残す。モデルを直して項目を書き換えたら、前の内容を `earlier`（いつまで、何と書いていたか、なぜ変えたか）に残す
+- 資料と施設の自動収集（試作。Uthina で確認）：地点ごとに、公開の目録（OpenAlex・HAL・Wikimedia Commons・Wikipedia・Wikidata）から文献と写真を探し、アトラスにまだない建物・施設も見つけて、人が確かめるための一覧を作る。外に送るのは地点の名前だけ。アトラスの項目・知識・モデルは変えない
+  - `uv run --with pymupdf python scripts/collect.py run uthina`（`search` 探すだけ、`judge` 判定だけ）。集めたものは `raw/sites/uthina/inbox/`、一覧は `web/data/sites/uthina/proposals/collect_….md`（どちらも git にも ZIP にも入らない）
+  - 判定は「合格・要確認・入手をお願いしたいもの・不合格・登録済み」。AI は何についての資料かを答え、引用が資料に本当にあるか、権利、何種類の資料が一致するかはスクリプトが調べる。robots.txt に従い、Persée などからは取得しない。AI の答えは保存し、同じ問いは聞き直さない。論文の本文と写真の一部は Anthropic に送られる
 - 手で書いた JSON を変えたら `scripts/build_sites.py [地点 …]` を実行する。平面図の画像と、GIS 用の位置ファイル `.pgw`（EPSG:4326）も書く。`files` にあるファイルがない、並び順に入っていない建物がある、などの食い違いは止まって知らせる
 - 建物を足す：フォルダと `building.json` を作り、`source.json` の `buildings` に id を加える（id に `_` は使わない。写実版の別案の区切りに使う）
 - 古い平面図を足す：`building.json`（町全体なら `source.json`）の `maps` に1件加え、スキャンを `raw/sites/<地点>/scans/` に置く

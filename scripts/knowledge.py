@@ -164,10 +164,10 @@ def pages_of(files, tmp, span, printed):
     return out
 
 
-def ask(prompt, tmp, model, budget):
+def ask(prompt, tmp, model, budget, schema=SCHEMA, system=SYSTEM, tools="Read"):   # (tools "": none at all)
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}   # (also when run from within Claude Code)
-    cmd = ["claude", "-p", "--model", model, "--effort", "high", "--output-format", "json", "--json-schema", json.dumps(SCHEMA), "--system-prompt", SYSTEM,
-           "--tools", "Read", "--allowedTools", "Read(./**)", "--permission-mode", "dontAsk", "--safe-mode", "--strict-mcp-config", "--setting-sources", "",
+    cmd = ["claude", "-p", "--model", model, "--effort", "high", "--output-format", "json", "--json-schema", json.dumps(schema), "--system-prompt", system,
+           "--tools", tools, *(["--allowedTools", "Read(./**)"] if tools else []), "--permission-mode", "dontAsk", "--safe-mode", "--strict-mcp-config", "--setting-sources", "",
            "--no-session-persistence", "--max-budget-usd", str(budget)]
     r = subprocess.run(cmd, input=prompt, cwd=tmp, env=env, capture_output=True, text=True)
     try:
