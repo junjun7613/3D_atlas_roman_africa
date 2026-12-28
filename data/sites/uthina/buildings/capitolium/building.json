@@ -91,6 +91,27 @@
  "notes": {
   "building.model": "The model's lasting name, by which the photos taken on site are tied to it: not a file, not to be changed.",
   "model/capitolium.glb": "After Golvin's drawings: scripts/blender/uthina_capitol.py.",
-  "maps": "The 3D model from above (scripts/capitol_top.mjs), 300 m across, north up, its middle at the model's origin."
- }
+  "maps": "The 3D model from above (scripts/capitol_top.mjs), 300 m across, north up, its middle at the model's origin.",
+  "model_holds": "Other structures the model shows: with a folder of their own (id; their in_model names this building) or none (part). collect.py takes them for known."
+ },
+ "model_holds": [
+  {
+   "id": "forum",
+   "name": "広場（フォルム）"
+  },
+  {
+   "id": "forum-cistern",
+   "name": "広場の大貯水槽"
+  },
+  {
+   "part": "basilica",
+   "name": "バシリカ",
+   "desc": "広場の奥（南東）に接する。ゴルヴァンの再現図から測ったもの"
+  },
+  {
+   "part": "courts",
+   "name": "神殿の左右の中庭",
+   "desc": "北東のアーチの並ぶ中庭と、南西の列柱のある中庭。ゴルヴァンの再現図による"
+  }
+ ]
 }

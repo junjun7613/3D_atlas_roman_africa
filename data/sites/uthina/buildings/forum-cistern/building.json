@@ -6,17 +6,21 @@
   "id": "forum-cistern",
   "name": "広場の大貯水槽",
   "kind": "water",
-  "desc": "広場のわきにある大きな貯水槽。水道の水をため、広場と大浴場に送っていた。写真では、切石積みの高い壁に囲まれた細長い槽で、天井は落ち、壁の上部にヴォールト（アーチ形の天井）の跡が残る。",
+  "desc": "広場の東に接する大きな貯水槽。今の地図の輪郭では長さ約61m、幅約23m。水道の水をため、広場と大浴場に送っていた。写真では、切石積みの高い壁に囲まれた細長い槽で、天井は落ち、壁の上部にヴォールト（アーチ形の天井）の跡が残る。",
   "src": [
    "fr.wikipedia « Oudna » (2025)",
+   "OpenStreetMap way/97379923",
    "Wikimedia Commons « Citerne du Forum Oudhna.jpg »（M.Rais, CC BY-SA 3.0）"
-  ]
+  ],
+  "in_model": "capitolium",
+  "osm": "way/97379923"
  },
  "files": {},
  "maps": [],
  "shared": [],
  "licences": [],
  "notes": {
-  "found": "Found by scripts/collect.py (collect_20261228-120332, F11: la grande citerne du forum), accepted by a person on 2026-12-28."
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F11: la grande citerne du forum), accepted by a person on 2026-12-28.",
+  "building.osm": "The outline has no name in OSM. That it is the forum's great cistern is concluded from its place, on the forum's east side as in Golvin's bird's-eye view."
  }
 }

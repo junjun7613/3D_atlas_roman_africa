@@ -26,9 +26,6 @@
  ],
  "unlocated": [
   {
-   "id": "forum"
-  },
-  {
    "id": "industrius"
   },
   {
@@ -40,9 +37,6 @@
    "src": [
     "Wikidata Q42600240, Q42600738, Q42600209"
    ]
-  },
-  {
-   "id": "forum-cistern"
   },
   {
    "id": "south-cisterns"
@@ -59,6 +53,8 @@
  ],
  "buildings": [
   "capitolium",
+  "forum",
+  "forum-cistern",
   "amphitheatre",
   "thermae",
   "laberii",
