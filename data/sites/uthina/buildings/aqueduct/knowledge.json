@@ -1,0 +1,46 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "aqueduct",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "branches",
+   "statement": "水道は2本に分かれ、それぞれ数kmの長さがあった。",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "un aqueduc s'étendant sur deux branches de plusieurs kilomètres"
+    }
+   ]
+  },
+  {
+   "id": "springs",
+   "statement": "周辺の泉の水を集めていた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "il collectait les eaux des sources environnantes"
+    }
+   ]
+  },
+  {
+   "id": "cisterns",
+   "statement": "町の南の大貯水槽と、広場の大貯水槽に注いでいた。",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "aboutissait à des citernes de captage dont les grandes citernes situées au sud de la ville et la grande citerne du forum"
+    }
+   ]
+  }
+ ],
+ "read": [],
+ "open": {
+  "place": "水道の道筋と、町に入ってからの水路は分かっていない。地図の輪郭（OSM way/97379924）が水道のどの部分に当たるかも確かめていない。",
+  "size": "水路の幅、橋脚の数と高さは分かっていない。"
+ }
+}
