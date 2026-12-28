@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "south-cisterns",
+ "building": {
+  "id": "south-cisterns",
+  "name": "町の南の大貯水槽",
+  "kind": "water",
+  "desc": "町の南にある大きな貯水槽。近くの泉から引いた水道の水を受けていた。2006〜2007年の研究に、現地の実測にもとづく「大貯水槽」の3D模型がある（この貯水槽を指すとみられるが、本文は未確認）。",
+  "src": [
+   "fr.wikipedia « Oudna » (2025)",
+   "Sana Ben Salem-Hamani, Jean-Claude Golvin, « Restitution et modélisation des monuments hydrauliques d'Uthina (Oudhna) », 2007",
+   "Sana Ben Salem-Hamani, « L'eau dans la ville en Afrique romaine à travers le cas d'Uthina », 2006"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F12: les grandes citernes situées au sud de la ville), accepted by a person on 2026-12-28."
+ }
+}

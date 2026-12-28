@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "forum-cistern",
+ "building": {
+  "id": "forum-cistern",
+  "name": "広場の大貯水槽",
+  "kind": "water",
+  "desc": "広場のわきにある大きな貯水槽。水道の水をため、広場と大浴場に送っていた。写真では、切石積みの高い壁に囲まれた細長い槽で、天井は落ち、壁の上部にヴォールト（アーチ形の天井）の跡が残る。",
+  "src": [
+   "fr.wikipedia « Oudna » (2025)",
+   "Wikimedia Commons « Citerne du Forum Oudhna.jpg »（M.Rais, CC BY-SA 3.0）"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F11: la grande citerne du forum), accepted by a person on 2026-12-28."
+ }
+}

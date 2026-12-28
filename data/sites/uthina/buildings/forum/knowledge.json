@@ -1,0 +1,50 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "forum",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "found-1",
+   "statement": "広場があり、その大貯水槽から水を引いていた",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "la grande citerne du forum alimentant ce dernier ainsi que les grands thermes publics"
+    }
+   ]
+  },
+  {
+   "id": "found-2",
+   "statement": "133〜134年の碑文が広場で見つかった",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "bustamante-2014",
+     "pages": "PDF 4頁",
+     "quote": "encontrada no fórum"
+    }
+   ]
+  },
+  {
+   "id": "found-3",
+   "statement": "広場の区域に柱の破片が集めてある",
+   "status": "recorded",
+   "basis": [
+    {
+     "source": "cara-2015",
+     "pages": "PDF 9頁",
+     "quote": "lapidario delle colonne nell’area del foro"
+    }
+   ]
+  }
+ ],
+ "read": [],
+ "open": {
+  "place": "「広場（フォルム）」の位置（地図のどこか、方位、隣の建物）は分かっていない。以前の説明の「カピトリウムの正面に開いていた」は、手元の出典では裏づけが見つからないので外した。",
+  "plan": "「広場（フォルム）」の平面図は見ていない。",
+  "size": "「広場（フォルム）」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
+  "note": "写真は広場の跡の上に建つ農場とモスクを写したもの。"
+ }
+}

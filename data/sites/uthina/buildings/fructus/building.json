@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "fructus",
+ "building": {
+  "id": "fructus",
+  "name": "フルクトゥスの家",
+  "kind": "house",
+  "desc": "モザイクで知られる家。網で漁をする二人のエロスを描いた魚の多い海の場面、季節の胸像、ブドウを摘む小さな人物たちのいるブドウ棚のモザイクがあった。失われたと考えられていたが、断片がル・マンのテッセ美術館で確認された。",
+  "src": [
+   "Michèle Blanchard-Lemée, « Note sur les fragments de mosaïques de la donation Driant au musée de Tessé au Mans », Antiquités africaines, 1988"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F18: maison dite de Fructus), accepted by a person on 2026-12-28."
+ }
+}

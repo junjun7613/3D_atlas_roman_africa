@@ -26,33 +26,35 @@
  ],
  "unlocated": [
   {
-   "name": "広場（フォルム）",
-   "desc": "カピトリウムの正面に開いていた。広場の大貯水槽が広場と大浴場に水を送っていた。",
-   "src": [
-    "fr.wikipedia « Oudna » (2025)"
-   ],
-   "findspot": "Forum"
+   "id": "forum"
   },
   {
-   "name": "インドゥストリウスの家",
-   "desc": "約700m²。「インドゥストリウス」の銘のある、二人のニンフに挟まれたウェヌス・アナデュオメネのモザイク（バルド博物館）が出た。",
-   "src": [
-    "fr.wikipedia « Oudna » (2025)"
-   ]
+   "id": "industrius"
   },
   {
-   "name": "漁をするクピドたちの浴場",
-   "desc": "発掘中。冷浴室の中央の浴槽に、小舟と網で漁をするクピドたちを描いたナイル風景のモザイクがある。",
-   "src": [
-    "fr.wikipedia « Oudna » (2025)"
-   ]
+   "id": "cupid-baths"
   },
   {
-   "name": "凱旋門・教会・貯水槽・円形闘技場の北の家",
+   "name": "凱旋門・教会・円形闘技場の北の家",
    "desc": "チュニジアの登録文化財（Wikidata）にあるが、座標の記録がない。",
    "src": [
-    "Wikidata Q42600240, Q42600738, Q42600655, Q42600209"
+    "Wikidata Q42600240, Q42600738, Q42600209"
    ]
+  },
+  {
+   "id": "forum-cistern"
+  },
+  {
+   "id": "south-cisterns"
+  },
+  {
+   "id": "castellum-divisorum"
+  },
+  {
+   "id": "fructus"
+  },
+  {
+   "id": "saloninus"
   }
  ],
  "buildings": [

@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "saloninus",
+ "building": {
+  "id": "saloninus",
+  "name": "サロニヌスの家",
+  "kind": "house",
+  "desc": "食堂（トリクリニウム）の床に、食べ残しの散らばる床を描いた「掃いていない床」（アサロトス・オイコス）のモザイクがあった家。モザイクは52×60cmで、2世紀初めのものとされる。素焼きの盆の上に組まれているので別の工房で作られたとみられ、より新しい時期の床にはめ込まれていた。",
+  "src": [
+   "Regina Maria da Cunha Bustamante, « \"Ressignificando o lixo\": análise de um mosaico de Asarôtos Oïkos da África Romana », Phoînix 15-2, 2009, p. 99–113"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F19: Casa de Salonino), accepted by a person on 2026-12-28."
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "id": "cupid-baths",
+ "building": {
+  "id": "cupid-baths",
+  "name": "漁をするクピドたちの浴場",
+  "kind": "baths",
+  "desc": "発掘中。冷浴室の中央の浴槽に、小舟と網で漁をするクピドたちを描いたナイル風景のモザイクがある。",
+  "src": [
+   "fr.wikipedia « Oudna » (2025)"
+  ]
+ },
+ "files": {},
+ "maps": [],
+ "shared": [],
+ "licences": [],
+ "notes": {
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F17: thermes des amours pêcheurs), accepted by a person on 2026-12-28."
+ }
+}

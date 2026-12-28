@@ -1,0 +1,59 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "industrius",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "found-1",
+   "statement": "700m²の家があった",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "La maison d'Industrius s'étend sur 700 m2."
+    }
+   ]
+  },
+  {
+   "id": "found-2",
+   "statement": "広さは700m²",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "s'étend sur 700 m2"
+    }
+   ]
+  },
+  {
+   "id": "found-3",
+   "statement": "一室に、海から上がるウェヌスのモザイクがあった",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "L'une de ses pièces comportait une mosaïque représentant Vénus sortie des eaux (Anadyomène)"
+    }
+   ]
+  },
+  {
+   "id": "found-4",
+   "statement": "モザイクの下に「インドゥストリウス」の銘がある",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "Le bas de la mosaïque comporte une grande inscription, Industrius."
+    }
+   ]
+  }
+ ],
+ "read": [],
+ "open": {
+  "place": "「インドゥストリウスの家」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
+  "plan": "「インドゥストリウスの家」の平面図は見ていない。",
+  "size": "「インドゥストリウスの家」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
+  "note": "家そのものの写真は見当たらない。モザイクの写真は「Uthina Mosaïque Industrius」。"
+ }
+}

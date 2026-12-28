@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "site": "uthina",
+ "building": "forum-cistern",
+ "note": "この建物について何が分かっていて、何が推定か（status・basis・against は laberii/knowledge.json と同じ）。open：まだ分からないこと（次の収集で探す。分かったら消す）。scripts/knowledge.py で更新する。",
+ "items": [
+  {
+   "id": "found-1",
+   "statement": "広場と大浴場に水を送る大きな貯水槽",
+   "status": "recorded",
+   "basis": [
+    {
+     "cite": "Wikipedia fr « Oudna »（版 208847318）",
+     "quote": "la grande citerne du forum alimentant ce dernier ainsi que les grands thermes publics"
+    }
+   ]
+  }
+ ],
+ "read": [],
+ "open": {
+  "place": "「広場の大貯水槽」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
+  "plan": "「広場の大貯水槽」の平面図は見ていない。",
+  "size": "「広場の大貯水槽」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
+  "note": "写真「Oudna Tunisia-13579181855」は「丘の下の浴場に水を送る貯水槽」という説明が合うので入れた。同じ貯水槽か確かめるとよい。"
+ }
+}
