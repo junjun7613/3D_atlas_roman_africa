@@ -510,12 +510,14 @@ function setOverlay(id, on) {
 }
 function showBuilding(id) {
   const b = S.buildings.find(x => x.id === id); if (!b) return;
+  const host = b.in_model && S.buildings.find(x => x.id === b.in_model && x.model);   // shown in another building's model
   setSelected(id);
   document.getElementById("body").innerHTML = `
     <button class="back2" id="ov">← ${esc(S.title_ja)}の概要</button>
     <h3>${esc(b.name)}</h3>
     <span class="kind"><span class="sw" style="background:${KIND[b.kind][1]}"></span>${esc(b.kind_ja)}${b.la ? ` · <i>${esc(b.la)}</i>` : ""}${b.date ? ` · ${esc(b.date)}` : ""}</span>
     ${b.model ? `<div><a class="model-btn" href="${b.model_page || "model.html"}?site=${encodeURIComponent(key)}&b=${encodeURIComponent(b.id)}" target="_blank" rel="noopener">3Dモデルを開く ↗</a></div>` : ""}
+    ${host ? `<div><a class="model-btn" href="${host.model_page || "model.html"}?site=${encodeURIComponent(key)}&b=${encodeURIComponent(host.id)}" target="_blank" rel="noopener">${esc(host.name)}の3Dモデルで見る ↗</a></div>` : ""}
     ${b.photo ? `<div><a class="model-btn" href="photo.html?site=${encodeURIComponent(key)}&b=${encodeURIComponent(b.id)}" target="_blank" rel="noopener">写実版を見る（360°画像） ↗</a></div>` : ""}
     ${b.img ? `<div class="photo"><a href="${filePage(b.img)}" target="_blank" rel="noopener"><img src="${thumb(b.img, 640)}" alt=""></a><a href="${filePage(b.img)}" target="_blank" rel="noopener">写真：Wikimedia Commons（作者・ライセンスはリンク先）↗</a></div>` : ""}
     <p>${esc(b.desc)}</p>

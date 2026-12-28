@@ -44,6 +44,11 @@ def load_site(key):
         for f in e["files"].values():
             if not (DATA / key / "buildings" / i / f).exists():
                 raise SystemExit(f"{key}/buildings/{i}: no {f} (in the files of building.json)")
+    # a structure shown in another building's model: said on both sides
+    holds = {(i, h["id"]) for i, e in zip(site["buildings"], entries) for h in e.get("model_holds", []) if "id" in h}
+    within = {(e["building"]["in_model"], i) for i, e in zip(site["buildings"], entries) if "in_model" in e["building"]}
+    if holds != within or any(not e["building"].get("model") for i, e in zip(site["buildings"], entries) if e.get("model_holds")):
+        raise SystemExit(f"{key}: model_holds and in_model do not agree, or no model: {sorted(holds ^ within)}")
     # a building whose place is not known: only {"id"} in the list of source.json, the rest in its folder (collect.py accept)
     for n, u in enumerate(site["unlocated"]):
         if "id" in u:
@@ -365,6 +370,15 @@ def build(key, site):
                               "kind_ja": KIND_JA[b["kind"]], "label": label, "outline": "プワンソの図からの書き起こし",
                               "img": None, "wd_label": None, "inscriptions": [], "finds": []})
             continue
+        if b.get("outline"):   # given in building.json: {"ring": [[lon, lat], …], "by": where it comes from}
+            ring = b["outline"]["ring"] + b["outline"]["ring"][:1]
+            label = centroid(ring[:-1])
+            feats.append({"type": "Feature", "id": len(feats), "geometry": {"type": "Polygon", "coordinates": [ring]},
+                          "properties": {"b": b["id"], "kind": b["kind"], "name": b["name"]}})
+            buildings.append({**{k: v for k, v in b.items() if k not in ("findspot", "finds")}, "kind_ja": KIND_JA[b["kind"]],
+                              "label": [round(label[0], 6), round(label[1], 6)], "outline": b["outline"]["by"],
+                              "img": commons_file(w.get("img")), "wd_label": w.get("frLabel") or w.get("itemLabel"), "inscriptions": [], "finds": []})
+            continue
         pt = None
         if w.get("coord"):
             lon, lat = map(float, re.findall(r"[-\d.]+", w["coord"]))
@@ -494,7 +508,7 @@ def build(key, site):
     site_records.fill(key, out)   # the photos taken on site, the literature
     (dst / "site.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     n_in = sum(len(b["inscriptions"]) for b in buildings) + sum(len(u["inscriptions"]) for u in unloc)
-    print(f"{key}: {len(buildings)} buildings ({sum(1 for b in buildings if b['outline'])} with OSM outlines), "
+    print(f"{key}: {len(buildings)} buildings ({sum(1 for b in buildings if b['outline'])} with outlines), "
           f"{len(feats) - len(buildings)} unidentified remains; inscriptions {n_in} placed, {len(city_inscr)} city-wide; "
           f"finds {sum(len(b['finds']) for b in buildings)} placed, {len(city_finds)} city-wide")
 

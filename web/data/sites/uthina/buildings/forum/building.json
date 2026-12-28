@@ -6,20 +6,45 @@
   "id": "forum",
   "name": "広場（フォルム）",
   "kind": "public",
-  "desc": "町の公共の広場。わきの大貯水槽から水を引いていた。133〜134年の、ハドリアヌス帝の恩恵を伝える碑文がここで見つかっている。いま広場の区域には柱の破片が集めて置かれているが、大浴場のものも含まれる。広場の跡には農場とモスクが建つ。",
+  "desc": "カピトリウムの正面（南東）に開いていた、柱廊に囲まれた広場。J.-C. ゴルヴァンの再現図から測ると約98×50mで、奥にバシリカが建つ（数m以上の誤差がある）。東の大貯水槽から水を引いていた。133〜134年の、ハドリアヌス帝の恩恵を伝える碑文がここで見つかっている。いま広場の区域には柱の破片が集めて置かれているが、大浴場のものも含まれる。広場の跡には農場とモスクが建つ。",
   "src": [
    "fr.wikipedia « Oudna » (2025)",
+   "J.-C. ゴルヴァンによるウティナの俯瞰の再現図（図そのものは載せていない）",
    "Regina Maria da Cunha Bustamante, « \"Ressignificando o lixo\": análise de um mosaico de Asarôtos Oïkos da África Romana », Phoînix 15-2, 2009, p. 99–113",
    "Stefano Cara, Carlo Matzuzzi, « STUDIO DI ALCUNE COLONNE GRANITICHE DELLA CITTA' ROMANA DI UTHINA (TUNISIA) E SULLE LORO ANTICHE CAVE DEL NORD SARDEGNA », 2015",
    "Wikimedia Commons « Oudna Tunisia-13579223225.jpg »（Verity Cridland, CC BY 2.0）"
   ],
-  "findspot": "Forum"
+  "findspot": "Forum",
+  "la": "Forum",
+  "in_model": "capitolium",
+  "outline": {
+   "ring": [
+    [
+     10.172531,
+     36.6039345
+    ],
+    [
+     10.1734508,
+     36.6044156
+    ],
+    [
+     10.173146,
+     36.6047936
+    ],
+    [
+     10.1722263,
+     36.6043125
+    ]
+   ],
+   "by": "カピトリウムの3Dモデルの広場（J.-C. ゴルヴァンの再現図から測ったもの。数m以上の誤差がある）"
+  }
  },
  "files": {},
  "maps": [],
  "shared": [],
  "licences": [],
  "notes": {
-  "found": "Found by scripts/collect.py (collect_20261228-120332, F10: forum), accepted by a person on 2026-12-28."
+  "found": "Found by scripts/collect.py (collect_20261228-120332, F10: forum), accepted by a person on 2026-12-28.",
+  "building.outline": "The square between the colonnades in the Capitol's model: u -45…53, v -62…-12 of scripts/blender/uthina_capitol.py, turned by its bearing to lon/lat."
  }
 }

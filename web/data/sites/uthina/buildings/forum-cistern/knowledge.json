@@ -14,13 +14,58 @@
      "quote": "la grande citerne du forum alimentant ce dernier ainsi que les grands thermes publics"
     }
    ]
+  },
+  {
+   "id": "place",
+   "statement": "広場の東に接する、輪郭が今の地図にある名前のない遺構がこの貯水槽とみられる（位置と再現図から同定した）。",
+   "status": "read",
+   "basis": [
+    {
+     "cite": "OpenStreetMap way/97379923（2026-12-09 の版）"
+    },
+    {
+     "cite": "J.-C. ゴルヴァンによるウティナの俯瞰の再現図（図そのものは載せていない）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/blender/uthina_capitol.py",
+     "name": "CIS"
+    }
+   ]
+  },
+  {
+   "id": "size",
+   "statement": "外形は長さ約61m、幅約23m（今の地図の輪郭）。",
+   "status": "read",
+   "basis": [
+    {
+     "cite": "OpenStreetMap way/97379923（2026-12-09 の版）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/blender/uthina_capitol.py",
+     "name": "CIS"
+    }
+   ]
+  },
+  {
+   "id": "height",
+   "statement": "高さは広場の舗装から5.6m。高さを示す資料は見ていない。",
+   "status": "assumed",
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/blender/uthina_capitol.py"
+    }
+   ]
   }
  ],
  "read": [],
  "open": {
-  "place": "「広場の大貯水槽」の位置（地図のどこか、方位、隣の建物）は分かっていない。",
-  "plan": "「広場の大貯水槽」の平面図は見ていない。",
-  "size": "「広場の大貯水槽」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
-  "note": "写真「Oudna Tunisia-13579181855」は「丘の下の浴場に水を送る貯水槽」という説明が合うので入れた。同じ貯水槽か確かめるとよい。"
+  "plan": "内部の平面図（槽の数、柱、天井の形）は見ていない。",
+  "size": "深さ、高さ、貯水量は分かっていない。",
+  "note": "東の遺構をこの貯水槽とする同定は、文献で確かめるとよい。写真「Oudna Tunisia-13579181855」は「丘の下の浴場に水を送る貯水槽」という説明が合うので入れた。同じ貯水槽か確かめるとよい。"
  }
 }

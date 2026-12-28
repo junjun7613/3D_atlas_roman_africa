@@ -75,7 +75,7 @@ def main():
         lines += ["開き方：このフォルダで python3 -m http.server 8000 を実行し、http://localhost:8000/ を開く（ファイルを直接開いても動かない）。",
                   "three.js、地図の背景と文字、写真（Wikimedia Commons）、IIIF のアノテーションはインターネットから読み込む。"]
     else:
-        lines.append("この建物には公開中の3Dモデルがないため、閲覧画面は入っていない。")
+        lines.append(f"この建物は {one['in_model']} の3Dモデルに含まれる（data/sites/{site}/buildings/{one['in_model']}/）。このZIPにモデルと閲覧画面は入っていない。" if one.get("in_model") else "この建物には公開中の3Dモデルがないため、閲覧画面は入っていない。")
     lines += [f"ファイル：data/sites/{site}/{f'buildings/{bid}/' if bid else ''}（建物ごとの一覧は building.json）。" + ("共有の素材：data/shared/。" if shared else ""),
               "古い平面図の位置（GIS 用）：画像と同じ名前の .pgw（座標系は EPSG:4326）。", "", "出典と権利"]
     unstated = []

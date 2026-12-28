@@ -38,13 +38,70 @@
      "quote": "lapidario delle colonne nell’area del foro"
     }
    ]
+  },
+  {
+   "id": "place",
+   "statement": "カピトリウムの正面（南東）に開いていた。3Dモデルでは基壇と東の貯水槽を手がかりに置いた（数m以上の誤差）。",
+   "status": "read",
+   "basis": [
+    {
+     "cite": "J.-C. ゴルヴァンによるウティナの俯瞰の再現図（図そのものは載せていない）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/blender/uthina_capitol.py"
+    }
+   ]
+  },
+  {
+   "id": "size",
+   "statement": "柱廊に囲まれた広場は約98×50m（列柱の線で測る。数m以上の誤差）。",
+   "status": "read",
+   "basis": [
+    {
+     "cite": "J.-C. ゴルヴァンによるウティナの俯瞰の再現図（図そのものは載せていない）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/blender/uthina_capitol.py",
+     "name": "F0, F1, B0, B1"
+    }
+   ]
+  },
+  {
+   "id": "portico-height",
+   "statement": "柱廊の高さは軒まで6.3m（柱5.4m）。高さを示す資料は見ていない。",
+   "status": "assumed",
+   "basis": [],
+   "model": [
+    {
+     "file": "scripts/blender/uthina_capitol.py",
+     "name": "CH, EN"
+    }
+   ]
+  },
+  {
+   "id": "basilica",
+   "statement": "広場の奥（南東）にバシリカが接していた。",
+   "status": "read",
+   "basis": [
+    {
+     "cite": "J.-C. ゴルヴァンによるウティナの俯瞰の再現図（図そのものは載せていない）"
+    }
+   ],
+   "model": [
+    {
+     "file": "scripts/blender/uthina_capitol.py"
+    }
+   ]
   }
  ],
  "read": [],
  "open": {
-  "place": "「広場（フォルム）」の位置（地図のどこか、方位、隣の建物）は分かっていない。以前の説明の「カピトリウムの正面に開いていた」は、手元の出典では裏づけが見つからないので外した。",
-  "plan": "「広場（フォルム）」の平面図は見ていない。",
-  "size": "「広場（フォルム）」の寸法（長さ・幅・高さ・部屋の数）は、まだそろっていない。",
+  "plan": "広場の縮尺付きの平面図や発掘の図は見ていない。位置と広さは、寸法のない再現図から測ったもの。",
+  "size": "広場・柱廊・バシリカの実測の寸法は分かっていない。",
   "note": "写真は広場の跡の上に建つ農場とモスクを写したもの。"
  }
 }

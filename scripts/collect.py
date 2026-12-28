@@ -328,6 +328,7 @@ FAC_SYS = """You look for the buildings and facilities of one ancient site in th
 - plan: id of the document that has or cites a plan, section or drawing of it; else empty.
 - categories: the photo categories in the list that show this structure.
 - photos: titles (the part before the first |) of single photos in C-photos that show it and are not in one of its categories, at most 8.
+- An id with a slash (capitolium/basilica) is a structure shown in that building's 3D model without an entry of its own: it is known too.
 - Keep two structures apart when the texts do. Cisterns, houses or baths at different places are different structures. A list entry that lumps several structures together (unlocated-…) may be the known of each of them.
 - certain: false if you cannot tell whether it is a separate structure of its own (it may be the same as another, or as one in the list), whether it is at this site, or whether it was one structure at all. That its date, place or form is not told is no reason for false.
 - note: what a person should look up; empty if nothing.
@@ -340,11 +341,14 @@ Judge by what is seen, not by the file's name. An information board, a scale mod
 
 
 def known_of(site):
+    """What the atlas has: its buildings, what else their models show (<building>/<part>), the entries of unknown place."""
     src = json.loads((R.DATA / site / "source.json").read_text())
     out = {i: json.loads((R.DATA / site / "buildings" / i / "building.json").read_text())["building"] for i in src["buildings"]}
     lost = {u["id"]: json.loads((R.DATA / site / "buildings" / u["id"] / "building.json").read_text())["building"] for u in src.get("unlocated", []) if "id" in u}
     out |= lost
-    return src, {**{i: f"{b['name']} {b.get('la', '')}: {b.get('desc', '')[:160]}" for i, b in out.items()}, **{f"unlocated-{n}": f"{u['name']}: {u['desc'][:160]}（場所不明の一覧）" for n, u in enumerate(src.get("unlocated", []), 1) if "id" not in u}}
+    parts = {f"{i}/{h['part']}": f"{h['name']}: {h['desc'][:160]}（{out[i]['name']}の3Dモデルに含まれる）" for i in src["buildings"]
+             for h in json.loads((R.DATA / site / "buildings" / i / "building.json").read_text()).get("model_holds", []) if "part" in h}
+    return src, {**{i: f"{b['name']} {b.get('la', '')}: {b.get('desc', '')[:160]}" for i, b in out.items()}, **parts, **{f"unlocated-{n}": f"{u['name']}: {u['desc'][:160]}（場所不明の一覧）" for n, u in enumerate(src.get("unlocated", []), 1) if "id" not in u}}
 
 
 def needs_of(site):
@@ -530,7 +534,7 @@ def sort_work(w, have, no={}):
 
 def sort_facility(f, no={}):
     if f["known"] and not f["known"].startswith("unlocated"):
-        return "have", "アトラスにもうある"
+        return "have", "アトラスの3Dモデルに含まれる" if "/" in f["known"] else "アトラスにもうある"
     if norm(f.get("name_source", "")) in no:
         return "no", f"人が採らないと決めた（{no[norm(f['name_source'])]}）"
     if not f["evidence"]:
@@ -762,7 +766,7 @@ def accept(a):
     known = {i for i, _ in R.folders(site) if i}
     for w in ws:
         g = w["ai"] or {}
-        to = [b for b, f in new if w["id"] in {e["doc"].split("-p")[0] for e in f["evidence"] + f["form"]}] + [b for b in g.get("buildings", []) if b in known]
+        to = [b for b, f in new if w["id"] in {e["doc"].split("-p")[0] for e in f["evidence"] + f["form"]}] + [b for b in dict.fromkeys(x.split("/")[0] for x in g.get("buildings", [])) if b in known]
         for b in to or [None]:
             cited(w, b)
     # what may now be read, and what a person must get first
