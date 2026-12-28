@@ -66,7 +66,7 @@
    "model": [
     {
      "file": "scripts/blender/uthina_capitol.py",
-     "name": "F0, F1, B0, B1"
+     "name": "F0"
     }
    ]
   },
@@ -78,7 +78,7 @@
    "model": [
     {
      "file": "scripts/blender/uthina_capitol.py",
-     "name": "CH, EN"
+     "name": "CH"
     }
    ]
   },
