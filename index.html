@@ -323,7 +323,7 @@
 
     <h2>建築・奉献の碑文（EpigrAtlas・LIRE）</h2>
     <label class="row"><input type="checkbox" id="t-epi" checked><span class="dot" style="background:#9fd0b8"></span>沿道の建築・奉献の碑文<span class="n" id="epi-n"></span></label>
-    <p class="hint">建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。アフリカは roman_atlas（<a href="https://epigratlas.com" target="_blank" rel="noopener">EpigrAtlas</a>）の SPARQL エンドポイント（himiko_epigraphy）の碑文で、年代・人物の身分（皇帝など）・寄進の記述（AI による抽出、未校閲）を使って選んでいます。出土地点の座標は EDCS の記録、本文は EDCS の校訂の記号を外し、略語を展開したものです（どちらもエンドポイントから）。EpigrAtlas にない碑文（主にマウレタニア）と、ほかの地域は LIRE v3.0 の碑文です。陸路の旅では碑文の出た地点（道から3km以内）のそばを通るとき、海路の旅では港町（海から3km以内で、航路から8km以内）の沖を通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神・皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、同じエンドポイントの寄進の記述を優先して使います。</p>
+    <p class="hint">建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。アフリカは roman_atlas（<a href="https://epigratlas.com" target="_blank" rel="noopener">EpigrAtlas</a>）の SPARQL エンドポイント（himiko_epigraphy）の碑文で、年代・人物の身分（皇帝など）・神格（奉献の対象の神。アフリカ・プロコンスラリスとヌミディア）・寄進の記述（AI による抽出、未校閲）を使って選んでいます。出土地点の座標は EDCS の記録、本文は EDCS の校訂の記号を外し、略語を展開したものです（どちらもエンドポイントから）。EpigrAtlas にない碑文（主にマウレタニア）と、ほかの地域は LIRE v3.0 の碑文です。陸路の旅では碑文の出た地点（道から3km以内）のそばを通るとき、海路の旅では港町（海から3km以内で、航路から8km以内）の沖を通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神は EpigrAtlas の神格の記述によります（それがない地域と LIRE の碑文では本文から読み取ります）。皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、同じエンドポイントの寄進の記述を優先して使います。</p>
 
     <h2>トゥッガ周辺の農村（Rus Africum）</h2>
     <label class="row"><input type="checkbox" id="t-rus" checked><span class="dot" style="background:#c9a46a"></span>踏査で見つかった遺跡<span class="n" id="rus-n"></span></label>
@@ -3131,7 +3131,7 @@ function epItemHtml(it, year) {
   const cost = it.cost?.length ? `費用 ${it.cost.map(c => `${fmtHS(c.n)}セステルティウス`).join("・")}` : "";
   return `<div class="ep-h"><b>${esc(it.head)}</b><span>${msYears(it.nb, it.na)}${year == null ? "" : `（${epWhen(it, year)}）`}</span></div>` +
     (it.by.length || cost ? `<div class="ep-by">${esc([...it.by, cost].filter(Boolean).join("・"))}</div>` : "") +
-    (it.ea ? `<div class="ep-src">EpigrAtlas の碑文：選び方（人物の身分・寄進）${it.src ? "と建物・寄進・費用の読み取り" : ""}は AI による抽出（未校閲）</div>`
+    (it.ea ? `<div class="ep-src">EpigrAtlas の碑文：選び方（人物の身分・${it.src?.includes("g") ? "神格・" : ""}寄進）${it.src?.some(s => s !== "g") ? "と建物・寄進・費用の読み取り" : ""}は AI による抽出（未校閲）</div>`
       : it.src ? `<div class="ep-src">建物・寄進・費用の読み取り: SPARQL エンドポイントの寄進の記述（AI 抽出・未校閲）</div>` : "") +
     `<div class="ms-t">${esc(it.text)}</div><div class="ms-l">${msLinks(it)}</div>${EDIT.credit(it.edits)}`;
 }
