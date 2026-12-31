@@ -323,7 +323,7 @@
 
     <h2>建築・奉献の碑文（EpigrAtlas・LIRE）</h2>
     <label class="row"><input type="checkbox" id="t-epi" checked><span class="dot" style="background:#9fd0b8"></span>沿道の建築・奉献の碑文<span class="n" id="epi-n"></span></label>
-    <p class="hint">建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。アフリカは roman_atlas（<a href="https://epigratlas.com" target="_blank" rel="noopener">EpigrAtlas</a>）の SPARQL エンドポイント（himiko_epigraphy）の碑文で、年代・人物の身分（皇帝など）・寄進の記述（AI による抽出、未校閲）を使って選んでいます。出土地点の座標は EDCS の記録、本文は EDCS の校訂の記号を外し、略語を展開したものです（どちらもエンドポイントから）。ほかの地域は LIRE v3.0 の碑文です。陸路の旅では碑文の出た地点（道から3km以内）のそばを通るとき、海路の旅では港町（海から3km以内で、航路から8km以内）の沖を通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神・皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、同じエンドポイントの寄進の記述を優先して使います。</p>
+    <p class="hint">建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。アフリカは roman_atlas（<a href="https://epigratlas.com" target="_blank" rel="noopener">EpigrAtlas</a>）の SPARQL エンドポイント（himiko_epigraphy）の碑文で、年代・人物の身分（皇帝など）・寄進の記述（AI による抽出、未校閲）を使って選んでいます。出土地点の座標は EDCS の記録、本文は EDCS の校訂の記号を外し、略語を展開したものです（どちらもエンドポイントから）。EpigrAtlas にない碑文（主にマウレタニア）と、ほかの地域は LIRE v3.0 の碑文です。陸路の旅では碑文の出た地点（道から3km以内）のそばを通るとき、海路の旅では港町（海から3km以内で、航路から8km以内）の沖を通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神・皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、同じエンドポイントの寄進の記述を優先して使います。</p>
 
     <h2>トゥッガ周辺の農村（Rus Africum）</h2>
     <label class="row"><input type="checkbox" id="t-rus" checked><span class="dot" style="background:#c9a46a"></span>踏査で見つかった遺跡<span class="n" id="rus-n"></span></label>
@@ -3200,7 +3200,7 @@ function showInscriptions(i, year, filter) {
     <p class="ep-filter" hidden></p>
     <ol class="ms ep" id="ep-list">${main.map(li).join("")}</ol>
     ${other.length ? `<details class="ep-other"><summary>ほかの年代の碑文（${other.length}件）</summary><ol class="ms ep">${other.map(li).join("")}</ol></details>` : ""}
-    <p style="font-size:11px;color:var(--muted)">数は碑文の件数で、1つの碑文が複数の項目に数えられることがあります（神と皇帝に同時に捧げた碑文など）。「皇帝・皇帝家への奉献」には皇帝の安寧を祈る奉献を含み、皇帝の名で年を示すだけの碑文は「その他」に入ります。見出しと項目は本文から自動で読み取ったもので、翻訳ではなく、誤りを含むことがあります。皇帝名は年代に合う名前から判断しています。建物・建設か修復か・費用の出どころ・金額・見世物や宴会などの寄進は、roman_atlas の SPARQL エンドポイント（himiko_epigraphy）にある寄進の記述を優先して使っています（AI による抽出で未校閲。記述のある碑文には印を付けました）。「油の配布（ギュムナシウム）」は、アフリカの碑文で浴場の油の無料配布を指す gymnasium です。本文は EDCS の校訂（略語を展開したもの、/ は改行）。座標は出土地点で、近い出土地点（1.5km以内）はまとめています。出典: アフリカは EpigrAtlas（roman_atlas、<a href="https://epigratlas.com" target="_blank" rel="noopener">epigratlas.com</a>。本文は EDCS の校訂の記号を外し略語を展開したもの、座標は EDCS）、ほかの地域は LIRE v3.0（CC BY 4.0）。</p>`;
+    <p style="font-size:11px;color:var(--muted)">数は碑文の件数で、1つの碑文が複数の項目に数えられることがあります（神と皇帝に同時に捧げた碑文など）。「皇帝・皇帝家への奉献」には皇帝の安寧を祈る奉献を含み、皇帝の名で年を示すだけの碑文は「その他」に入ります。見出しと項目は本文から自動で読み取ったもので、翻訳ではなく、誤りを含むことがあります。皇帝名は年代に合う名前から判断しています。建物・建設か修復か・費用の出どころ・金額・見世物や宴会などの寄進は、roman_atlas の SPARQL エンドポイント（himiko_epigraphy）にある寄進の記述を優先して使っています（AI による抽出で未校閲。記述のある碑文には印を付けました）。「油の配布（ギュムナシウム）」は、アフリカの碑文で浴場の油の無料配布を指す gymnasium です。本文は EDCS の校訂（略語を展開したもの、/ は改行）。座標は出土地点で、近い出土地点（1.5km以内）はまとめています。出典: アフリカは主に EpigrAtlas（roman_atlas、<a href="https://epigratlas.com" target="_blank" rel="noopener">epigratlas.com</a>。本文は EDCS の校訂の記号を外し略語を展開したもの、座標は EDCS）、EpigrAtlas にない碑文とほかの地域は LIRE v3.0（CC BY 4.0）。</p>`;
   document.getElementById("detail").style.display = "block";
   epFilter(filter ?? null);
 }
