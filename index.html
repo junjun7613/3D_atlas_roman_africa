@@ -3133,6 +3133,7 @@ function epItemHtml(it, year) {
     (it.by.length || cost ? `<div class="ep-by">${esc([...it.by, cost].filter(Boolean).join("・"))}</div>` : "") +
     (it.ea ? `<div class="ep-src">EpigrAtlas の碑文：選び方（人物の身分・${it.src?.includes("g") ? "神格・" : ""}寄進）${it.src?.some(s => s !== "g") ? "と建物・寄進・費用の読み取り" : ""}は AI による抽出（未校閲）</div>`
       : it.src ? `<div class="ep-src">建物・寄進・費用の読み取り: SPARQL エンドポイントの寄進の記述（AI 抽出・未校閲）</div>` : "") +
+    (it.spotq ? `<div class="ep-src">出土地点は EDCS と EDH とで食い違い、どちらが正しいかは確認中です</div>` : "") +
     `<div class="ms-t">${esc(it.text)}</div><div class="ms-l">${msLinks(it)}</div>${EDIT.credit(it.edits)}`;
 }
 // Keys an inscription is counted under: "e:" dedicated to (or for) an emperor or a woman of his house,
