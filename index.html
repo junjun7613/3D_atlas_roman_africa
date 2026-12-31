@@ -2035,6 +2035,7 @@ function updateSight() {
 // Compass strip (directions where each azimuth meets the horizon) and place tags. Each tag sits in a
 // row near the top and a leader line runs down to the place's projected ground point.
 const TAG_ROWS = 4, TAG_HID_M = 15000, TAG_FAR_M = 30000;
+let tagHeld = false; // a tag is being pressed: the tags stay as they are until its click (see initLook)
 function drawCompass() {
   if (!look?.marks) return;
   const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight;
@@ -2057,6 +2058,7 @@ function drawCompass() {
   const sun = look.trip?.sun;
   if (sun && sun.alt > -1) { const x = xOf(sun.az); if (x != null) html += `<div class="t sun" style="left:${x.toFixed(1)}px" title="太陽 高度${Math.round(sun.alt)}°">☀</div>`; }
   document.getElementById("compass").innerHTML = html;
+  if (tagHeld) return;
 
   // Tags: visible places before hidden ones, then principal cities, then nearer places. At most TAG_ROWS rows:
   // a place that finds no room is not tagged but counted on the placed tag above it ("+3"; its tooltip names
@@ -2166,6 +2168,13 @@ function initLook() {
     else if (b.id === "look-exit") exitLook();
   });
   map.on("move", drawCompass);
+  // On a trip the tags are made anew in every frame, and a tag gone between press and release gets no click:
+  // they are held from the press until the click has been handled (or shortly after a release without one).
+  let holdTimer = 0;
+  const release = () => { clearTimeout(holdTimer); if (tagHeld) { tagHeld = false; drawCompass(); } };
+  document.getElementById("tags").addEventListener("pointerdown", e => { if (e.button === 0) { clearTimeout(holdTimer); tagHeld = true; } });
+  addEventListener("pointerup", () => { if (tagHeld) { clearTimeout(holdTimer); holdTimer = setTimeout(release, 300); } });
+  for (const t of ["click", "pointercancel", "contextmenu", "blur"]) addEventListener(t, release);
   document.getElementById("tags").addEventListener("click", e => {
     const more = e.target.closest(".more");
     if (more) {
