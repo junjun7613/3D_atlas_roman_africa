@@ -46,9 +46,9 @@
     padding: 3px 10px; font-size: 12px; cursor: pointer;
   }
   .presets button:hover, .trip-mode button:hover { border-color: var(--accent); }
-  /* Credits: half their full height, scrolled; the bottom edge can be dragged to show more. */
-  .credits { font-size: 10.5px; color: var(--muted); line-height: 1.55; border-top: 1px solid var(--line); padding: 8px 16px 10px;
-    flex: none; height: 200px; min-height: 60px; max-height: 70vh; overflow-y: auto; resize: vertical; scrollbar-width: thin; }
+  .credits { font-size: 11.5px; color: var(--muted); line-height: 1.55; border-top: 1px solid var(--line); padding: 8px 16px 10px; flex: none; }
+  .credits summary { cursor: pointer; margin-top: 3px; } .credits summary small { display: block; font-size: 10.5px; }
+  .credits .in { font-size: 10.5px; max-height: 34vh; overflow-y: auto; scrollbar-width: thin; margin-top: 4px; }
   .credits a { color: var(--muted); }
   #detail {
     position: absolute; top: 12px; right: 12px; width: 320px; max-height: calc(100% - 24px); overflow-y: auto;
@@ -64,7 +64,27 @@
   .maplibregl-ctrl-group { background: var(--panel) !important; }
   .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(0.9); }
   .hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 4px; }
-  #timebox.off { opacity: 0.4; pointer-events: none; }
+  /* The panel's folded sections, and the texts opened by a line's "?" */
+  details.sec { border-top: 1px solid var(--line); margin: 0 -16px; padding: 0 16px; }
+  #q + #results + h2 { margin-top: 12px; } h2 + .trip-mode { margin-bottom: 12px; }
+  details.sec > summary, details.sub > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 13px; }
+  details.sec > summary { padding: 9px 0; font-weight: 600; } details.sub > summary { padding: 3px 0; }
+  details.sec > summary::-webkit-details-marker, details.sub > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::before, details.sub > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 4px 0 3px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); transition: transform .15s; }
+  details.sec[open] > summary::before, details.sub[open] > summary::before { transform: rotate(45deg); }
+  details.sec > summary:hover span, details.sub > summary:hover span { color: var(--accent); }
+  details.sec > summary small, details.sub > summary small { margin-left: auto; min-width: 0; font-size: 12px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.sec > summary span { flex: none; } details.sec > summary small.on { color: var(--accent); }
+  details.sec > .in { padding: 0 0 12px; } #cats { padding: 0 0 6px 20px; }
+  .lay { display: flex; align-items: center; gap: 8px; } .lay > label.row, .lay > .presets { flex: 1; min-width: 0; } .lay.sub { margin-top: 10px; }
+  .q { flex: none; width: 18px; height: 18px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--muted); font: 600 11px/1 "Hiragino Sans", system-ui, sans-serif; cursor: pointer; }
+  .trip-mode .q { width: 18px; padding: 0; border-radius: 50%; align-self: center; background: none; color: var(--muted); font-size: 11px; flex: none; }
+  .q:hover, .q[aria-expanded=true] { border-color: var(--accent); color: var(--accent); }
+  .more[hidden] { display: none; } .scroll .more { margin: 2px 0 8px; padding: 6px 10px; border-left: 2px solid var(--line); background: rgba(0,0,0,.16); } .scroll .more .hint { margin: 0; } .scroll .more .legend { margin: 2px 0 4px; }
+  #trip-mode button[data-mode] { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-bottom: 7px; } .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 2px 0; color: var(--muted); font-size: 12px; cursor: pointer; } .tabs button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+  html.touch details.sec > summary { padding: 13px 0; } html.touch .q, html.touch .trip-mode .q { width: 30px; height: 30px; font-size: 14px; } html.touch .tabs button { padding: 8px 0; font-size: 13px; }
+  #timebox.off { display: none; }
   #timebox input[type=range] { width: 100%; accent-color: var(--accent); }
   #timebox .year { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 2px; }
   #year-v { font: 600 20px/1 "Palatino", "Georgia", serif; color: var(--accent); }
@@ -163,7 +183,6 @@
   .trip-when { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
   .trip-when b { color: var(--text); font-weight: 600; }
   .trip-mode { display: flex; gap: 6px; margin: 4px 0 8px; }
-  .preset-region { width: 100%; font-size: 11px; color: var(--muted); margin: 4px 0 -2px; }
   .trip-mode button { flex: 1; }
   .trip-ports { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; white-space: nowrap; align-items: center; margin: 4px 0 8px; font-size: 12px; color: var(--muted); }
   .trip-ports select { background: #221d17; color: var(--ink); border: 1px solid #4a4033; border-radius: 4px; padding: 3px 4px; font: inherit; font-size: 12px; width: 100%; min-width: 0; }
@@ -322,7 +341,6 @@
   html.peut #map { bottom: var(--ph); }
   html.peut:not(.sheet) aside { bottom: calc(var(--ph) + 12px); }
   html.peut:not(.sheet) #detail { max-height: calc(100% - 24px - var(--ph)); }
-  html.peut:not(.sheet) .credits { height: 84px; }
   #peut-grip { height: 9px; flex: none; cursor: ns-resize; touch-action: none; }
   #peut-grip::after { content: ""; display: block; width: 44px; height: 3px; margin: 3px auto; border-radius: 2px; background: var(--line); }
   .peut-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 12px 6px; font-size: 12px; }
@@ -361,97 +379,93 @@
     <div class="trip-mode" id="map-manner" hidden><button data-manner="atlas" class="on" aria-pressed="true">現在の地図</button><button data-manner="tabula" aria-pressed="false">ポイティンガー図風（試作）</button></div>
     <p class="hint" id="manner-hint" hidden>ポイティンガー図の画風を借りた描き方です。位置・距離・地形は今の地図と同じで、図の配置や記載内容の再現ではありません。双塔・城壁の町・四角い浴場は図の記号にならい、ほかの挿絵は描き足したものです。挿絵は地点の種類を示すもので、図に載る地点かどうかは示しません。場所が足りない地点は小さな点になり、寄ると挿絵になります。</p>
 
+    <input id="q" type="search" placeholder="地名を探す（例: Thugga, Carthago…）" aria-label="地名検索" autocomplete="off">
+    <ul id="results"></ul>
+
     <h2>古代の道の記録と並べる（試作）</h2>
     <div class="trip-mode"><button id="peut-open" aria-pressed="false">ポイティンガー図</button><button id="itin-open" aria-pressed="false">アントニヌス旅程表</button></div>
 
-    <h2>地名検索</h2>
-    <input id="q" type="search" placeholder="例: Thugga, Carthago, Lepcis…" autocomplete="off">
-    <ul id="results"></ul>
+    <!-- Folded sections; the texts on data and method open at each line's "?" (initPanel) -->
+    <details class="sec" id="sec-cities"><summary><span>主要都市へ移動</span><small id="sec-cities-s"></small></summary><div class="in">
+      <div class="tabs" id="preset-regions"></div>
+      <div class="presets" id="presets"></div>
+    </div></details>
 
-    <h2>主要都市へ移動</h2>
-    <div class="presets" id="presets"></div>
-
-    <h2>地点の種類（Pleiades）</h2>
-    <div id="cats"></div>
-    <label class="row"><input type="checkbox" id="t-models" checked> 見渡し・旅で、近くの地点に模型を置く</label>
-    <p class="hint">5km以内の都市・集落・ヴィッラ・神殿・軍事施設・宿駅、公共建築（円形闘技場・劇場・凱旋門・橋・水道橋・浴場など）、教会・墓廟・墓地に、種類を表す色付きの模型を地面の上に置き、地名の引き出し線を模型の上につなぎます。模型は種類を示す模式図で、遺跡の復元ではありません。上の「地点の種類」でオンにした種類だけに置き、名前の記録のない地点（タグは出ません）にも置きます。位置の精度が「おおよそ」の地点には置きません。地形は現代のもので、斜面では土台の上に置きます。</p>
-
-    <label class="row"><input type="checkbox" id="t-near" checked> 見渡し・旅で、近くの地面を細かく描く（試作）</label>
-    <p class="hint">目の高さ80m以下のとき、視点から約1.4km以内の地面を、写真の質感（土・草・灌木の茂る石混じりの地面・岩）と細かな起伏で描き直し、ローマ街道を砂利道として、低い灌木と石を置きます。その先は従来の地形表示に溶け込みます。目の高さはこの地面から測ります。標高と街道の位置はデータによりますが、地面の種類・細かな起伏・灌木の配置は乱数による推定の描写で、実測でも古代の植生の復元でもありません。当時の木の分布（オリーブ畑など）は正確にわからないため、木は置いていません。</p>
-
-    <h2>年代</h2>
-    <label class="row"><input type="checkbox" id="t-time"> 年代で絞り込む</label>
-    <div id="timebox" class="off">
-      <div class="year"><span id="year-v">後200年</span><span id="era-v"></span></div>
-      <input type="range" id="year" min="-300" max="640" step="1" value="200">
-      <div class="presets" id="events"></div>
-      <p class="hint">地点はPleiadesの時代区分（ローマ期＝前30〜後300年、古代末期＝後300〜640年など）による粗い判定です。道路は建設年代の記録がある区間（149区間）だけ、その年より前を薄く表示します。</p>
+    <details class="sec" id="sec-trip"><summary><span>旅（陸路・海路）</span><small id="sec-trip-s"></small></summary><div class="in">
+    <div class="trip-mode" id="trip-mode"><button data-mode="land" class="on">陸路</button><button data-mode="sea">海路</button><button data-mode="mixed">陸路＋海路</button><button class="q" type="button" aria-expanded="false" aria-controls="m-trip" aria-label="旅の説明" title="説明">?</button></div>
+    <div class="more" id="m-trip" hidden>
+    <p class="hint" id="trip-hint-sea" hidden>海路: 海に面した地点（海から8km以内）どうしを、海上の最短航路で結びます。航路は約500m四方の格子（OpenStreetMap の海岸線、ウティカ湾はローマ期の復元）で求め、岸や岬から2〜3kmほど離して進みます（浅瀬や風下の岸を避けるため。港の出入りや狭い水道では岸に寄ります）。「沿岸航法」で、陸（対岸や島を含む）から5・10・20km以内の沿岸に沿って進むか、外洋も直行するかを選べます（初めは10km）。古代の船は多く陸の見える範囲を進んだとされるためで、沿岸を回ると20倍以上遠くなるときだけ、その範囲より沖を通ります。速さは約4.5ノット（時速約8km）とし、日の出の30分後に出て日没ごろに停泊する、と仮定します（1日約100km）。実際の航海は風しだいで、外洋を渡るときは夜も進みました。船上から見回せ、帆船（1〜3世紀の小型商船、全長24mの想定図）を表示します。「年代で絞り込む」をオンにすると、沿岸にはその時代にあった地点だけを出します。港町の沖を通るときは、その町の建築・奉献の碑文をカードに出します。海岸線は現代のもの（ウティカ湾を除く）です。</p>
+    <p class="hint" id="trip-hint-mixed" hidden>陸路＋海路: 道路を歩き、川船で川を下り（または上り）、港で海の船に乗り、また川や道路で目的地へ向かいます（アフリカとヒスパニアのように陸でつながっていない地域どうしも結べます）。川はローマ期に船が通ったとされる区間（ローヌ・ソーヌ・セーヌ・ロワール・ガロンヌ・ライン・モーゼル・マース・バエティス・イベルス・タグスの各川、主にストラボンとプリニウスによる。範囲はおおよそ）で、川沿いの町や砦（川から2.5km以内）で乗り降りします。速さは陸路1日約30km、川船は下り約70km・上り約20km（岸から人や牛が引く）、海路約100kmとし、日数が最も短い経路を選びます。海の港は海から8km以内の主要都市と川の河口です（同じ地域の中で、海に出ない方が早ければ陸と川だけ）。「乗船」「下船」で海の港を指定することもできます。旅の途中、乗り換えのたびに目の高さと速さが切り替わります。航路の求め方と「沿岸航法」は海路と同じです。</p>
+    <p class="hint" id="trip-hint-land">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。「年代で絞り込む」をオンにすると、その年の道路網で経路を求め、沿道にはその年までに建てられた里程標と、その時代にあった地点だけを出します（建設年の記録がない道路は、その年にもあったものとして扱います）。季節は太陽の高さと日の長さを決めます（夏至・春分秋分・冬至）。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
     </div>
-
-    <h2>道路（Itiner-e）</h2>
-    <label class="row"><input type="checkbox" id="t-roads" checked> 表示</label>
-    <div class="legend">
-      <div><span class="swatch-line" style="border-color:#f3c96b;border-top-width:4px"></span>主要道（Main road）</div>
-      <div><span class="swatch-line" style="border-color:#d6b183;border-top-width:2px"></span>副次道（Secondary road）</div>
-      <div><span class="swatch-line" style="border-color:#fff1c9;border-top-width:3px"></span>位置が確実（Certain）</div>
-      <div><span class="swatch-line" style="border-color:#d6b183;border-top-width:2px;border-top-style:dashed"></span>仮説的（Hypothetical）</div>
-    </div>
-
-    <h2>里程標（LIRE）</h2>
-    <label class="row"><input type="checkbox" id="t-miles" checked><span class="dot" style="background:#e9dfc6"></span>里程標の出土地点<span class="n" id="miles-n"></span></label>
-    <p class="hint">LIRE v3.0（EDCS・EDH の碑文のうち、位置と年代がわかるもの）の里程標を、出土地点の座標のまま示します。同じ地点の石は1つの円にまとめ、件数を円の大きさで表します。石は出土後に動かされていることがあり、元の位置とは限りません。年代で絞り込むと、まだ立てられていない里程標は薄く表示します。陸路の旅では、道から500m以内にある里程標のそばを通るとき、その碑文を表示します。</p>
-
-    <h2>建築・奉献の碑文（EpigrAtlas・LIRE）</h2>
-    <label class="row"><input type="checkbox" id="t-epi" checked><span class="dot" style="background:#9fd0b8"></span>沿道の建築・奉献の碑文<span class="n" id="epi-n"></span></label>
-    <p class="hint">建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。アフリカは roman_atlas（<a href="https://epigratlas.com" target="_blank" rel="noopener">EpigrAtlas</a>）の SPARQL エンドポイント（himiko_epigraphy）の碑文で、年代・人物の身分（皇帝など）・神格（奉献の対象の神。アフリカ・プロコンスラリスとヌミディア）・寄進の記述（AI による抽出、未校閲）を使って選んでいます。出土地点の座標は EDCS の記録、本文は EDCS の校訂の記号を外し、略語を展開したものです（どちらもエンドポイントから）。EpigrAtlas にない碑文（主にマウレタニア）と、ほかの地域は LIRE v3.0 の碑文です。陸路の旅では碑文の出た地点（道から3km以内）のそばを通るとき、海路の旅では港町（海から3km以内で、航路から8km以内）の沖を通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神は EpigrAtlas の神格の記述によります（それがない地域と LIRE の碑文では本文から読み取ります）。皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、同じエンドポイントの寄進の記述を優先して使います。</p>
-
-    <h2>トゥッガ周辺の農村（Rus Africum）</h2>
-    <label class="row"><input type="checkbox" id="t-rus" checked><span class="dot" style="background:#c9a46a"></span>踏査で見つかった遺跡<span class="n" id="rus-n"></span></label>
-    <div class="legend" id="rus-legend"></div>
-    <p class="hint">トレント大学とチュニジア国立遺産研究所の Thugga Survey（1994〜2014年）が、トゥッガ（ドゥッガ）のまわり約660km²で記録した遺跡です（縮尺9以上で表示）。農場・村・貯水槽・水道・墓・砦など643か所で、種類ごとに色分けします。それぞれの遺跡の時期は地表の土器（と構造物・碑文）から判断したもので、「年代で絞り込む」で年を選ぶと、その年の時期に人がいた証拠のない遺跡を薄く表示します。クリックすると、時期ごとの証拠の強さと、そこで記録された出土物（圧搾機の部材・碑文・建築部材など）と構造物の数を出し、調査のサイトの記録へリンクします。見渡しモードと旅では、5km以内の農場・村・貯水槽・霊廟・砦・水道橋などに小さな模型を置きます（種類を示す記号で、復元ではありません）。出典: Rus Africum – Thugga Survey（監修 M. de Vos Raaijmakers・R. Attoui）, rusafricum.org, CC BY-SA 4.0。</p>
-
-    <h2>古典文献（プリニウス・ストラボン）</h2>
-    <label class="row"><input type="checkbox" id="t-texts" checked><span class="dot" style="background:#b9a3e3"></span>地域についての記述<span class="n" id="texts-n"></span></label>
-    <p class="hint">プリニウス『博物誌』とストラボン『地理誌』の、アフリカ・ヒスパニア・ガリアの地誌・産物・川などについての記述を、地点の詳細パネルに出します（民の名で書かれた箇所は、その民の主な町に結んでいます）。ビュザキウム、ルシタニア、ケルティベリア、アクイタニアなど地点のない地方は、地図上の地方名（BYZACIUM、LUSITANIA など）をクリックすると、範囲の目安が淡い紫で現れ、記述が開きます。要約はアトラス用に原文から作ったもので、翻訳ではありません。原文は Perseus（CC BY-SA）。「Humanitext で読む」から原文と日本語訳（AI による下訳）を読めます。</p>
-
-    <h2>境界（AWMC）</h2>
-    <label class="row"><input type="checkbox" id="t-bounds" checked><span class="swatch-line" style="border-color:#e06a4e;border-top-style:dashed"></span>属州境界（後200年）</label>
-
-    <h2>古海岸（推定）</h2>
-    <label class="row"><input type="checkbox" id="t-palaeo" checked> ウティカ湾（前4〜後6世紀）</label>
-    <div class="legend">
-      <div><span class="dot" style="background:#8fd3f0;border-radius:2px"></span>ローマ期の海域（現代の水域より明るい水色）</div>
-      <div><span class="swatch-line" style="border-color:#bfe6ff"></span>推定海岸線（Delile et al. 2015）</div>
-      <div><span class="swatch-line" style="border-color:#f2d06b;border-top-style:dashed"></span>先行研究の海岸線（否定済み）</div>
-      <div><span class="swatch-line" style="border-color:#ffffff;border-top-style:dotted;border-top-width:2px"></span>復元の対象範囲</div>
-    </div>
-    <div class="presets" style="margin-top:6px"><button id="go-utica">ウティカ湾へ移動</button></div>
-    <p class="hint">模式図を地理参照したもので、位置の誤差は約500mあります。対象範囲の外は復元していません（現代の海岸線のまま）。ただし東側は、湾と外海の間に古代より後の河口の陸地が残らないよう、範囲の東端から現代の海岸線までを海として延ばしています（推定）。</p>
-
-    <h2>航海（船上の視点）</h2>
-    <div class="presets"><button id="voyage-open">▶ カルタゴ→ウティカの航海</button></div>
-    <p class="hint">ローマ期（前4〜後6世紀）の湾を渡る1日の航海を、150秒に縮めて再生します。船上から360°見回せます。湾は期間全体の復元なので、年は指定しません。季節は航海画面の下で選べます（初めは陸路の旅と同じ季節）。日付と航路は仮定です（航海画面の説明を参照）。</p>
-
-    <h2>旅（陸路・海路）</h2>
-    <div class="trip-mode" id="trip-mode"><button data-mode="land" class="on">陸路</button><button data-mode="sea">海路</button><button data-mode="mixed">陸路＋海路</button></div>
+    <p class="hint" id="trip-how">地図の地点をクリックし、詳細パネルで出発地と到着地を選びます。「例から選ぶ」も使えます。</p>
     <div class="trip-ends"><span>出発</span><b id="trip-from" class="none">未設定</b><span>到着</span><b id="trip-to" class="none">未設定</b></div>
     <div class="trip-when"><span>年代</span><b id="trip-year"></b><span>季節</span><span class="seasons" id="trip-season-side"></span></div>
     <div class="trip-mode sea-band" id="sea-band" hidden><span>沿岸航法<br>（陸から）</span><button data-band="5000">5km</button><button data-band="10000" class="on">10km</button><button data-band="20000">20km</button><button data-band="0">外洋も</button></div>
     <div class="trip-ports" id="mix-ports" hidden><span>乗船</span><select id="port-a"></select><span>下船</span><select id="port-b"></select></div>
     <p class="hint" id="trip-sum"></p>
     <div class="presets"><button id="trip-go" disabled>▶ 旅に出る</button><button id="trip-swap">⇅ 入れ替え</button><button id="trip-clear">消去</button></div>
-    <div class="presets" id="trip-presets" style="margin-top:6px"></div>
-    <p class="hint" id="trip-hint-sea" hidden>海路: 海に面した地点（海から8km以内）どうしを、海上の最短航路で結びます。航路は約500m四方の格子（OpenStreetMap の海岸線、ウティカ湾はローマ期の復元）で求め、岸や岬から2〜3kmほど離して進みます（浅瀬や風下の岸を避けるため。港の出入りや狭い水道では岸に寄ります）。「沿岸航法」で、陸（対岸や島を含む）から5・10・20km以内の沿岸に沿って進むか、外洋も直行するかを選べます（初めは10km）。古代の船は多く陸の見える範囲を進んだとされるためで、沿岸を回ると20倍以上遠くなるときだけ、その範囲より沖を通ります。速さは約4.5ノット（時速約8km）とし、日の出の30分後に出て日没ごろに停泊する、と仮定します（1日約100km）。実際の航海は風しだいで、外洋を渡るときは夜も進みました。船上から見回せ、帆船（1〜3世紀の小型商船、全長24mの想定図）を表示します。「年代で絞り込む」をオンにすると、沿岸にはその時代にあった地点だけを出します。港町の沖を通るときは、その町の建築・奉献の碑文をカードに出します。海岸線は現代のもの（ウティカ湾を除く）です。</p>
-    <p class="hint" id="trip-hint-mixed" hidden>陸路＋海路: 道路を歩き、川船で川を下り（または上り）、港で海の船に乗り、また川や道路で目的地へ向かいます（アフリカとヒスパニアのように陸でつながっていない地域どうしも結べます）。川はローマ期に船が通ったとされる区間（ローヌ・ソーヌ・セーヌ・ロワール・ガロンヌ・ライン・モーゼル・マース・バエティス・イベルス・タグスの各川、主にストラボンとプリニウスによる。範囲はおおよそ）で、川沿いの町や砦（川から2.5km以内）で乗り降りします。速さは陸路1日約30km、川船は下り約70km・上り約20km（岸から人や牛が引く）、海路約100kmとし、日数が最も短い経路を選びます。海の港は海から8km以内の主要都市と川の河口です（同じ地域の中で、海に出ない方が早ければ陸と川だけ）。「乗船」「下船」で海の港を指定することもできます。旅の途中、乗り換えのたびに目の高さと速さが切り替わります。航路の求め方と「沿岸航法」は海路と同じです。</p>
-    <p class="hint" id="trip-hint-land">地点の詳細パネルで出発地・目的地を選ぶと、Itiner-e の道路網で最短経路を求めて地図に描きます。「旅に出る」で、その道を目の高さからたどります。「年代で絞り込む」をオンにすると、その年の道路網で経路を求め、沿道にはその年までに建てられた里程標と、その時代にあった地点だけを出します（建設年の記録がない道路は、その年にもあったものとして扱います）。季節は太陽の高さと日の長さを決めます（夏至・春分秋分・冬至）。徒歩・荷車で1日約30kmとし、日の出の30分後に発って休みを挟みながら日没ごろに着く、と仮定して時刻を数えます（地方太陽時）。空の色と陰影は太陽の高さと向きで変わり、日と日の間は夜営として短く止まります。</p>
+      <details class="sub" id="sec-trip-ex" style="margin-top:8px"><summary><span>例から選ぶ</span><small id="sec-trip-ex-s"></small></summary><div class="presets" id="trip-presets" style="margin-top:4px"></div></details>
+      <div class="lay sub"><div class="presets"><button id="voyage-open">▶ カルタゴ→ウティカの航海（150秒）</button></div><button class="q" type="button" aria-expanded="false" aria-controls="m-voyage" aria-label="航海の説明" title="説明">?</button></div>
+      <div class="more" id="m-voyage" hidden><p class="hint">ローマ期（前4〜後6世紀）の湾を渡る1日の航海を、150秒に縮めて再生します。船上から360°見回せます。湾は期間全体の復元なので、年は指定しません。季節は航海画面の下で選べます（初めは陸路の旅と同じ季節）。日付と航路は仮定です（航海画面の説明を参照）。</p></div>
+    </div></details>
 
-    <h2>地形</h2>
-    <label class="row">起伏の強調 <input type="range" id="exag" min="1" max="4" step="0.5" value="2" style="flex:1"><span class="n" id="exag-v">×2</span></label>
-    <p class="hint">右ドラッグ（Macは Ctrl＋ドラッグ）で回転・傾斜。タッチ画面では、2本指でひねると回転、そろえて上下に動かすと傾斜。地点をクリックすると詳細を表示します。海岸線と河川は現代の地形です。</p>
+    <details class="sec" id="sec-year"><summary><span>年代</span><small id="sec-year-s">すべて</small></summary><div class="in">
+      <div class="lay"><label class="row"><input type="checkbox" id="t-time"> 年代で絞り込む</label><button class="q" type="button" aria-expanded="false" aria-controls="m-time" aria-label="年代の説明" title="説明">?</button></div>
+      <div class="more" id="m-time" hidden><p class="hint">地点はPleiadesの時代区分（ローマ期＝前30〜後300年、古代末期＝後300〜640年など）による粗い判定です。道路は建設年代の記録がある区間（149区間）だけ、その年より前を薄く表示します。</p></div>
+    <div id="timebox" class="off">
+      <div class="year"><span id="year-v">後200年</span><span id="era-v"></span></div>
+      <input type="range" id="year" min="-300" max="640" step="1" value="200">
+      <div class="presets" id="events"></div>
+    </div>
+    </div></details>
+
+    <details class="sec" id="sec-layers" open><summary><span>地図に表示するもの</span><small id="sec-layers-s"></small></summary><div class="in">
+      <details class="sub" id="sec-cats"><summary><span>地点の種類（Pleiades）</span><small id="sec-cats-s"></small></summary><div id="cats"></div></details>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-roads" checked><span class="swatch-line" style="border-color:#f3c96b"></span>道路（Itiner-e）</label><button class="q" type="button" aria-expanded="false" aria-controls="m-roads" aria-label="道路の説明" title="説明">?</button></div>
+      <div class="more" id="m-roads" hidden><div class="legend">
+      <div><span class="swatch-line" style="border-color:#f3c96b;border-top-width:4px"></span>主要道（Main road）</div>
+      <div><span class="swatch-line" style="border-color:#d6b183;border-top-width:2px"></span>副次道（Secondary road）</div>
+      <div><span class="swatch-line" style="border-color:#fff1c9;border-top-width:3px"></span>位置が確実（Certain）</div>
+      <div><span class="swatch-line" style="border-color:#d6b183;border-top-width:2px;border-top-style:dashed"></span>仮説的（Hypothetical）</div>
+    </div></div>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-miles" checked><span class="dot" style="background:#e9dfc6"></span>里程標（LIRE）<span class="n" id="miles-n"></span></label><button class="q" type="button" aria-expanded="false" aria-controls="m-miles" aria-label="里程標の説明" title="説明">?</button></div>
+      <div class="more" id="m-miles" hidden><p class="hint">LIRE v3.0（EDCS・EDH の碑文のうち、位置と年代がわかるもの）の里程標を、出土地点の座標のまま示します。同じ地点の石は1つの円にまとめ、件数を円の大きさで表します。石は出土後に動かされていることがあり、元の位置とは限りません。年代で絞り込むと、まだ立てられていない里程標は薄く表示します。陸路の旅では、道から500m以内にある里程標のそばを通るとき、その碑文を表示します。</p></div>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-epi" checked><span class="dot" style="background:#9fd0b8"></span>建築・奉献の碑文<span class="n" id="epi-n"></span></label><button class="q" type="button" aria-expanded="false" aria-controls="m-epi" aria-label="建築・奉献の碑文の説明" title="説明">?</button></div>
+      <div class="more" id="m-epi" hidden><p class="hint">建築・修復の記録と、神々・皇帝（皇帝家）への奉献・顕彰の碑文で、年代の幅が25年以内に絞られているものです（里程標と墓碑は除きます）。アフリカは roman_atlas（<a href="https://epigratlas.com" target="_blank" rel="noopener">EpigrAtlas</a>）の SPARQL エンドポイント（himiko_epigraphy）の碑文で、年代・人物の身分（皇帝など）・神格（奉献の対象の神。アフリカ・プロコンスラリスとヌミディア）・寄進の記述（AI による抽出、未校閲）を使って選んでいます。出土地点の座標は EDCS の記録、本文は EDCS の校訂の記号を外し、略語を展開したものです（どちらもエンドポイントから）。EpigrAtlas にない碑文（主にマウレタニア）と、ほかの地域は LIRE v3.0 の碑文です。陸路の旅では碑文の出た地点（道から3km以内）のそばを通るとき、海路の旅では港町（海から3km以内で、航路から8km以内）の沖を通るとき、その地点の碑文をカードに出します。「年代で絞り込む」で年を選んでいるときは、その年の前後15年に刻まれた碑文だけを対象にします。カードには、皇帝・皇帝家への奉献、神ごとの奉献、建物ごとの建設・修復、見世物・宴会・分配の件数を出し、項目をクリックすると、その碑文の本文と EDCS/EDH へのリンクを詳細パネルに表示します。神は EpigrAtlas の神格の記述によります（それがない地域と LIRE の碑文では本文から読み取ります）。皇帝の読み取りは本文からの自動のもので、翻訳ではありません。建物・寄進・費用は、同じエンドポイントの寄進の記述を優先して使います。</p></div>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-texts" checked><span class="dot" style="background:#b9a3e3"></span>古典文献の記述<span class="n" id="texts-n"></span></label><button class="q" type="button" aria-expanded="false" aria-controls="m-texts" aria-label="古典文献の記述の説明" title="説明">?</button></div>
+      <div class="more" id="m-texts" hidden><p class="hint">プリニウス『博物誌』とストラボン『地理誌』の、アフリカ・ヒスパニア・ガリアの地誌・産物・川などについての記述を、地点の詳細パネルに出します（民の名で書かれた箇所は、その民の主な町に結んでいます）。ビュザキウム、ルシタニア、ケルティベリア、アクイタニアなど地点のない地方は、地図上の地方名（BYZACIUM、LUSITANIA など）をクリックすると、範囲の目安が淡い紫で現れ、記述が開きます。要約はアトラス用に原文から作ったもので、翻訳ではありません。原文は Perseus（CC BY-SA）。「Humanitext で読む」から原文と日本語訳（AI による下訳）を読めます。</p></div>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-rus" checked><span class="dot" style="background:#c9a46a"></span>トゥッガ周辺の農村遺跡<span class="n" id="rus-n"></span></label><button class="q" type="button" aria-expanded="false" aria-controls="m-rus" aria-label="トゥッガ周辺の農村遺跡の説明" title="説明">?</button></div>
+      <div class="more" id="m-rus" hidden><div class="legend" id="rus-legend"></div><p class="hint">トレント大学とチュニジア国立遺産研究所の Thugga Survey（1994〜2014年）が、トゥッガ（ドゥッガ）のまわり約660km²で記録した遺跡です（縮尺9以上で表示）。農場・村・貯水槽・水道・墓・砦など643か所で、種類ごとに色分けします。それぞれの遺跡の時期は地表の土器（と構造物・碑文）から判断したもので、「年代で絞り込む」で年を選ぶと、その年の時期に人がいた証拠のない遺跡を薄く表示します。クリックすると、時期ごとの証拠の強さと、そこで記録された出土物（圧搾機の部材・碑文・建築部材など）と構造物の数を出し、調査のサイトの記録へリンクします。見渡しモードと旅では、5km以内の農場・村・貯水槽・霊廟・砦・水道橋などに小さな模型を置きます（種類を示す記号で、復元ではありません）。出典: Rus Africum – Thugga Survey（監修 M. de Vos Raaijmakers・R. Attoui）, rusafricum.org, CC BY-SA 4.0。</p></div>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-bounds" checked><span class="swatch-line" style="border-color:#e06a4e;border-top-style:dashed"></span>属州境界（後200年）</label></div>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-palaeo" checked><span class="dot" style="background:#8fd3f0;border-radius:2px"></span>ウティカ湾の古海岸（推定）</label><button class="q" type="button" aria-expanded="false" aria-controls="m-palaeo" aria-label="ウティカ湾の古海岸の説明" title="説明">?</button></div>
+      <div class="more" id="m-palaeo" hidden><div class="legend">
+      <div><span class="dot" style="background:#8fd3f0;border-radius:2px"></span>ローマ期の海域（現代の水域より明るい水色）</div>
+      <div><span class="swatch-line" style="border-color:#bfe6ff"></span>推定海岸線（Delile et al. 2015）</div>
+      <div><span class="swatch-line" style="border-color:#f2d06b;border-top-style:dashed"></span>先行研究の海岸線（否定済み）</div>
+      <div><span class="swatch-line" style="border-color:#ffffff;border-top-style:dotted;border-top-width:2px"></span>復元の対象範囲</div>
+    </div>
+    <div class="presets" style="margin-top:6px"><button id="go-utica">ウティカ湾へ移動</button></div>
+    <p class="hint">模式図を地理参照したもので、位置の誤差は約500mあります。対象範囲の外は復元していません（現代の海岸線のまま）。ただし東側は、湾と外海の間に古代より後の河口の陸地が残らないよう、範囲の東端から現代の海岸線までを海として延ばしています（推定）。</p></div>
+    </div></details>
+
+    <details class="sec" id="sec-view"><summary><span>地形・見渡しの描写</span><small id="sec-view-s"></small></summary><div class="in">
+      <div class="lay"><label class="row">起伏の強調 <input type="range" id="exag" min="1" max="4" step="0.5" value="2" style="flex:1"><span class="n" id="exag-v">×2</span></label></div>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-models" checked> 見渡し・旅で、地点に模型を置く</label><button class="q" type="button" aria-expanded="false" aria-controls="m-models" aria-label="地点の模型の説明" title="説明">?</button></div>
+      <div class="more" id="m-models" hidden><p class="hint">5km以内の都市・集落・ヴィッラ・神殿・軍事施設・宿駅、公共建築（円形闘技場・劇場・凱旋門・橋・水道橋・浴場など）、教会・墓廟・墓地に、種類を表す色付きの模型を地面の上に置き、地名の引き出し線を模型の上につなぎます。模型は種類を示す模式図で、遺跡の復元ではありません。「地図に表示するもの」の「地点の種類」でオンにした種類だけに置き、名前の記録のない地点（タグは出ません）にも置きます。位置の精度が「おおよそ」の地点には置きません。地形は現代のもので、斜面では土台の上に置きます。</p></div>
+      <div class="lay"><label class="row"><input type="checkbox" id="t-near" checked> 見渡し・旅で、地面を細かく描く（試作）</label><button class="q" type="button" aria-expanded="false" aria-controls="m-near" aria-label="地面の描写の説明" title="説明">?</button></div>
+      <div class="more" id="m-near" hidden><p class="hint">目の高さ80m以下のとき、視点から約1.4km以内の地面を、写真の質感（土・草・灌木の茂る石混じりの地面・岩）と細かな起伏で描き直し、ローマ街道を砂利道として、低い灌木と石を置きます。その先は従来の地形表示に溶け込みます。目の高さはこの地面から測ります。標高と街道の位置はデータによりますが、地面の種類・細かな起伏・灌木の配置は乱数による推定の描写で、実測でも古代の植生の復元でもありません。当時の木の分布（オリーブ畑など）は正確にわからないため、木は置いていません。</p></div>
+    </div></details>
+
+    <details class="sec" id="sec-help"><summary><span>地図の操作</span><small id="sec-help-s"></small></summary><div class="in">
+      <p class="hint">右ドラッグ（Macは Ctrl＋ドラッグ）で回転・傾斜。タッチ画面では、2本指でひねると回転、そろえて上下に動かすと傾斜。地点をクリックすると詳細を表示します。海岸線と河川は現代の地形です。</p>
+    </div></details>
+
   </div>
   <div class="credits">
-    <a href="video/" style="color:var(--accent)">▶ 紹介動画（日本語・English）</a> ·
-    地点: <a href="https://pleiades.stoa.org" target="_blank" rel="noopener">Pleiades</a> (CC BY 3.0) ·
+    <a href="video/" style="color:var(--accent)">▶ 紹介動画（日本語・English）</a>
+    <details id="sec-credits"><summary>出典とライセンス<small>© OpenStreetMap contributors, Pleiades, Itiner-e ほか</small></summary><div class="in">
+        地点: <a href="https://pleiades.stoa.org" target="_blank" rel="noopener">Pleiades</a> (CC BY 3.0) ·
     道路: <a href="https://itiner-e.org" target="_blank" rel="noopener">Itiner-e</a> static 2024 (de Soto et al. 2025, <a href="https://doi.org/10.5281/zenodo.17122148" target="_blank" rel="noopener">Zenodo</a>, CC BY 4.0) ·
     古典文献: <a href="https://www.perseus.tufts.edu/" target="_blank" rel="noopener">Perseus Digital Library</a> (CC BY-SA) · 日本語訳へのリンク: <a href="https://reader.humanitext.ai/" target="_blank" rel="noopener">Humanitext Reader</a> ·
     里程標・碑文: <a href="https://doi.org/10.5281/zenodo.8431452" target="_blank" rel="noopener">LIRE v3.0</a> (CC BY 4.0)。本文は <a href="https://db.edcs.eu/epigr/epi.php?s_sprache=en" target="_blank" rel="noopener">EDCS</a>（Epigraphik-Datenbank Clauss/Slaby）と <a href="https://edh.ub.uni-heidelberg.de/" target="_blank" rel="noopener">EDH</a>（Epigraphic Database Heidelberg）による ·
@@ -465,6 +479,7 @@
     ポイティンガー図: K. Miller の模写（1887年、パブリックドメイン）。地点と道: <a href="https://omnesviae.org/" target="_blank" rel="noopener">OmnesViae</a> © 2024 René Voorburg (<a href="data/peutinger/LICENSE-omnesviae.txt" target="_blank">MIT</a>)、R. J. A. Talbert, <i>Rome's World: The Peutinger Map Reconsidered</i> (2010) に基づく。図の上の位置と画像: <a href="https://github.com/cyberhirsch/peutinger-map" target="_blank" rel="noopener">peutinger-map</a> (MIT) ·
     アントニヌス旅程表: 本文は Parthey・Pinder 校訂本（1848年、パブリックドメイン）。行程・距離・比定は <a href="https://github.com/winchesterrtt-sudo/Roman_Itineraries" target="_blank" rel="noopener">Roman Itineraries</a> © 2026 Mark Vickery (CC BY-SA 4.0) を加工（アトラスの地点との対応づけ、ブリタンニアを除外）、道筋は Itiner-e。派生データ data/itinerary/antonine.json も CC BY-SA 4.0 ·
     描画: MapLibre GL JS, three.js
+    </div></details>
   </div>
 </aside>
 
@@ -1235,10 +1250,14 @@ function buildControls() {
   });
 
   // City buttons by region (regionOf, below).
-  document.getElementById("presets").innerHTML = Object.entries(REGION_JA).map(([k, ja]) => {
-    const bs = PRESETS.map(([n, pid], i) => [n, i, places.find(f => f.properties.id == pid)]).filter(([, , f]) => f && regionOf(f.geometry.coordinates) === k);
-    return bs.length ? `<div class="preset-region">${ja}</div>` + bs.map(([n, i]) => `<button data-i="${i}">${n}</button>`).join("") : "";
-  }).join("");
+  const cityTabs = document.getElementById("preset-regions"), cities = Object.keys(REGION_JA).map(k =>
+    [k, PRESETS.map(([n, pid], i) => [n, i, places.find(f => f.properties.id == pid)]).filter(([, , f]) => f && regionOf(f.geometry.coordinates) === k)]).filter(([, l]) => l.length);
+  const showCities = k => {
+    cityTabs.innerHTML = cities.map(([c]) => `<button data-region="${c}" aria-pressed="${c === k}">${REGION_JA[c]}</button>`).join("");
+    document.getElementById("presets").innerHTML = (cities.find(([c]) => c === k)?.[1] ?? []).map(([n, i]) => `<button data-i="${i}">${n}</button>`).join("");
+  };
+  showCities(cities[0]?.[0]);
+  cityTabs.addEventListener("click", e => { const b = e.target.closest("[data-region]"); if (b) showCities(b.dataset.region); });
   document.getElementById("presets").addEventListener("click", e => {
     const p = PRESETS[e.target.dataset.i]; if (!p) return;
     const f = places.find(f => f.properties.id == p[1]);
@@ -1370,6 +1389,7 @@ function buildControls() {
     const b = e.target.closest("button.look[data-look]"); if (b) { const id = +b.dataset.look; if (SHEET.on || SHEET.side) select(null); enterLook(id); }
     const t = e.target.closest("button[data-trip]"); if (t) setTripEnd(t.dataset.trip, +t.dataset.id);
   });
+  initPanel();
   initLook();
   initTrip();
   // The manner of the map: as it is, or after the Tabula Peutingeriana (tabula.js; its buttons are hidden for now)
@@ -3549,7 +3569,9 @@ function updateTripPanel() {
     el.textContent = tripEnds[k] == null ? "未設定" : places[tripEnds[k]].properties.title;
     el.classList.toggle("none", tripEnds[k] == null);
   }
-  const sum = document.getElementById("trip-sum");
+  const sum = document.getElementById("trip-sum"), state = document.getElementById("sec-trip-s");
+  state.textContent = from == null && to == null ? "" : ["from", "to"].map(k => tripEnds[k] == null ? "？" : places[tripEnds[k]].properties.title).join(" → ");
+  state.classList.toggle("on", !!state.textContent); document.getElementById("trip-how").hidden = from != null && to != null;
   document.getElementById("trip-go").disabled = !tripRoute || !!tripRoute.itin;
   if (tripRoute?.itin) { sum.textContent = `旅程表の行程を旅しています：${tripRoute.itin.title}`; return; }
   if (from != null && from === to) { sum.textContent = "出発地と目的地が同じです。"; return; }
@@ -3596,7 +3618,21 @@ function updateTripPanel() {
         "。記録は舗装・整備の年で、それ以前にも前身の道があった可能性があります。" : ""));
 }
 
+// The panel: its sections fold (which are open is kept in the browser), a line's "?" opens its text.
+function initPanel() {
+  const aside = document.querySelector("aside"), secs = [...aside.querySelectorAll("details[id]")];
+  let kept = {}; try { kept = JSON.parse(localStorage.getItem("panel-open")) || {}; } catch { }
+  secs.forEach(d => { if (typeof kept[d.id] === "boolean" && d.id !== "sec-credits") d.open = kept[d.id]; });
+  aside.addEventListener("click", e => {
+    const q = e.target.closest(".q"), sm = e.target.closest("summary");
+    if (q) { const m = document.getElementById(q.getAttribute("aria-controls")); m.hidden = !m.hidden; q.setAttribute("aria-expanded", String(!m.hidden)); }
+    else if (sm) { kept[sm.parentElement.id] = !sm.parentElement.open; try { localStorage.setItem("panel-open", JSON.stringify(kept)); } catch { } }   // (the fold itself comes after the click)
+  });
+  const cats = () => { const l = [...document.querySelectorAll("#cats input")]; document.getElementById("sec-cats-s").textContent = `${l.filter(x => x.checked).length} / ${l.length} 種類`; };
+  document.getElementById("cats").addEventListener("change", cats); cats();
+}
 function setTripEnd(kind, id) {
+  document.getElementById("sec-trip").open = true;
   tripEnds[kind] = id;
   computeRoute();
   // (on a phone the details give way to the trip's part of the panel once both ends are set)
@@ -3854,7 +3890,8 @@ function setSeason(k) {
 let tripYearTimer = 0;
 function tripYearChanged() {
   const y = tripYear();
-  document.getElementById("trip-year").textContent = y == null ? "指定なし（全時代の道路）" : `${fmtYear(y)}（左の「年代」で変更）`;
+  document.getElementById("trip-year").textContent = y == null ? "指定なし（全時代の道路）" : `${fmtYear(y)}（「年代」で変更）`;
+  const state = document.getElementById("sec-year-s"); state.textContent = y == null ? "すべて" : fmtYear(y); state.classList.toggle("on", y != null);
   if (look?.trip || tripEnds.from == null || tripEnds.to == null) return;
   clearTimeout(tripYearTimer);
   tripYearTimer = setTimeout(computeRoute, 250);
@@ -3865,6 +3902,7 @@ function renderTripPresets() {
   presetIds ??= Object.fromEntries(PRESETS.map(([n, pid]) => [n, places.find(f => f.properties.id == pid)?.id]));
   tripPresets = (tripMode === "sea" ? SEA_PRESETS : tripMode === "mixed" ? MIX_PRESETS : TRIP_PRESETS).filter(([a, b]) => presetIds[a] != null && presetIds[b] != null);
   document.getElementById("trip-presets").innerHTML = tripPresets.map(([a, b], i) => `<button data-i="${i}">${a} → ${b}</button>`).join("");
+  document.getElementById("sec-trip-ex-s").textContent = `${tripPresets.length}件`;
 }
 // In a sea trip the lowest eye height is the deck (4 m above the water) instead of the ground (2 m).
 function setDeckButton(kind) {
