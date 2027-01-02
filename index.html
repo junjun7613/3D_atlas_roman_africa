@@ -266,6 +266,69 @@
   html.sheet #voyage .vh span, html.small #voyage .vh span { flex: 1; }
   html.sheet #voyage, html.side #voyage { z-index: 6; }
   html.touch #voyage .vh button { min-height: 38px; padding: 2px 12px; }
+  /* The Antonine Itinerary beside the map (itinerary.js): over the panel of settings, on an upright phone under the map. */
+  #itin { display: none; }
+  html.itin #itin { display: flex; flex-direction: column; position: absolute; top: 12px; left: 12px; bottom: 12px; width: 350px; background: #201b15; border: 1px solid #4fb8d6; border-radius: 10px; z-index: 2; overflow: hidden; }
+  html.itin.peut:not(.sheet) #itin { bottom: calc(var(--ph) + 12px); }
+  html.itin.sheet #itin { top: auto; left: 0; right: 0; bottom: var(--peek); width: auto; height: 40vh; border-radius: 12px 12px 0 0; border-width: 1px 0 0; }
+  html.itin.sheet #map { bottom: calc(40vh + var(--peek)); }
+  html.itin.sheet .maplibregl-ctrl-bottom-right { bottom: 0; }
+  .itin-head { display: flex; align-items: center; padding: 10px 8px 6px 16px; font: 600 16px "Palatino", "Georgia", serif; }
+  .itin-head button { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 16px; cursor: pointer; width: 34px; height: 30px; }
+  .itin-head #itin-cmp { width: auto; height: auto; font: 12px "Hiragino Sans", sans-serif; color: var(--text); background: #2a231a; border: 1px solid var(--line); border-radius: 14px; padding: 4px 11px; }
+  .itin-head #itin-cmp.on { background: #4fb8d6; color: #10242c; border-color: #4fb8d6; } .itin-head #itin-x { margin-left: 4px; }
+  .itin-text .dist { grid-column: 2 / 4; font-size: 11.5px; line-height: 1.5; color: #d9cdb8; }
+  .itin-key { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; margin: 6px 0; }
+  .dist i, .itin-key i, .itin-far span i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; border: 1px solid rgba(0,0,0,.5); }
+  .itin-list .itin-far i, .itin-far .itin-list span i { font: inherit; } .itin-far summary { cursor: pointer; font-size: 12.5px; color: #8fd6ea; margin: 4px 0 6px; } .itin-far b { font: 600 14px "Palatino", "Georgia", serif; display: block; }
+  #itin-top { padding: 0 16px 8px; border-bottom: 1px solid var(--line); }
+  #itin-groups { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; } #itin-groups[hidden], #itin-top[hidden] { display: none; }
+  #itin button[data-g], .itin-only button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+  #itin button[data-g].on { background: #4fb8d6; color: #10242c; border-color: #4fb8d6; }
+  #itin-body { flex: 1; overflow-y: auto; padding: 8px 16px 14px; }
+  #itin-body h3 { margin: 6px 0 2px; font: italic 600 17px/1.35 "Palatino", "Georgia", serif; }
+  .itin-only { font-size: 12.5px; margin: 4px 0; }
+  .itin-list, .itin-text, .itin-thru { list-style: none; margin: 0; padding: 0; }
+  .itin-list button { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); color: var(--text); padding: 7px 2px; cursor: pointer; font-family: inherit; }
+  .itin-list button:hover { background: rgba(79,184,214,.12); }
+  .itin-list i { display: block; font: italic 14.5px/1.35 "Palatino", "Georgia", serif; }
+  .itin-list span { font-size: 11.5px; color: var(--muted); }
+  .itin-text li { display: grid; grid-template-columns: 26px 1fr auto; gap: 0 6px; align-items: baseline; padding: 4px 4px; border-radius: 5px; cursor: pointer; }
+  .itin-text li.lost { cursor: default; } .itin-text li.lost .nm { opacity: .7; }
+  .itin-text .no { font-size: 11px; color: #4fb8d6; font-weight: 400; text-align: right; }
+  .itin-text .nm { font: 15.5px/1.35 "Palatino", "Georgia", serif; }
+  .itin-text .mp { font: 14px "Palatino", "Georgia", serif; white-space: nowrap; } .itin-text .mp small { color: var(--muted); font-size: 11px; }
+  .itin-text .who { grid-column: 2 / 4; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+  .itin-text li.hot { background: rgba(79,184,214,.2); } .itin-text li.on { background: rgba(213,57,31,.3); }
+  #detail .itin-thru li { border-top: 1px solid var(--line); padding: 5px 0; font-size: 12px; } #detail .itin-thru div { color: var(--muted); margin-top: 2px; }
+  #detail .itin-thru a { color: #8fd6ea; font: 14px "Palatino", "Georgia", serif; } #detail details summary { font-size: 12px; cursor: pointer; }
+  /* The Tabula Peutingeriana beside the map (peutinger.js): under it, on an upright phone above it. */
+  #peut, #peut-line { display: none; }
+  #peut-line { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  #peut-line path { fill: none; stroke: #2a1408; stroke-opacity: .55; stroke-width: 5; }
+  #peut-line path + path { stroke: #d5391f; stroke-opacity: 1; stroke-width: 2.2; }
+  html.peut { --ph: min(var(--peut, 40vh), 72vh); }
+  html.peut #peut { display: flex; flex-direction: column; position: absolute; left: 0; right: 0; bottom: 0; height: var(--ph); background: #241d15; border-top: 1px solid var(--accent); }
+  html.peut #map { bottom: var(--ph); }
+  html.peut:not(.sheet) aside { bottom: calc(var(--ph) + 12px); }
+  html.peut:not(.sheet) #detail { max-height: calc(100% - 24px - var(--ph)); }
+  html.peut:not(.sheet) .credits { height: 84px; }
+  #peut-grip { height: 9px; flex: none; cursor: ns-resize; touch-action: none; }
+  #peut-grip::after { content: ""; display: block; width: 44px; height: 3px; margin: 3px auto; border-radius: 2px; background: var(--line); }
+  .peut-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 12px 6px; font-size: 12px; }
+  .peut-head > b { font: 600 14px "Palatino", "Georgia", serif; }
+  #peut-say { flex: 1; min-width: 12em; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #peut-say b { color: var(--text); }
+  .peut-head button { background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+  .peut-head button:hover { border-color: var(--accent); }
+  #peut-cv { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: grab; }
+  #peut-bar { flex: none; width: 100%; height: 40px; touch-action: none; cursor: ew-resize; border-top: 1px solid var(--line); }
+  #detail .peut-item canvas { width: 100%; height: auto; border-radius: 6px; cursor: pointer; display: block; }
+  #detail .peut-item a { color: var(--accent); }
+  html.peut.sheet #peut { top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid var(--accent); flex-direction: column; }
+  html.peut.sheet #peut-grip { order: 9; }
+  html.peut.sheet #map { top: var(--ph); bottom: 0; }
+  html.sheet .peut-head { padding-top: 6px; } html.sheet #peut-say { flex-basis: 100%; order: 9; } html.touch .peut-head button { min-height: 36px; min-width: 36px; }
 </style>
 </head>
 <body>
@@ -284,6 +347,13 @@
     <div class="edit-login" id="edit-login"></div>
   </header>
   <div class="scroll">
+    <!-- The map drawn after the Tabula (tabula.js) has no use yet: its buttons are hidden, and nothing else opens it -->
+    <div class="trip-mode" id="map-manner" hidden><button data-manner="atlas" class="on" aria-pressed="true">現在の地図</button><button data-manner="tabula" aria-pressed="false">ポイティンガー図風（試作）</button></div>
+    <p class="hint" id="manner-hint" hidden>ポイティンガー図の画風を借りた描き方です。位置・距離・地形は今の地図と同じで、図の配置や記載内容の再現ではありません。双塔・城壁の町・四角い浴場は図の記号にならい、ほかの挿絵は描き足したものです。挿絵は地点の種類を示すもので、図に載る地点かどうかは示しません。場所が足りない地点は小さな点になり、寄ると挿絵になります。</p>
+
+    <h2>古代の道の記録と並べる（試作）</h2>
+    <div class="trip-mode"><button id="peut-open" aria-pressed="false">ポイティンガー図</button><button id="itin-open" aria-pressed="false">アントニヌス旅程表</button></div>
+
     <h2>地名検索</h2>
     <input id="q" type="search" placeholder="例: Thugga, Carthago, Lepcis…" autocomplete="off">
     <ul id="results"></ul>
@@ -382,11 +452,30 @@
     近景の地面の質感: <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a> (CC0) ·
     カルタゴの街区と建物の平面: Saladin, Christopher. (2024). Digital Roman Carthage - Version I. Retrieved from the Data Repository for the University of Minnesota (DRUM), <a href="https://hdl.handle.net/11299/265201" target="_blank" rel="noopener">https://hdl.handle.net/11299/265201</a>. ·
     トゥッガ周辺の遺跡: Rus Africum – Thugga Survey（University of Trento, Institut National du Patrimoine; dir. M. de Vos Raaijmakers, R. Attoui）, <a href="https://rusafricum.org/en/thuggasurvey/" target="_blank" rel="noopener">rusafricum.org</a>（CC BY-SA 4.0。派生データ data/thugga_survey.geojson も CC BY-SA 4.0）·
+    ポイティンガー図: K. Miller の模写（1887年、パブリックドメイン）。地点と道: <a href="https://omnesviae.org/" target="_blank" rel="noopener">OmnesViae</a> © 2024 René Voorburg (<a href="data/peutinger/LICENSE-omnesviae.txt" target="_blank">MIT</a>)、R. J. A. Talbert, <i>Rome's World: The Peutinger Map Reconsidered</i> (2010) に基づく。図の上の位置と画像: <a href="https://github.com/cyberhirsch/peutinger-map" target="_blank" rel="noopener">peutinger-map</a> (MIT) ·
+    アントニヌス旅程表: 本文は Parthey・Pinder 校訂本（1848年、パブリックドメイン）。行程・距離・比定は <a href="https://github.com/winchesterrtt-sudo/Roman_Itineraries" target="_blank" rel="noopener">Roman Itineraries</a> © 2026 Mark Vickery (CC BY-SA 4.0) を加工（アトラスの地点との対応づけ、ブリタンニアを除外）、道筋は Itiner-e。派生データ data/itinerary/antonine.json も CC BY-SA 4.0 ·
     描画: MapLibre GL JS, three.js
   </div>
 </aside>
 
+<section id="itin" aria-label="アントニヌス旅程表">
+  <div class="itin-head">アントニヌス旅程表<button id="itin-cmp" aria-pressed="false" title="本文の距離を、道路に沿った長さと区間ごとに比べる">距離を比べる</button><button id="itin-x" aria-label="アントニヌス旅程表を閉じる">✕</button></div>
+  <div id="itin-top"><input id="itin-q" type="search" placeholder="行程・宿駅・現代の地名で探す" aria-label="行程を探す" autocomplete="off"><div id="itin-groups"></div></div>
+  <div id="itin-body"></div>
+</section>
+
 <div id="detail"><button class="close" aria-label="閉じる">×</button><div id="detail-body"></div></div>
+
+<div id="peut">
+  <div id="peut-grip" title="ドラッグで高さを変更"></div>
+  <div class="peut-head"><b>ポイティンガー図</b><span id="peut-say" aria-live="polite"></span>
+    <label><input type="checkbox" id="peut-follow" checked> 地図に合わせて動かす</label>
+    <button id="peut-show" title="図に見えている地点が収まるように地図を動かす">図の範囲を地図で見る</button>
+    <button id="peut-out" aria-label="図を縮小">−</button><button id="peut-in" aria-label="図を拡大">＋</button><button id="peut-x" aria-label="ポイティンガー図を閉じる">✕</button></div>
+  <canvas id="peut-cv" tabindex="0" aria-label="ポイティンガー図。ドラッグか矢印キーで移動、ホイールか＋−で拡大・縮小、地名のクリックで地図上の位置を表示"></canvas>
+  <canvas id="peut-bar" title="図の全体。クリックかドラッグで移動"></canvas>
+</div>
+<svg id="peut-line" aria-hidden="true"><path/><path/></svg>
 
 <div id="dusk"></div>
 <div id="tags"></div>
@@ -400,6 +489,7 @@
     <button data-h="2">地上 2m</button><button data-h="15">城壁 15m</button><button data-h="30">30m</button><button data-h="60">60m</button><button data-h="300">300m</button></span>
   <span class="grp">視野
     <button data-fov="12" title="望遠">望遠</button><button data-fov="37" title="標準">標準</button><button data-fov="60" title="広角">広角</button></span>
+  <button id="look-manner" aria-pressed="false" title="地図の描き方：現在の地図とポイティンガー図風を切り替える" hidden>図の画風</button>
   <button id="look-spin">⟳ 一周</button>
   <button id="look-more" aria-expanded="false">操作 ▲</button>
   <button id="look-exit">✕ 地図に戻る</button>
@@ -418,6 +508,9 @@
 
 <script src="edit.js?v=20261220d"></script>
 <script src="sheet.js"></script>
+<script src="tabula.js?v=20270102h"></script>
+<script src="peutinger.js?v=20270102c"></script>
+<script src="itinerary.js?v=20270102e"></script>
 <script>
 const CATS = [
   ["settlement", "都市・集落", "#f2d06b"],
@@ -848,6 +941,7 @@ const map = new maplibregl.Map({
   maxPitch: 80,
   hash: true,
   attributionControl: false,
+  transformRequest: TABULA.request,   // the lettering of the Tabula mode (tabula.js)
   style: {
     version: 8,
     glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
@@ -937,7 +1031,7 @@ map.on("load", async () => {
   applyPlaceOps(pl, await EDIT.ops("places"));
   EDIT.widget(document.getElementById("edit-login"));
   if (EDIT.editor) document.getElementById("edit-login").insertAdjacentHTML("beforeend", ` · <a href="#" data-add-place>＋ 地点を追加</a> · <a href="#" data-add-ms>＋ 里程標を追加</a>`);
-  pl.features.forEach((f, i) => { f.id = i; });
+  pl.features.forEach((f, i) => { f.id = i; f.properties.sign = TABULA.sign(f.properties); });   // (its drawing in the Tabula mode)
   milestones = [];
   texts = await fetch("data/texts.json").then(r => r.json()).catch(() => texts);
   regionsFC = await fetch("data/regions.geojson").then(r => r.json()).catch(() => regionsFC);
@@ -1077,14 +1171,16 @@ map.on("load", async () => {
 
   map.on("click", e => {
     if (pickPoint.cb) { const cb = pickPoint.cb; pickPoint.cb = null; map.getCanvas().style.cursor = ""; return cb([e.lngLat.lng, e.lngLat.lat]); }
-    const layers = ["places", "text-anchors-label", "regions-label", "miles", "rus", "roads-hit", "palaeo-prev", "palaeo-sea"].filter(l => map.getLayer(l));
+    const layers = ["tab-signs", "places", "text-anchors-label", "regions-label", "miles", "rus", "peut-pts", "itin-stops", "itin-all", "roads-hit", "palaeo-prev", "palaeo-sea"].filter(l => map.getLayer(l));
     let hits = map.queryRenderedFeatures(e.point, { layers });
     if (SHEET.byFinger) {   // a fingertip covers some 14 px round the point: what lies under it, the nearest first
       const r = 14, { x, y } = e.point, far = f => { if (f.geometry.type !== "Point") return 0; const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - x, p.y - y); };
       const near = map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: layers.filter(l => !l.startsWith("palaeo")) });
       hits = [...hits, ...near.map(f => [far(f), f]).sort((a, b) => a[0] - b[0]).map(a => a[1])];
     }
-    const place = hits.find(f => f.layer.id === "places");
+    const it = hits.find(f => f.layer.id === "itin-stops"), iw = hits.find(f => f.layer.id === "itin-all");   // (the stops lie on top of the places)
+    if (it) return ITIN.hit(it.properties.k);
+    const place = hits.find(f => f.layer.id === "places" || f.layer.id === "tab-signs");
     if (place) return select(place.id);
     const ta = hits.find(f => f.layer.id === "text-anchors-label" || f.layer.id === "regions-label");
     if (ta) return showAnchorTexts(ta.properties.k);
@@ -1092,12 +1188,15 @@ map.on("load", async () => {
     if (ml) return showMilestones(ml.id);
     const rs = hits.find(f => f.layer.id === "rus");
     if (rs) return showRus(rs.properties);
+    const pt = hits.find(f => f.layer.id === "peut-pts");
+    if (pt) return PEUT.choose(pt.id);
+    if (iw) return ITIN.road(iw.id);
     const road = hits.find(f => f.layer.id === "roads-hit");
     if (road && map.getLayoutProperty("roads", "visibility") !== "none") return showRoad(road.properties);
     const palaeo = hits.find(f => f.layer.id.startsWith("palaeo"));
     if (palaeo) showPalaeo(palaeo.properties);
   });
-  for (const l of ["places", "text-anchors-label", "regions-label", "miles", "rus", "roads-hit", "palaeo-sea", "palaeo-prev"]) {
+  for (const l of ["tab-signs", "places", "text-anchors-label", "regions-label", "miles", "rus", "roads-hit", "palaeo-sea", "palaeo-prev"]) {
     map.on("mouseenter", l, () => map.getCanvas().style.cursor = "pointer");
     map.on("mouseleave", l, () => map.getCanvas().style.cursor = "");
   }
@@ -1263,6 +1362,36 @@ function buildControls() {
   });
   initLook();
   initTrip();
+  // The manner of the map: as it is, or after the Tabula Peutingeriana (tabula.js; its buttons are hidden for now)
+  const manner = m => {
+    TABULA.set(m === "tabula");
+    { const b = document.getElementById("look-manner"); b.classList.toggle("on", m === "tabula"); b.setAttribute("aria-pressed", m === "tabula"); }
+    if (look) {   // changed on the way: the models again (the settlements' differ), the sky by the hour
+      if (siteLayer?.scene) { for (const o of siteLayer.sites.values()) siteLayer.scene.remove(o.g); siteLayer.sites.clear(); siteLayer.syncAt = 0; }
+      if (look.trip) { look.trip.skyAlt = null; applySun(look.trip); }
+      drawCompass(); map.triggerRepaint();
+    }
+    document.querySelectorAll("#map-manner button").forEach(b => { const on = b.dataset.manner === m; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    document.getElementById("manner-hint").hidden = m !== "tabula";
+    document.querySelectorAll("#cats input").forEach(el => { const k = el.dataset.cat; const s = el.parentNode.querySelector(".dot").style, pic = m === "tabula" && TABULA.legend(k);
+      s.cssText = pic ? `background: #ecdcb2 url(${pic}) center / 24px no-repeat; width: 28px; height: 22px; border-radius: 4px` : `background: ${m === "tabula" ? TABULA.categories[k] : CATS.find(c => c[0] === k)[2]}`; });
+  };
+  document.getElementById("look-manner").addEventListener("click", () => manner(TABULA.look ? "atlas" : "tabula"));
+  document.getElementById("map-manner").addEventListener("click", e => { const b = e.target.closest("[data-manner]"); if (b) manner(b.dataset.manner); });
+  // The Tabula itself beside the map (peutinger.js; ?peut=1 opens it)
+  const byId = new Map(places.map(f => [String(f.properties.id), f]));
+  const hooks = {
+    map, select, place: pid => byId.get(pid), chosen: () => selected === null ? null : places[selected],
+    panel: html => { const box = document.getElementById("detail"); document.getElementById("detail-body").innerHTML = html; box.style.display = "block"; if (PEUT.ready) PEUT.paint(box); },
+    pad: () => SHEET.on ? 40 : { top: 50, bottom: 50, left: SHEET.small ? 40 : ITIN.open ? 400 : 350, right: 60 },
+  };
+  PEUT.init({ ...hooks, region: f => regionOf(f.geometry.coordinates) });
+  // The Antonine Itinerary beside the map (itinerary.js; ?itin=1 opens it)
+  ITIN.init({ ...hooks, region: regionOf, font: ["Open Sans Semibold"] });
+  ITIN.load().then(() => { if (selected !== null) { const s = document.getElementById("itin-sec"); if (s) s.innerHTML = ITIN.section(places[selected]); } });
+  if (new URLSearchParams(location.search).get("itin")) ITIN.set(true);
+  PEUT.load().then(() => { if (selected !== null) { const s = document.getElementById("peut-sec"); if (s) { s.innerHTML = PEUT.section(places[selected]); PEUT.paint(s); } } });
+  if (new URLSearchParams(location.search).get("peut")) PEUT.set(true);
 }
 
 function applyFilter() {
@@ -1276,7 +1405,7 @@ function applyFilter() {
   document.getElementById("era-v").textContent =
     active.map(k => PERIOD_JA[k]).join("／") + (event ? ` · ${event[1]}` : "");
   if (timeOn) f.push(["any", ...active.map(k => ["in", k, ["get", "periods"]]), false]);
-  map.setFilter("places", f);
+  map.setFilter("places", f); TABULA.setFilter(f);
   map.setFilter("labels", ["all", f, LABEL_RULE]);
 
   // Roads with a recorded construction date fade out before that year.
@@ -1335,7 +1464,8 @@ function highlightRegion(k) {
   regionSel = k;
   if (!map.getLayer("regions-fill")) return;
   map.setFilter("regions-fill", regionFilter(k));
-  const color = ["case", ["==", ["get", "k"], k ?? ""], "#ffd98a", REGION_TEXT];
+  const [chosen, other] = TABULA.active ? TABULA.regionColors : ["#ffd98a", REGION_TEXT];
+  const color = ["case", ["==", ["get", "k"], k ?? ""], chosen, other];
   map.setPaintProperty("regions-label", "text-color", color);
   map.setPaintProperty("text-anchors-label", "text-color", color);
 }
@@ -1554,6 +1684,7 @@ function select(id, zoom) {
   if (selected !== null) map.setFeatureState({ source: "places", id: selected }, { selected: false });
   selected = id;
   const box = document.getElementById("detail");
+  PEUT.selected(id === null ? null : places[id]); ITIN.selected(id === null ? null : places[id]);
   if (id === null) { box.style.display = "none"; return; }
   map.setFeatureState({ source: "places", id }, { selected: true });
   const p = places[id].properties;
@@ -1562,7 +1693,7 @@ function select(id, zoom) {
   const dates = (p.minDate != null && p.maxDate != null) ? `${fmtYear(p.minDate)} – ${fmtYear(p.maxDate)}` : "—";
   document.getElementById("detail-body").innerHTML = `
     <h3>${esc(p.title)}</h3>
-    <div style="font-size:12px;color:var(--muted)"><span class="dot" style="display:inline-block;background:${cat[2]};vertical-align:-1px"></span> ${cat[1]}</div>
+    <div style="font-size:12px;color:var(--muted)"><span class="dot" style="display:inline-block;background:${TABULA.active ? TABULA.categories[cat[0]] : cat[2]};vertical-align:-1px"></span> ${cat[1]}</div>
     <dl>
       <dt>種別</dt><dd>${esc(p.types) || "—"}</dd>
       <dt>時代</dt><dd>${esc(periods)}</dd>
@@ -1575,13 +1706,14 @@ function select(id, zoom) {
     ${EDIT.editor ? `<button class="edit-btn" data-edit-place="${id}">✎ 編集</button><button class="edit-btn" data-add-inscr="${id}">＋ 碑文</button><button class="edit-btn" data-add-find="${id}">＋ 出土物</button><button class="edit-btn" data-add-text="${id}">＋ 古典文献</button>` : ""}
     <span data-inscr-near="${id}">${inscrNearHtml(id)}</span>
     ${placeFindsHtml(placeFinds.get(String(p.id)))}
+    <div id="peut-sec">${PEUT.section(places[id])}</div><div id="itin-sec">${ITIN.section(places[id])}</div>
     ${textsHtml(textsByPlace.get(String(p.id)))}
     <button class="look" data-look="${id}">◎ この場所から周囲を見渡す</button>
     ${SITE_PAGES[p.id] ? `<a class="look site" href="site.html?site=${SITE_PAGES[p.id]}">▦ 詳細マップへ（建物・碑文・出土物）</a>` : ""}
     <div class="tripset"><button data-trip="from" data-id="${id}">旅の出発地にする</button><button data-trip="to" data-id="${id}">目的地にする</button></div>
     ${/^\d+$/.test(p.id) ? `<a class="pl" href="https://pleiades.stoa.org/places/${p.id}" target="_blank" rel="noopener">Pleiades ${p.id} で典拠を見る ↗</a>
     <p style="font-size:11px;color:var(--muted)">Pleiades 編集者: ${esc(p.authors)}</p>` : `<p style="font-size:11px;color:var(--muted)">Pleiades にない地点（専門家による追加）</p>`}`;
-  box.style.display = "block";
+  box.style.display = "block"; PEUT.ready && PEUT.paint(box);
   if (look) return; // keep the viewpoint; the button in the detail panel moves it
   map.flyTo({ center: places[id].geometry.coordinates, zoom: zoom || Math.max(map.getZoom(), 11), pitch: 60, offset: SHEET.on ? [0, -innerHeight * 0.23] : [0, 0], duration: 2200, essential: true });
 }
@@ -1858,6 +1990,7 @@ const LOOK_SKY = { "sky-color": "#4f76a6", "horizon-color": "#c8d2d8", "fog-colo
 
 function setupLook() {
   if (!look) {
+    TABULA.suspend(); PEUT.sleep(true); ITIN.sleep(true);
     look = { eye: LOOK_EYE, bearing: map.getBearing(), pitch: LOOK_LEVEL, trip: null,
       saved: { zoom: map.getZoom(), fov: map.getVerticalFieldOfView(), exag: +document.getElementById("exag").value, sky: map.getStyle().sky } };
     map.setSky(LOOK_SKY);
@@ -1878,6 +2011,7 @@ function setupLook() {
     document.body.classList.add("looking");
     showSiteModels(true);
     showNearGround(true);
+    TABULA.lookOn();
   }
   stopSpin(); markEye();
 }
@@ -1963,6 +2097,7 @@ function flyToEye(done) {
 
 function exitLook() {
   if (!look) return;
+  TABULA.lookOff();
   stopSpin(); cancelAnimationFrame(lookAnim); lookAnim = null;
   const wasTrip = !!look.trip;
   endTrip();
@@ -1979,6 +2114,7 @@ function exitLook() {
   setThinLines(false);
   map.setTerrain({ source: "dem", exaggeration: saved.exag });
   map.setSky(saved.sky);
+  TABULA.resume(); PEUT.sleep(false); ITIN.sleep(false);
   map.setVerticalFieldOfView(saved.fov);
   map.setCenterClampedToGround(true);
   LOOK_HANDLERS.forEach(h => map[h].enable());
@@ -2077,7 +2213,7 @@ function drawCompass() {
   for (const m of order) {
     const pt = siteTop(m.id) ?? map.project(m.ll);
     if (!isFinite(pt.x) || pt.x < 0 || pt.x > w || pt.y < top0 || pt.y > h) continue;
-    const c = m.ms != null ? MS_COLOR : (CATS.find(k => k[0] === m.p.category) || CATS[CATS.length - 1])[2];
+    const c = m.ms != null ? MS_COLOR : TABULA.look ? TABULA.categories[m.p.category] ?? "#b9a98a" : (CATS.find(k => k[0] === m.p.category) || CATS[CATS.length - 1])[2];
     const hid = m.vis === false, r = (m.p.major ? 4 : 2.5) * (hid ? 0.8 : 1);
     if (hid && !m.p.major && m.ms == null && m.d > TAG_HID_M) { overflow(m, pt.x); continue; }
     dots += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${c}" opacity="${hid ? 0.55 : 1}"/>`;
@@ -2262,8 +2398,8 @@ function applySun(T) {
   T.sun = sun;
   if (T.skyAlt != null && Math.abs(sun.alt - T.skyAlt) < 0.15 && Math.abs(sun.az - T.skyAz) < 1) return;
   T.skyAlt = sun.alt; T.skyAz = sun.az;
-  const [sky, horizon, fog, tint] = skyAt(sun.alt);
-  map.setSky({ ...LOOK_SKY, "sky-color": sky, "horizon-color": horizon, "fog-color": fog });
+  const [sky, horizon, fog, tint] = TABULA.look ? TABULA.byHour(skyAt(sun.alt)) : skyAt(sun.alt);
+  map.setSky({ ...(TABULA.look ? TABULA.lookSky : LOOK_SKY), "sky-color": sky, "horizon-color": horizon, "fog-color": fog });
   document.getElementById("dusk").style.background = tint;
   // Shade the relief from the sun's direction, more strongly when it is low.
   map.setPaintProperty("hillshade", "hillshade-illumination-anchor", "map");
@@ -2271,7 +2407,7 @@ function applySun(T) {
   map.setPaintProperty("hillshade", "hillshade-exaggeration", sun.alt > 30 ? 0.4 : sun.alt > 0 ? 0.65 : 0.3);
 }
 function restoreSun() {
-  map.setSky(LOOK_SKY);
+  map.setSky(TABULA.look ? TABULA.lookSky : LOOK_SKY);
   map.setPaintProperty("hillshade", "hillshade-illumination-anchor", "viewport");
   map.setPaintProperty("hillshade", "hillshade-illumination-direction", 315);
   map.setPaintProperty("hillshade", "hillshade-exaggeration", 0.45);
@@ -3572,7 +3708,7 @@ function ensureMinimap() {
           paint: { "circle-radius": 5, "circle-color": "#e0482e", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } },
       ] },
   });
-  minimap.once("load", updateMinimap);
+  minimap.once("load", () => { TABULA.inset(minimap); updateMinimap(); });
   // In look mode (no trip loop) follow turns of the view; trips update it with their own UI.
   let at = 0;
   map.on("move", () => { const now = performance.now(); if (look && !look.trip && now - at > 100) { at = now; updateMinimap(); } });
@@ -3654,7 +3790,7 @@ function buildShip() {
     }
   }
   const geom = (p, ix) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
-  const mat = (color, r = 0.85) => new THREE.MeshStandardMaterial({ color, roughness: r, side: THREE.DoubleSide });
+  const mat = (color, r = 0.85) => TABULA.material(new THREE.MeshStandardMaterial({ color, roughness: r, side: THREE.DoubleSide }), { "#efe3c8": "#f1e2b6", "#9b7a55": "#c99a5c" }[color] ?? "#8a5630", false);
   const wood = mat("#5b3a22"), dark = mat("#3e2716");
   const ship = new THREE.Group(), add = (g, m, p = [0, 0, 0], r = [0, 0, 0]) => { const o = new THREE.Mesh(g, m); o.position.set(...p); o.rotation.set(...r); ship.add(o); return o; };
   add(geom(pos, idx), wood);
@@ -3754,12 +3890,14 @@ function siteKitInit() {
   roof.setAttribute("position", new THREE.Float32BufferAttribute([-.5, 0, -.5, -.5, 0, .5, -.5, 1, 0, .5, 0, -.5, .5, 0, .5, .5, 1, 0], 3));
   roof.setIndex([0, 1, 2, 3, 5, 4, 0, 2, 5, 0, 5, 3, 1, 4, 5, 1, 5, 2, 0, 3, 4, 0, 4, 1]);
   const roofFlat = roof.toNonIndexed(); roofFlat.computeVertexNormals();
+  // uv along the edges of its faces (for the ink lines of TABULA.material): eaves, ridge and verges
+  { const p = roofFlat.attributes.position, n = roofFlat.attributes.normal, uv = []; for (let i = 0; i < p.count; i++) uv.push(Math.abs(n.getX(i)) > 0.5 ? 0.5 : p.getX(i) + 0.5, p.getY(i)); roofFlat.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); }
   const col = new THREE.CylinderGeometry(0.5, 0.5, 1, 10).translate(0, 0.5, 0);
   const disc = new THREE.CylinderGeometry(0.5, 0.5, 1, 40).translate(0, 0.5, 0);           // round plinth, arena
   const dome = new THREE.SphereGeometry(0.5, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);     // y 0 … 0.5
   const pyramid = new THREE.CylinderGeometry(0, 0.5 * Math.SQRT2, 1, 4, 1).rotateY(Math.PI / 4).translate(0, 0.5, 0);
   const apse = new THREE.CylinderGeometry(0.5, 0.5, 1, 16, 1, false, 0, Math.PI).translate(0, 0.5, 0);
-  const mats = Object.fromEntries(Object.entries(MODEL_COL).map(([k, c]) => [k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, side: THREE.DoubleSide })]));
+  const mats = Object.fromEntries(Object.entries(MODEL_COL).map(([k, c]) => [k, TABULA.material(new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, side: THREE.DoubleSide }), TABULA.models[k])]));
   return { box, roof: roofFlat, col, disc, dome, pyramid, apse, mats };
 }
 // Deterministic pseudo-random numbers from the place id, so a town looks the same each time.
@@ -4052,7 +4190,7 @@ function siteBearing(kind, ll, rnd) {
 }
 function buildSite(m) {
   const kind = m.kind ?? modelKind(m.p), g = new THREE.Group(), rnd = seeded((m.n ?? m.id) + 7);
-  const { h, r, plinth = "box", rx, rz } = SITE_BUILD[kind](g, rnd, m);
+  const { h, r, plinth = "box", rx, rz } = ((TABULA.look && TABULA.build[kind]) || SITE_BUILD[kind])(g, rnd, m);
   const turn = (90 - siteBearing(kind, m.ll, rnd)) * Math.PI / 180;
   // The turn goes on an inner group, so that the plinth and the corner samples stay in map axes.
   const outer = new THREE.Group(); g.rotation.y = turn; outer.add(g);
@@ -4756,7 +4894,7 @@ const NEAR_VS = NEAR_GLSL + /* glsl */`
     gl_Position = projectionMatrix * modelViewMatrix * vec4(l.x, y, l.y, 1.0);
   }
 `;
-const NEAR_FS = NEAR_GLSL + NEAR_WATER + /* glsl */`
+const NEAR_FS = NEAR_GLSL + NEAR_WATER + TABULA.GLSL + /* glsl */`
   uniform sampler2D ${NEAR_TEX.map(t => `c_${t}, n_${t}`).join(", ")};
   uniform float uR, uFade, uCityOn; uniform vec3 uGnd; uniform sampler2D uCity; uniform vec4 uCityB;
   in vec2 vL, vP; in float vDist, vY;
@@ -4838,6 +4976,22 @@ const NEAR_FS = NEAR_GLSL + NEAR_WATER + /* glsl */`
     vec3 amb = mix(uGnd, uSky, 0.5 + 0.5 * N.y);
     vec3 col = alb * (uSunCol * sun + amb);
     if (mk.g > 0.0) col = mix(col, waterColor(vP, vec3(vL.x, vY, vL.y)), mk.g);
+    if (uTab > 0.5) {   // after the Tabula Peutingeriana (tabula.js): washes, strokes, vermilion roads, pen waves
+      vec3 tc = tabGround(vP, hd.r, hd.gb);
+      tc = mix(tc, ${TABULA.hex("#e9d09a")}, cy.r * (1.0 - cy.g)); tc = mix(tc, ${TABULA.hex("#7a4a2c")}, cy.g * 0.8);
+      // The road: the mask (3.4 m a pixel) smoothed, or its steps show in the sharp edges; a vermilion line from afar,
+      // near the eye a pale track between vermilion borders.
+      float rd = 0.0, tx = 1.5 / ${NEAR.MASK}.0; vec2 mu = maskUV(vL);
+      for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++)
+        rd += texture(uMask, mu + vec2(float(i), float(j)) * tx).r * (i == 0 ? 0.5 : 0.25) * (j == 0 ? 0.5 : 0.25);
+      rd *= 1.0 - mk.g;
+      float rw = min(fwidth(rd), 0.1) + 0.01, close = 1.0 - smoothstep(60.0, 220.0, vDist);
+      vec3 track = mix(${TABULA.hex("#b5301c")}, ${TABULA.hex("#f0dfb4")}, close * smoothstep(0.46 - rw, 0.46 + rw, rd));
+      track *= 0.95 + 0.1 * vnoise(vP, 2.0);
+      tc = mix(tc, ${TABULA.hex("#4a2f1c")}, 0.7 * smoothstep(0.28 - rw, 0.28 + rw, rd)); tc = mix(tc, track, smoothstep(0.32 - rw, 0.32 + rw, rd));
+      tc = mix(tc, ${TABULA.hex("#2f5547")}, smoothstep(0.1, 0.35, mk.g)); tc = mix(tc, tabWater(vP, uTime), smoothstep(0.45, 0.65, mk.g));
+      col = tabOut(tc);
+    }
     // Edge of the near ground (and of the elevation grid): MapLibre's map shows beyond. Water is told by the mask
     // (OSM water, the sea included, and the Roman sea), not by elevation: the low land about Carthage and the Lake
     // of Tunis lies at 0 m in the DEM, like the sea.
@@ -4867,7 +5021,7 @@ const FAR_VS = /* glsl */`
     gl_Position = projectionMatrix * modelViewMatrix * vec4(l.x, 0.3, l.y, 1.0);
   }
 `;
-const FAR_FS = NEAR_GLSL + NEAR_WATER + /* glsl */`
+const FAR_FS = NEAR_GLSL + NEAR_WATER + TABULA.GLSL + /* glsl */`
   uniform sampler2D uSea, uSeaH; uniform vec2 uS0; uniform float uSS; uniform vec3 uFog;
   in vec2 vL, vP; in float vDist;
   void main() {
@@ -4880,7 +5034,7 @@ const FAR_FS = NEAR_GLSL + NEAR_WATER + /* glsl */`
                   mix(texelFetch(uSeaH, k + ivec2(0, 1), 0).r, texelFetch(uSeaH, k + ivec2(1, 1), 0).r, gf.x), gf.y);
     m *= 1.0 - smoothstep(0.3, 1.5, h);
     if (m < 0.02) discard;
-    vec3 col = waterColor(vP, vec3(vL.x, 0.05, vL.y));
+    vec3 col = uTab > 0.5 ? tabOut(tabWater(vP, uTime)) : waterColor(vP, vec3(vL.x, 0.05, vL.y));
     float depth = 1.0 - ${LOOK_FOG_NEAR_M}.0 / max(vDist, 1.0), f = clamp((depth - 0.4) / 0.6, 0.0, 1.0);
     col = mix(col, uFog, f * f);
     gl_FragColor = vec4(col, m * (1.0 - smoothstep(${NEAR.SEA_R * 0.8}.0, ${NEAR.SEA_R}.0, vDist)));
@@ -5010,7 +5164,7 @@ function showNearGround(on) {
         this.maskCanvas = Object.assign(document.createElement("canvas"), { width: NEAR.MASK, height: NEAR.MASK });
         this.mask = new THREE.CanvasTexture(this.maskCanvas); this.mask.flipY = false;
         this.hTex = null;
-        const u = { uH: { value: null }, uH0: { value: new THREE.Vector2() }, uHS: { value: NEAR.HSTEP }, uHN: { value: NEAR.HN },
+        const u = { uTab: TABULA.u, uH: { value: null }, uH0: { value: new THREE.Vector2() }, uHS: { value: NEAR.HSTEP }, uHN: { value: NEAR.HN },
           uMask: { value: this.mask }, uCam: { value: new THREE.Vector2() }, uWorld: { value: new THREE.Vector2() }, uK: { value: 1 },
           uLift: { value: NEAR.LIFT }, uR: { value: NEAR.R }, uFade: { value: NEAR.FADE },
           uHarbY: { value: 0 }, uCity: { value: null }, uCityB: { value: new THREE.Vector4() }, uCityOn: { value: 0 },
@@ -5041,14 +5195,14 @@ function showNearGround(on) {
         // Plants: lit by the same sun and sky as the site models.
         this.hemi = new THREE.HemisphereLight(0xe4ecf2, 0x8a7458, 1.1);
         this.sun = new THREE.DirectionalLight(0xfff1dc, 2.0);
-        const kit = nearPlantKit(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
+        const kit = nearPlantKit(), mat = TABULA.material(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }), "#ffffff", false);
         const inst = (g, n) => { const o = new THREE.InstancedMesh(g, mat, n); o.count = 0; o.frustumCulled = false; o.renderOrder = 2; return o; };
         this.plants = { shrub: inst(kit.shrub, 16000), stone: inst(kit.stone, 4000) };
         this.scene.add(this.ground);
         this.plantScene = new THREE.Scene(); // drawn after the ground, against its depth
         this.plantScene.add(...Object.values(this.plants), this.hemi, this.sun);
         const wallG = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-        this.walls = new THREE.InstancedMesh(wallG, new THREE.MeshStandardMaterial({ color: 0xcbbd9e, roughness: 1 }), CITY.WALL_MAX);
+        this.walls = new THREE.InstancedMesh(wallG, TABULA.material(new THREE.MeshStandardMaterial({ color: 0xcbbd9e, roughness: 1 }), TABULA.models.stone), CITY.WALL_MAX);
         this.walls.count = 0; this.walls.frustumCulled = false; this.walls.renderOrder = 2;
         this.plantScene.add(this.walls);
         // New terrain tiles: refill the elevations; new OSM tiles: redraw the mask (their water may not have been
