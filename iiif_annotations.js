@@ -1,10 +1,15 @@
 // Annotations from IIIF manifests (as the IIIF Semantic Editor, projects/three_sample, writes them) shown on a model.
 // The editor puts the model's glTF scene in its own scene as it is, so the selectors' coordinates are the model's:
-// PointSelector {x, y, z} and PolygonZSelector "POLYGONZ((x y z, …))" (the ring closed). Annotations with no
+// PointSelector {x, y, z} and WktSelector "POLYGON Z ((x y z, …))" (the ring closed). The manifests are IIIF
+// Presentation 4 (the model on a Scene, several bodies in an Independents); the editor's earlier 3.0 form
+// (PolygonZSelector "POLYGONZ((…))", the bodies an array) is read as well. Annotations with no
 // selector (on the whole object) are left out. Annotations of one region (the same target.id) share one marker.
 import * as THREE from "three";
 
 const asList = v => v == null ? [] : Array.isArray(v) ? v : [v];
+// (4.0 puts several bodies in one Independents, List or Composite)
+const bodiesOf = v => asList(v).flatMap(b => b && ["Independents", "List", "Composite"].includes(b.type) ? bodiesOf(b.items) : b ? [b] : []);
+const SELECTORS = ["PointSelector", "WktSelector", "PolygonZSelector"];
 const text = m => typeof m === "string" ? m : m && typeof m === "object" ? (Object.values(m).flat()[0] ?? "") : "";
 
 // A manifest → [{ key, points: [Vector3], kind: "point"|"polygon", notes: [{ id, title, html, tags, links }] }]
@@ -18,7 +23,7 @@ export async function readManifest(url) {
       if (asList(a.motivation).some(x => x === "painting" || x === "georeferencing")) continue;
       const t = asList(a.target)[0];
       if (!t || typeof t !== "object") continue;
-      const sel = asList(t.selector).find(s => s?.type === "PointSelector" || s?.type === "PolygonZSelector");
+      const sel = asList(t.selector).find(s => SELECTORS.includes(s?.type));
       if (!sel) continue;
       let points;
       if (sel.type === "PointSelector") points = [[sel.x, sel.y, sel.z]];
@@ -29,7 +34,7 @@ export async function readManifest(url) {
       }
       points = points.filter(p => p.every(Number.isFinite)).map(p => new THREE.Vector3(...p));
       if (!points.length) continue;
-      const bodies = asList(a.body);
+      const bodies = bodiesOf(a.body);
       const note = {
         id: a.id,
         title: text(a.label) || bodies.find(b => b.type === "TextualBody" && !b.purpose && b.format === "text/plain")?.value || "",
