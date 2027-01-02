@@ -131,7 +131,7 @@ const ITIN = (() => {
   }
   function text() {
     const r = T.routes[route];
-    el("itin-body").innerHTML = `<p class="itin-only"><button data-back>← 行程の一覧</button> <button data-fit>全体を地図に</button></p><h3>${esc(r.h)}</h3>
+    el("itin-body").innerHTML = `<p class="itin-only"><button data-back>← 行程の一覧</button> <button data-fit>全体を地図に</button></p><p class="itin-go"><button data-trip="0">▶ この行程を旅する</button><button data-trip="here" hidden></button></p><p class="hint">旅の道筋は、宿駅から宿駅までをこのアトラスの道路で最短に結んだものです（本文に道筋の記述はありません）。本文が航海とする区間と、道路では大きく遠回りになる沿岸の区間（推定）は海路で進みます。位置不明の宿駅は通りません。</p><p class="hint" id="itin-msg" role="status" hidden></p><h3>${esc(r.h)}</h3>
       <p class="hint">${esc(ends(r))}<br>${sums(r)}（各区間の合計）</p>${cmp ? KEY : ""}
       <ol class="itin-text">${r.s.map((s, k) => {
         const p = T.places[s[4]], u = UNIT[s[3]], est = Array.isArray(s[5]);
@@ -141,10 +141,32 @@ const ITIN = (() => {
       ${cmp ? KEYNOTE : ""}<p class="hint">名前の右は、前の地点からの距離です（m. p. ＝ローマ・マイル、leug. ＝レウガ）。本文は Parthey・Pinder 校訂本（1848年）によります。位置の比定は研究者の推定で、確定したものではありません。道筋は Itiner-e の道路に当てはめたもので、薄い線は道筋がわからず直線で結んだ区間です。</p>`;
     lines();
   }
-  const lines = scroll => el("itin-body").querySelectorAll(".itin-text li").forEach(li => {
+  const lines = scroll => { trail(); el("itin-body").querySelectorAll(".itin-text li").forEach(li => {
     const k = +li.dataset.k; li.classList.toggle("hot", k === hot); li.classList.toggle("on", k === chosen);
     if (scroll && k === (hot ?? chosen)) li.scrollIntoView({ block: scroll === "mid" ? "center" : "nearest" });
-  });
+  }); };
+  // The trip along the route (index.html, itinTrip): from its start, or from the line chosen
+  // SAIL: the lines sailed to, as the text says (no. 4: "A Tingi litoribus navigatur usque ad Portus Divinos", its line 29)
+  const SAIL = { 4: 28 };
+  const spots = r => { const o = []; let lost = [];
+    r.s.forEach((s, k) => { const p = T.places[s[4]]; if (!p) { lost.push(s); return; }
+      const d = [...lost, s], u = UNIT[s[3]], whole = d.every(x => x[2] && x[3] === s[3]), n = whole ? d.reduce((n, x) => n + x[2], 0) : 0;
+      o.push({ n: s[0], t: p.t ?? p.n, m: p.m, ll: p.ll, f: p.f ?? null, k, d: n, u: u?.[1], um: u?.[2] ? u[2] * 1000 : 0, mp: n ? `${u[0]} ${roman(n)}` : null, lost: lost.map(x => x[0]), doubt: !!s[5], sail: k > 0 && k <= (SAIL[r.no] ?? -1) }); lost = []; });
+    return o; };
+  function trail() {
+    const b = el("itin-body").querySelector('[data-trip="here"]'); if (!b) return;
+    const s = chosen != null && T.routes[route].s[chosen], on = s && s[4] != null && chosen > 0 && chosen < T.routes[route].s.length - 1;
+    b.hidden = !on; if (on) b.textContent = `▶ ${chosen + 1} ${s[0]} から`;
+  }
+  async function travel(from) {
+    const r = T.routes[route], l = spots(r), i = Math.max(0, l.findIndex(x => x.k >= from)), b = [...el("itin-body").querySelectorAll("[data-trip]")], msg = el("itin-msg");
+    b.forEach(x => x.disabled = true); msg.hidden = false; msg.textContent = "道路のデータを読み、道筋をたどっています…"; await new Promise(f => setTimeout(f, 30));
+    let ok = null; try { ok = await H.travel(r.h, l, i); } catch (e) { console.error(e); }
+    b.forEach(x => x.disabled = false); msg.hidden = !!ok; if (!ok) msg.textContent = "ここから先には、旅に使える道路データがありません（旅ができるのは、アフリカ、ヒスパニア、ガリア・ゲルマニアの道路のある区間です）。";
+    else if (ok.stops[0].k !== l[i].k || ok.more) { msg.hidden = false; msg.textContent = `道路データのある ${ok.stops[0].k + 1} ${ok.stops[0].n} から ${ok.stops[ok.stops.length - 1].k + 1} ${ok.stops[ok.stops.length - 1].n} までの旅でした。`; }
+  }
+  // A stop that is no place of the atlas, chosen on the way
+  const card = t => { H.pause(); H.panel(`<h3>${esc(t.t || t.n)}</h3><div style="font-size:12px;color:var(--muted)">アントニヌス旅程表の宿駅（このアトラスの地点一覧にはありません）</div><dl><dt>本文の表記</dt><dd>${esc(t.n)}</dd><dt>現代の地名</dt><dd>${esc(t.m)}</dd><dt>位置</dt><dd>${t.doubt ? "比定に疑問" : "研究者による比定"}</dd></dl>`); };
   function point(k, scroll) { if (k === hot) return; hot = k; mark(); lines(scroll); }
   function render() { el("itin-top").hidden = route !== null; route === null ? list() : text(); show(); }
   async function openRoute(i, k = null, fit = true) {
@@ -190,7 +212,7 @@ const ITIN = (() => {
   }
   return {
     get open() { return open; }, get ready() { return !!T; }, load, set, selected, section, road, openRoute,
-    hit: k => choose(k),
+    hit: k => choose(k), card,
     init(h) {
       H = h; el("itin-open").onclick = () => set(!open); el("itin-x").onclick = () => set(false);
       el("itin-cmp").onclick = e => { cmp = !cmp; e.currentTarget.classList.toggle("on", cmp); e.currentTarget.setAttribute("aria-pressed", cmp); const y = el("itin-body").scrollTop, c = chosen; render(); if (route !== null && c != null) lines("mid"); else el("itin-body").scrollTop = route === null ? 0 : y; };
@@ -201,6 +223,7 @@ const ITIN = (() => {
         const r = e.target.closest("[data-r]"), li = row(e);
         if (r) openRoute(+r.dataset.r, r.dataset.at ? +r.dataset.at : null, !r.dataset.at).then(() => r.dataset.at && stretch(T.routes[route].q.find(q => q.b === +r.dataset.at))); else if (li) choose(+li.dataset.k);
         else if (e.target.closest("[data-back]")) { route = hot = chosen = null; render(); } else if (e.target.closest("[data-all]")) { only = null; render(); }
+        else if (e.target.closest("[data-trip]")) travel(e.target.closest("[data-trip]").dataset.trip === "here" ? chosen : 0);
         else if (e.target.closest("[data-fit]")) frame(T.routes[route]);
       });
       body.addEventListener("keydown", e => { const li = row(e); if (li && e.key === "Enter") choose(+li.dataset.k); });
@@ -210,6 +233,7 @@ const ITIN = (() => {
     },
     // At eye level (look, trip) the panel makes way
     sleep(on) { asleep = on; document.documentElement.classList.toggle("itin", open && !on); show(); },
+    _trip: i => H.travel(T.routes[i].h, spots(T.routes[i]), 0),
     _state: () => ({ route, hot, chosen, only: only?.title, T, legs, cmp, clues, pair }),
   };
 })();

@@ -130,6 +130,7 @@
   #tags .tag.hid { opacity: .6; font-style: italic; }
   #tags .tag small { color: var(--muted); margin-left: 4px; font-weight: 400; font-style: normal; }
   #tags .tag.far { font-size: 10.5px; opacity: .78; }
+  #tags .tag.it { background: rgba(14,43,54,.92); border-color: #4fb8d6; color: #e8fbff; font-weight: 600; }
   #tags .tag .more { margin-left: 5px; padding: 0 4px; border-radius: 3px; background: rgba(233,223,198,.18); color: var(--accent); font-weight: 600; font-style: normal; font-size: 10.5px; }
   #tags .tag .more:hover { background: var(--accent); color: #1b1712; }
   #lookbar { bottom: 14px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line);
@@ -205,6 +206,14 @@
   .tcard { display: none; flex: none; background: var(--panel); border: 1px solid #e9dfc6; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
   .tcard.on { display: block; }
   #txcard { border-color: #b9a3e3; }
+  #itcard { border-color: #4fb8d6; cursor: default; }
+  #itcard .h b { color: #8fd6ea; font-size: 13px; } #itcard .h i { font: italic 13px "Palatino", "Georgia", serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #itcard .leg { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; font: 15.5px/1.4 "Palatino", "Georgia", serif; margin-top: 4px; } #itcard .leg .next { color: #e8fbff; font-weight: 600; } #itcard .leg .past { color: var(--muted); }
+  #itcard .leg small { font: 11px "Hiragino Sans", sans-serif; color: var(--muted); }
+  #itcard .bar { height: 4px; background: #33424a; border-radius: 2px; margin: 6px 0 5px; } #itcard .bar i { display: block; height: 100%; background: #4fb8d6; border-radius: 2px; }
+  #itcard .go { font-size: 12px; line-height: 1.5; } #itcard .nav { display: flex; gap: 6px; margin-top: 6px; }
+  #itcard .nav button { flex: 1; background: #2a231a; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 3px 8px; font-size: 12px; cursor: pointer; } #itcard .nav button:disabled { opacity: .4; cursor: default; }
+  html.touch #itcard .nav button { min-height: 36px; }
   .tcard .h { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--muted); }
   .tcard .h b { font: 600 15px "Palatino", "Georgia", serif; color: #e9dfc6; white-space: nowrap; }
   #txcard .h b { color: #e4d9ff; }
@@ -288,6 +297,7 @@
   #itin-body { flex: 1; overflow-y: auto; padding: 8px 16px 14px; }
   #itin-body h3 { margin: 6px 0 2px; font: italic 600 17px/1.35 "Palatino", "Georgia", serif; }
   .itin-only { font-size: 12.5px; margin: 4px 0; }
+  .itin-go { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } .itin-go button { background: #4fb8d6; color: #10242c; border: 0; border-radius: 14px; padding: 5px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer; } .itin-go button[hidden] { display: none; } .itin-go button:disabled { opacity: .5; cursor: default; }
   .itin-list, .itin-text, .itin-thru { list-style: none; margin: 0; padding: 0; }
   .itin-list button { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); color: var(--text); padding: 7px 2px; cursor: pointer; font-family: inherit; }
   .itin-list button:hover { background: rgba(79,184,214,.12); }
@@ -480,7 +490,7 @@
 <div id="dusk"></div>
 <div id="tags"></div>
 <div id="minimap"></div>
-<div id="tripcards"><div id="txcard" class="tcard" title="クリックで旅を止めて詳細を表示"></div><div id="mscard" class="tcard" title="クリックで旅を止めて詳細を表示"></div><div id="epcard" class="tcard" title="クリックで旅を止めて碑文の本文を表示"></div></div>
+<div id="tripcards"><div id="itcard" class="tcard"></div><div id="txcard" class="tcard" title="クリックで旅を止めて詳細を表示"></div><div id="mscard" class="tcard" title="クリックで旅を止めて詳細を表示"></div><div id="epcard" class="tcard" title="クリックで旅を止めて碑文の本文を表示"></div></div>
 <div id="compass"></div>
 <div id="lookbar">
   <b id="look-name"></b>
@@ -510,7 +520,7 @@
 <script src="sheet.js"></script>
 <script src="tabula.js?v=20270102h"></script>
 <script src="peutinger.js?v=20270102c"></script>
-<script src="itinerary.js?v=20270102e"></script>
+<script src="itinerary.js?v=20270102h"></script>
 <script>
 const CATS = [
   ["settlement", "都市・集落", "#f2d06b"],
@@ -1387,7 +1397,7 @@ function buildControls() {
   };
   PEUT.init({ ...hooks, region: f => regionOf(f.geometry.coordinates) });
   // The Antonine Itinerary beside the map (itinerary.js; ?itin=1 opens it)
-  ITIN.init({ ...hooks, region: regionOf, font: ["Open Sans Semibold"] });
+  ITIN.init({ ...hooks, travel: itinTrip, pause: () => { if (look?.trip) pauseTrip(); }, region: regionOf, font: ["Open Sans Semibold"] });
   ITIN.load().then(() => { if (selected !== null) { const s = document.getElementById("itin-sec"); if (s) s.innerHTML = ITIN.section(places[selected]); } });
   if (new URLSearchParams(location.search).get("itin")) ITIN.set(true);
   PEUT.load().then(() => { if (selected !== null) { const s = document.getElementById("peut-sec"); if (s) { s.innerHTML = PEUT.section(places[selected]); PEUT.paint(s); } } });
@@ -2066,7 +2076,16 @@ function computeMarks(ll, self) {
     .map(g => { const [d, b] = geoTo(ll, g.geometry.coordinates); return { id: g.id, ll: g.geometry.coordinates, p: g.properties, d, b, vis: null }; })
     .filter(m => m.d > 150 && m.d <= (m.p.major ? 150000 : 25000))
     .sort((a, b) => (b.p.major - a.p.major) || a.d - b.d).slice(0, 80)
-    .concat(milestoneMarks(ll));
+    .concat(milestoneMarks(ll), itinMarks(ll))
+    .filter((m, i, l) => m.it || !l.some(x => x.it && x.id === m.id));
+}
+// On a route of the Antonine Itinerary: its stops within 25 km, by their number and name in the text (id "i<index>" where the
+// stop is no place of the atlas).
+function itinMarks(ll) {
+  const it = look?.trip && tripRoute?.itin; if (!it) return [];
+  return it.stops.map((t, i) => { const [d, b] = geoTo(ll, t.ll), p = t.f == null ? { category: "station", major: false } : places[t.f].properties;
+    return { id: t.f ?? "i" + i, it: true, ll: t.ll, p: { ...p, major: false, title: `${t.k + 1} ${t.n}` }, d, b, vis: null }; }).filter(m => m.d > 150 && m.d <= 25000)
+    .filter((m, i, l) => l.findIndex(x => x.id === m.id) === i);
 }
 // Milestone findspots within 5 km, tagged like places (id "m<index>").
 function milestoneMarks(ll) {
@@ -2121,6 +2140,7 @@ function exitLook() {
   if (wasTrip && tripRoute) fitTrip();
   else map.easeTo({ center: ll, zoom: Math.max(saved.zoom, 12), pitch: 60, bearing: map.getBearing(), duration: 1600, essential: true });
   map.once("moveend", () => { if (!look) map.setMaxPitch(80); });
+  if (wasTrip && tripRoute?.itin) computeRoute();      // (the itinerary's route off the map again, the trip chosen before it back)
 }
 
 function turnLook(dBearing, dPitch) {
@@ -2203,7 +2223,7 @@ function drawCompass() {
   const top0 = 62, rowH = SHEET.touch ? 28 : 19, nRows = Math.max(2, Math.min(TAG_ROWS, Math.floor((h * 0.42 - top0) / rowH)));
   const rows = Array.from({ length: nRows }, () => []), placed = [];
   const order = look.marks.filter(m => Math.cos(rel(m.b)) > 0.05)
-    .sort((a, b) => ((a.vis === false) - (b.vis === false)) || (b.p.major - a.p.major) || a.d - b.d);
+    .sort((a, b) => (!!b.it - !!a.it) || ((a.vis === false) - (b.vis === false)) || (b.p.major - a.p.major) || a.d - b.d);
   let lines = "", dots = "", tags = "";
   const overflow = (m, x) => {
     let best = null, bd = Infinity;
@@ -2215,7 +2235,7 @@ function drawCompass() {
     if (!isFinite(pt.x) || pt.x < 0 || pt.x > w || pt.y < top0 || pt.y > h) continue;
     const c = m.ms != null ? MS_COLOR : TABULA.look ? TABULA.categories[m.p.category] ?? "#b9a98a" : (CATS.find(k => k[0] === m.p.category) || CATS[CATS.length - 1])[2];
     const hid = m.vis === false, r = (m.p.major ? 4 : 2.5) * (hid ? 0.8 : 1);
-    if (hid && !m.p.major && m.ms == null && m.d > TAG_HID_M) { overflow(m, pt.x); continue; }
+    if (hid && !m.p.major && !m.it && m.ms == null && m.d > TAG_HID_M) { overflow(m, pt.x); continue; }
     dots += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${c}" opacity="${hid ? 0.55 : 1}"/>`;
     const km = m.d < 10000 ? (m.d / 1000).toFixed(1) : Math.round(m.d / 1000);
     const az = Math.round(m.b) % 360;
@@ -2227,7 +2247,7 @@ function drawCompass() {
     const y = top0 + ri * rowH, t = { x: pt.x, x0: pt.x - half, x1: pt.x + half, more: [], i: placed.length };
     placed.push(t);
     lines += `<line x1="${pt.x.toFixed(1)}" y1="${y + rowH - 3}" x2="${pt.x.toFixed(1)}" y2="${(pt.y - r).toFixed(1)}"${hid ? ' class="hid"' : ""}/>`;
-    tags += `<div class="tag${m.p.major ? " major" : ""}${m.ms != null ? " ms" : ""}${hid ? " hid" : ""}${far ? " far" : ""}" data-id="${m.id}"${m.ms != null ? ` data-ms="${m.ms}"` : ""} style="left:${pt.x.toFixed(1)}px;top:${y}px"
+    tags += `<div class="tag${m.p.major ? " major" : ""}${m.ms != null ? " ms" : ""}${m.it ? " it" : ""}${hid ? " hid" : ""}${far ? " far" : ""}" data-id="${m.id}"${m.ms != null ? ` data-ms="${m.ms}"` : ""} style="left:${pt.x.toFixed(1)}px;top:${y}px"
       title="${esc(m.p.title)} · ${DIRS16[Math.round(m.b / 22.5) % 16]} ${az}° · ${km} km${hid ? " · 地形の陰（推定）" : ""}">${esc(m.p.title)}<small>${km} km · ${az}°</small>\u0000${t.i}\u0000</div>`;
   }
   // The counts go in the tag's own box, so that a crowded direction shows one tag and "+n".
@@ -2321,7 +2341,7 @@ function initLook() {
       return;
     }
     const t = e.target.closest(".tag"); if (!t) return;
-    if (t.dataset.ms != null) showMilestones(+t.dataset.ms); else select(+t.dataset.id);
+    if (t.dataset.ms != null) showMilestones(+t.dataset.ms); else if (/^i/.test(t.dataset.id)) ITIN.card(tripRoute.itin.stops[+t.dataset.id.slice(1)]); else select(+t.dataset.id);
   });
   map.on("resize", applyLook);
   // Finer DEM tiles keep arriving after the jump; lift or lower the eye to the refined ground height.
@@ -2557,6 +2577,78 @@ function shortestPath(src, dst, blocked) {
   return { nodes: nodes.reverse(), feats: feats.reverse() };
 }
 
+// A trip by land along a course (landPath, or the stops of an itinerary one after another): what lies on it.
+function landRoute(L, year, ends) {
+  const { coords, cum, byCert, offroad, later, laterLen } = L;
+  // Principal cities the route passes within 3 km of, in travel order.
+  const via = places.filter(f => f.properties.major && !ends.includes(f.id) && placeInYear(f.properties, year)).map(f => {
+    let bd = Infinity, bs = 0;
+    for (let i = 0; i < coords.length; i += 4) { const d = distM(f.geometry.coordinates, coords[i]); if (d < bd) { bd = d; bs = cum[i]; } }
+    return { t: f.properties.title, d: bd, s: bs };
+  }).filter(v => v.d < 3000).sort((a, b) => a.s - b.s).map(v => v.t);
+  const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]);
+  const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const miles = routeMilestones(coords, cum, box);
+  tripRoute = { coords, cum, len: cum[cum.length - 1], legs: [{ sea: false, s0: 0, s1: cum[cum.length - 1], len: cum[cum.length - 1], label: "" }], byCert, offroad, via, miles, year, later, laterLen,
+    laterRoads: [...L.laterRoads].sort((a, b) => b[1] - a[1]),
+    bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
+  tripRoute.texts = routeTexts(coords, cum, box);   // uses posAt, so after tripRoute is set
+  tripRoute.eps = routeInscriptions(coords, cum, box, year);
+  tripRoute.regions = routeRegions();
+}
+
+// A route of the Antonine Itinerary travelled from stop to stop (itinerary.js). stops: { n name in the text, ll, f place id or
+// null, k its line, d the text's distance from the stop before, u its unit's name, um that unit in metres, lost: names between
+// them whose place is not known, sail: the text says that it is sailed to }. Each leg goes by road; by sea where the text says
+// so, and, as a guess (how "guess"), between two ports where the roads are IT_DETOUR times the text's distance or more and the
+// sea fits it. A stop off the roads is joined to them straight (off: how far). The trip begins at the first stop from `start`
+// that leads on, and ends where neither does. Returns what was made of it, or null.
+const IT_OFFROAD_M = 45000, IT_DETOUR = 1.6;
+async function itinTrip(title, stops, start) {
+  if (look) return null;
+  const reg = stops.map(t => regionOf(t.ll));
+  await Promise.all([...new Set(reg.filter(Boolean))].map(loadRegion));
+  const year = tripYear(), run = [], parts = []; let Gs;
+  const sail = async (A, B) => {
+    Gs ??= await seaGraphsFor(stops.map(t => t.ll)); if (!Gs) return null;
+    const [a, b] = [A, B].map(t => seaEnds(Gs, t.f != null ? places[t.f] : { geometry: { coordinates: t.ll }, properties: {} }));
+    return hasSea(a) && hasSea(b) ? seaCourse(Gs, a, b) : null;
+  };
+  for (let i = start; i + 1 < stops.length; i++) {
+    const A = stops[i], B = stops[i + 1];
+    let leg = null, how = "", off = 0, road = 0;
+    if (distM(A.ll, B.ll) <= 50) { if (run.length) run.push({ ...B, part: parts.length - 1 }); continue; }   // (two names, one place)
+    if (reg[i] && reg[i + 1]) {
+      const P = landLinked(reg[i], reg[i + 1]) ? landPath(A.ll, B.ll, year) : null, text = B.d * B.um;
+      road = P?.len ?? 0;
+      if (B.sail && (leg = await sail(A, B))) how = "text";
+      else if (P && text && P.len > IT_DETOUR * text && P.len - text > 50000 && (leg = await sail(A, B))) { if (leg.len < 1.3 * text && leg.len < P.len) how = "guess"; else leg = null; }
+      if (!leg && P && P.offroad <= IT_OFFROAD_M && P.len <= 4 * distM(A.ll, B.ll) + 8000 + P.offroad) { leg = P; off = P.offroad; }
+    }
+    if (!leg) { if (run.length) break; continue; }
+    if (!run.length) run.push({ ...A, part: -1 });
+    const kind = how ? "sea" : "land", Q = parts.at(-1);
+    if (Q?.kind === kind) {       // the same way on: one leg, so that what lies at the stop is listed once
+      const s0 = Q.len; Q.b = B.n; Q.ends.push(s0 + leg.len);
+      Q.coords.push(...leg.coords.slice(1)); Q.cum.push(...leg.cum.slice(1).map(c => c + s0)); Q.len += leg.len;
+      if (how) { Q.parts.push(...leg.parts.map(p => ({ ...p, s0: p.s0 + s0 }))); Q.offBand += leg.offBand; Q.maxOff = Math.max(Q.maxOff, leg.maxOff); Q.embark = [Q.embark[0], leg.embark[1]]; Q.harbours = [...new Set([...Q.harbours, ...leg.harbours])]; }
+      else {
+        for (const [k, v] of Object.entries(leg.byCert)) Q.byCert[k] = (Q.byCert[k] || 0) + v;
+        for (const [k, v] of leg.laterRoads) Q.laterRoads.set(k, (Q.laterRoads.get(k) || 0) + v);
+        Q.later.push(...leg.later); Q.offroad += leg.offroad; Q.laterLen += leg.laterLen;
+      }
+    } else parts.push({ ...leg, kind, a: A.n, b: B.n, ends: [leg.len], ...(how ? { dayM: SEA_DAY_M } : {}) });
+    run.push({ ...B, part: parts.length - 1, end: parts.at(-1).ends.length - 1, how, off, road });
+  }
+  if (!parts.length || look) return null;
+  joinLegs(parts, year, null);
+  // Where each stop lies along the trip (joinLegs keeps the legs' order; a leg's end is measured from its first point)
+  for (const [i, t] of run.entries()) { const l = tripRoute.legs[t.part]; t.s = t.part < 0 ? 0 : t.end == null ? run[i - 1].s : l.s1 - l.len + parts[t.part].ends[t.end]; }
+  tripRoute.itin = { title, stops: run, more: run[run.length - 1].k < stops[stops.length - 1].k };
+  drawTripRoute(); startTrip();
+  return tripRoute.itin;
+}
+
 function computeRoute() {
   tripRoute = null;
   const { from, to } = tripEnds;
@@ -2580,24 +2672,7 @@ function computeRoute() {
   if (from != null && to != null && from !== to) {
     const A = places[from].geometry.coordinates, B = places[to].geometry.coordinates, year = tripYear();
     const L = landPath(A, B, year);
-    if (L) {
-      const { coords, cum, byCert, offroad, later, laterLen } = L;
-      // Principal cities the route passes within 3 km of, in travel order.
-      const via = places.filter(f => f.properties.major && f.id !== from && f.id !== to && placeInYear(f.properties, year)).map(f => {
-        let bd = Infinity, bs = 0;
-        for (let i = 0; i < coords.length; i += 4) { const d = distM(f.geometry.coordinates, coords[i]); if (d < bd) { bd = d; bs = cum[i]; } }
-        return { t: f.properties.title, d: bd, s: bs };
-      }).filter(v => v.d < 3000).sort((a, b) => a.s - b.s).map(v => v.t);
-      const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]);
-      const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-      const miles = routeMilestones(coords, cum, box);
-      tripRoute = { coords, cum, len: cum[cum.length - 1], legs: [{ sea: false, s0: 0, s1: cum[cum.length - 1], len: cum[cum.length - 1], label: "" }], byCert, offroad, via, miles, year, later, laterLen,
-        laterRoads: [...L.laterRoads].sort((a, b) => b[1] - a[1]),
-        bbox: [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]] };
-      tripRoute.texts = routeTexts(coords, cum, box);   // uses posAt, so after tripRoute is set
-      tripRoute.eps = routeInscriptions(coords, cum, box, year);
-      tripRoute.regions = routeRegions();
-    }
+    if (L) landRoute(L, year, [from, to]);
   }
   drawTripRoute();
 }
@@ -3025,6 +3100,40 @@ function inlandParts(G, { nodes, tags }, start, end, names, year) {
 // land and river alone is a candidate too. The ports can also be chosen (tripPorts, for these ends).
 let tripPorts = { key: "", a: null, b: null }, mixSeq = 0;
 const MIX_A = 2, MIX_B = 3, SHORT_LEG_M = 3000, SHORT_RIVER_M = 10000;
+// The trip along legs by land, river and sea, one after another (tripRoute).
+function joinLegs(parts, year, ports) {
+  // Join the legs (a leg of no length is left out); each leg's own lists, shifted. The step from a port to
+  // the ship's first sea cell is counted in the voyage.
+  const coords = [], cum = [], legs = [], miles = [], eps = [], later = [], laterRoads = new Map(), byCert = {};
+  let offroad = 0, laterLen = 0;
+  for (const P of parts) {
+    if (P.len < 50 && P.kind !== "sea") continue;
+    const s0 = cum.length ? cum[cum.length - 1] + distM(coords[coords.length - 1], P.coords[0]) : 0;
+    P.coords.forEach((c, i) => { coords.push(c); cum.push(s0 + P.cum[i]); });
+    const box = [Math.min(...P.coords.map(c => c[0])), Math.min(...P.coords.map(c => c[1])), Math.max(...P.coords.map(c => c[0])), Math.max(...P.coords.map(c => c[1]))];
+    const leg = { kind: P.kind, sea: P.kind === "sea", river: P.river, riverIx: P.riverIx, down: P.down, dayM: P.dayM, s0: legs.length ? legs[legs.length - 1].s1 : 0, s1: s0 + P.len, len: P.len, label: `${P.a} → ${P.b}` };
+    if (P.kind === "sea") {
+      Object.assign(leg, { band: seaBand, offBand: P.offBand, maxOff: P.maxOff, embark: P.embark, harbours: P.harbours, gate: P.gate });
+      eps.push(...courseInscriptions(P, year).map(e => ({ ...e, s: e.s + s0 })));
+    } else {
+      eps.push(...routeInscriptions(P.coords, P.cum, box, year).map(e => ({ ...e, s: e.s + s0 })));
+      if (P.kind === "land") {
+        miles.push(...routeMilestones(P.coords, P.cum, box).map(m => ({ ...m, s: m.s + s0 })));
+        for (const [c, d] of Object.entries(P.byCert)) byCert[c] = (byCert[c] || 0) + d;
+        offroad += P.offroad; laterLen += P.laterLen; later.push(...P.later);
+        for (const [k, d] of P.laterRoads) laterRoads.set(k, (laterRoads.get(k) || 0) + d);
+      }
+    }
+    legs.push(leg);
+  }
+  const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const via = legs.slice(0, -1).map(l => l.label.split(" → ")[1]);
+  tripRoute = { mixed: true, coords, cum, len: cum[cum.length - 1], legs, byCert, offroad, via, miles, year, later, laterLen,
+    laterRoads: [...laterRoads].sort((a, b) => b[1] - a[1]), eps: eps.sort((a, b) => a.s - b.s), ports,
+    bbox: [[box[0], box[1]], [box[2], box[3]]] };
+  tripRoute.texts = routeTexts(coords, cum, box);
+  tripRoute.regions = routeRegions();
+}
 async function computeMixedRoute() {
   const { from, to } = tripEnds, seq = ++mixSeq;
   tripRoute = null;
@@ -3090,37 +3199,7 @@ async function computeMixedRoute() {
     T.len = T.cum.at(-1);
     parts.splice(i, 1); i--;
   }
-  // Join the legs (a leg of no length is left out); each leg's own lists, shifted. The step from a port to
-  // the ship's first sea cell is counted in the voyage.
-  const coords = [], cum = [], legs = [], miles = [], eps = [], later = [], laterRoads = new Map(), byCert = {};
-  let offroad = 0, laterLen = 0;
-  for (const P of parts) {
-    if (P.len < 50 && P.kind !== "sea") continue;
-    const s0 = cum.length ? cum[cum.length - 1] + distM(coords[coords.length - 1], P.coords[0]) : 0;
-    P.coords.forEach((c, i) => { coords.push(c); cum.push(s0 + P.cum[i]); });
-    const box = [Math.min(...P.coords.map(c => c[0])), Math.min(...P.coords.map(c => c[1])), Math.max(...P.coords.map(c => c[0])), Math.max(...P.coords.map(c => c[1]))];
-    const leg = { kind: P.kind, sea: P.kind === "sea", river: P.river, riverIx: P.riverIx, down: P.down, dayM: P.dayM, s0: legs.length ? legs[legs.length - 1].s1 : 0, s1: s0 + P.len, len: P.len, label: `${P.a} → ${P.b}` };
-    if (P.kind === "sea") {
-      Object.assign(leg, { band: seaBand, offBand: P.offBand, maxOff: P.maxOff, embark: P.embark, harbours: P.harbours, gate: P.gate });
-      eps.push(...courseInscriptions(P, year).map(e => ({ ...e, s: e.s + s0 })));
-    } else {
-      eps.push(...routeInscriptions(P.coords, P.cum, box, year).map(e => ({ ...e, s: e.s + s0 })));
-      if (P.kind === "land") {
-        miles.push(...routeMilestones(P.coords, P.cum, box).map(m => ({ ...m, s: m.s + s0 })));
-        for (const [c, d] of Object.entries(P.byCert)) byCert[c] = (byCert[c] || 0) + d;
-        offroad += P.offroad; laterLen += P.laterLen; later.push(...P.later);
-        for (const [k, d] of P.laterRoads) laterRoads.set(k, (laterRoads.get(k) || 0) + d);
-      }
-    }
-    legs.push(leg);
-  }
-  const xs = coords.map(c => c[0]), ys = coords.map(c => c[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  const via = legs.slice(0, -1).map(l => l.label.split(" → ")[1]);
-  tripRoute = { mixed: true, coords, cum, len: cum[cum.length - 1], legs, byCert, offroad, via, miles, year, later, laterLen,
-    laterRoads: [...laterRoads].sort((a, b) => b[1] - a[1]), eps: eps.sort((a, b) => a.s - b.s), ports: best.pa ? [best.pa.id, best.pb.id] : null,
-    bbox: [[box[0], box[1]], [box[2], box[3]]] };
-  tripRoute.texts = routeTexts(coords, cum, box);
-  tripRoute.regions = routeRegions();
+  joinLegs(parts, year, best.pa ? [best.pa.id, best.pb.id] : null);
   done();
   if (!look && key !== seaFitKey) { seaFitKey = key; fitTrip(); }
 }
@@ -3249,6 +3328,30 @@ function routeTexts(coords, cum, box) {
 }
 
 // Card shown while the traveller is within 800 m (along the road) of a milestone findspot.
+// Card for a route of the Antonine Itinerary: the stop passed and the next one, the text's distance between them against the
+// road's, how far it still is, and the way to the stop before or after.
+const IT_HERE_M = 250;
+function updateItCard() {
+  const card = document.getElementById("itcard"), T = look?.trip, it = T && tripRoute?.itin;
+  card.classList.toggle("on", !!it); if (!it) { card.dataset.i = ""; return; }
+  const S = it.stops; let i = 0; while (i + 1 < S.length && S[i + 1].s <= T.s + 1) i++;
+  const a = S[i], b = S[i + 1], here = T.s - a.s < IT_HERE_M ? a : b && b.s - T.s < IT_HERE_M ? b : null;
+  if (card.dataset.i !== String(i)) {
+    card.dataset.i = i;
+    const road = b && (b.s - a.s) / 1000, u = b?.um ? b.um / 1000 : 1.48, un = b?.u || "ローマ・マイル";
+    card.innerHTML = `<div class="h"><b>旅程表</b><i title="${esc(it.title)}">${esc(it.title)}</i></div>
+      <div class="leg"><span class="past">${a.k + 1} ${esc(a.n)}</span><span></span>${b ? `<span class="next">${b.k + 1} ${esc(b.n)}</span><span>${b.mp ?? "—"}</span>` : ""}</div>
+      ${b ? `<div class="bar"><i></i></div><div class="go"></div><div class="go" style="color:var(--muted)">本文 ${b.d ? `${b.d} ${esc(un)}` : "距離なし"} · ${b.how ? "海路" : "道沿い"} ${road.toFixed(1)} km＝約 ${Math.round(road / u)}${b.lost.length ? `<br>途中の ${esc(b.lost.join("、"))} は位置不明` : ""}${b.how === "text" ? "<br>⛵ 本文が「航海する」（navigatur）とする区間" : b.how === "guess" ? `<br>⛵ 海路と推定：本文に指定はないが、知られている道路では ${Math.round(b.road / 1000)} km の遠回りになる` : b.off > 5000 ? `<br>うち ${Math.round(b.off / 1000)} km は道路が知られておらず、直線で結んだもの` : ""}</div>`
+        : `<div class="go">${it.more ? "この先は、旅に使える道路データがありません。" : "行程の終わりです。"}</div>`}
+      <div class="nav"><button data-go="${T.s - a.s > IT_HERE_M || i === 0 ? i : i - 1}">◀ 前の宿駅</button><button data-go="${i + 1}"${b ? "" : " disabled"}>次の宿駅 ▶</button></div>`;
+  }
+  card.querySelector("[data-go]").dataset.go = T.s - a.s > IT_HERE_M || i === 0 ? i : i - 1;
+  if (!b) return;
+  const left = (b.s - T.s) / 1000, u = b.um ? b.um / 1000 : 1.48;
+  card.querySelector(".bar i").style.width = `${Math.min(100, (T.s - a.s) / (b.s - a.s) * 100).toFixed(1)}%`;
+  card.querySelector(".go").textContent = here ? `${here.n}${here.t && here.t !== here.n ? `（${here.t}）` : ""}に着いています` : `あと ${left.toFixed(1)} km（約 ${Math.max(1, Math.round(left / u))} ${b.u || "ローマ・マイル"}）`;
+}
+
 function updateMsCard() {
   const card = document.getElementById("mscard"), T = look?.trip;
   const r = T && document.getElementById("t-miles").checked
@@ -3447,7 +3550,8 @@ function updateTripPanel() {
     el.classList.toggle("none", tripEnds[k] == null);
   }
   const sum = document.getElementById("trip-sum");
-  document.getElementById("trip-go").disabled = !tripRoute;
+  document.getElementById("trip-go").disabled = !tripRoute || !!tripRoute.itin;
+  if (tripRoute?.itin) { sum.textContent = `旅程表の行程を旅しています：${tripRoute.itin.title}`; return; }
   if (from != null && from === to) { sum.textContent = "出発地と目的地が同じです。"; return; }
   if (!tripRoute) { if (tripMode === "land") sum.textContent = from != null && to != null ? "道路網で経路が見つかりませんでした。" : ""; else if (from == null || to == null) sum.textContent = ""; return; }
   const R = tripRoute, km = m => (m / 1000).toFixed(m < 10000 ? 1 : 0);
@@ -3530,7 +3634,8 @@ function startTrip() {
   look.ll = posAt(0);
   look.bearing = T.heading; look.pitch = LOOK_LEVEL;
   T.hour = tripHour(0, look.ll[1]); applySun(T);
-  document.getElementById("look-name").textContent =
+  const it = tripRoute.itin;
+  document.getElementById("look-name").textContent = it ? `${it.stops[0].n} → ${it.stops[it.stops.length - 1].n}（旅程表）` :
     `${places[tripEnds.from].properties.title} → ${places[tripEnds.to].properties.title}${tripRoute.sea ? "（海路）" : tripRoute.legs.length > 1 ? "（陸路＋海路）" : ""}`;
   // On the way the route line is not drawn on the ground (an orange band across the land, or across the water
   // under the bow, spoilt the view): the inset map shows it instead. The start and end markers are circles in
@@ -3583,7 +3688,7 @@ function endTrip() {
   setDeckButton(false); markEye();
   prefetchQueue.length = 0;
   restoreSun();
-  updateMsCard(); updateTxCard(); updateEpCard();
+  updateItCard(); updateMsCard(); updateTxCard(); updateEpCard();
   document.body.classList.remove("traveling");
 }
 
@@ -3624,7 +3729,7 @@ function tripFrame(now) {
     map.jumpTo(lookCamera());
     if (Math.abs(T.s - T.marksAt) > 300) refreshTripMarks();
     if (now - T.sightAt > 1500) { T.sightAt = now; updateSight(); }
-    if (now - T.uiAt > 120) { T.uiAt = now; updateTripUI(); updateMinimap(); updateMsCard(); updateTxCard(); updateEpCard(); }
+    if (now - T.uiAt > 120) { T.uiAt = now; updateTripUI(); updateMinimap(); updateItCard(); updateMsCard(); updateTxCard(); updateEpCard(); }
     if (now - (T.fetchAt || 0) > 1000) { T.fetchAt = now; prefetchAhead(T.s); }
   }
   tripRaf = requestAnimationFrame(tripFrame);
@@ -5657,6 +5762,10 @@ function initTrip() {
     if (look?.trip) { seekTrip(e.target.value / 1000 * tripRoute.len); updateTripUI(); }
   });
   document.getElementById("trip-seek").addEventListener("change", e => e.target.blur());
+  document.getElementById("itcard").addEventListener("click", e => {
+    const b = e.target.closest("[data-go]"), t = b && look?.trip && tripRoute?.itin?.stops[+b.dataset.go]; if (!t) return;
+    seekTrip(t.s); refreshTripMarks(); updateTripUI(); updateItCard();
+  });
   document.getElementById("mscard").addEventListener("click", e => {
     const i = e.currentTarget.dataset.i;
     if (i !== "" && i != null) { pauseTrip(); showMilestones(+i); }
